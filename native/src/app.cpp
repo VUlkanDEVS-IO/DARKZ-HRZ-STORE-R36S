@@ -110,7 +110,7 @@ void App::handle(const InputEvent& e){
 void App::back(){if(keyboard_.isOpen()){keyboard_.close();return;}if(modal_){modal_=false;selected_=0;return;}if(page_==Page::Chat){selectedFriend_.clear();setPage(Page::Friends);return;}if(page_!=Page::Home){setPage(Page::Home);return;}running_=false;}
 void App::runNetwork(const std::string& action,const std::string& ssid,const std::string& pass){
  std::string output;if(action=="connect"){std::string sudo=fs::exists("/usr/bin/sudo")?"/usr/bin/sudo":"/bin/sudo";output=runScript(sudo,{"-n",appDir_+"/scripts/usb-wifi.sh","connect"},ssid+"\n"+pass+"\n");}
- else output=runScript(appDir_+"/scripts/usb-wifi.sh",{action});
+ else output=runScript(appDir_+"/scripts/usb-wifi.sh",{action},"");
  wifiOutput_.clear();std::stringstream ss(output);std::string line;while(std::getline(ss,line))wifiOutput_.push_back(line);status_=output.empty()?"Script sem saída; verifique se foi instalado.":wifiOutput_.back();
 }
 std::string App::runScript(const std::string& script,const std::vector<std::string>& args,const std::string& input){
