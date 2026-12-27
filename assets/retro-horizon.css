@@ -1,0 +1,78 @@
+/* RETRO HORIZON — imported catalogue, Build 009 */
+.rh-intro{position:relative;display:grid;grid-template-columns:1.35fr .65fr;gap:24px;padding:22px 24px;margin:0 0 22px;border:1px solid #55564b;border-left:4px solid #dc4b36;background:#191a17}
+.rh-intro .rh-kicker{font-size:9px;letter-spacing:2px;color:#dc4b36;font-weight:900}
+.rh-intro h2{font:800 clamp(27px,3vw,40px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:9px 0}
+.rh-intro p{max-width:680px;color:#aaa99e;font-size:11px;line-height:1.65;margin:0}
+.rh-source-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.rh-source-links a{display:inline-flex;align-items:center;gap:7px;border:1px solid #55564b;padding:8px 11px;color:#e8e3d8;font-size:9px;font-weight:800;letter-spacing:.6px}
+.rh-source-links a:hover{border-color:#dc4b36;color:#fff}
+.rh-counts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #3b3d35;background:#171814}
+.rh-count{padding:13px 14px;border-right:1px solid #3b3d35}
+.rh-count:last-child{border:0}
+.rh-count strong{display:block;font:800 28px/.9 "Barlow Condensed",sans-serif;color:#eeeae0}
+.rh-count small{display:block;margin-top:6px;color:#99988d;font-size:8px;letter-spacing:1.1px;text-transform:uppercase}
+.rh-section{margin-top:31px}
+.rh-section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid #3b3d35}
+.rh-section-head h2{margin:0;font:700 24px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.4px}
+.rh-section-head p{margin:0;color:#99988d;font-size:10px}
+.rh-searchrow{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:10px;margin:18px 0 10px}
+.rh-search{width:100%;border:1px solid #55564b;border-radius:0;background:#191a17;color:#eeeae0;padding:12px 14px;font-size:11px;outline:none}
+.rh-search:focus{border-color:#dc4b36;box-shadow:inset 3px 0 #dc4b36}
+.rh-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+.rh-filter{border:1px solid #4b4c42;border-radius:0;background:#191a17;color:#aaa99e;padding:8px 10px;font-size:9px;letter-spacing:.7px;font-weight:800;cursor:pointer}
+.rh-filter:hover{border-color:#969284;color:#eeeae0}
+.rh-filter.active{background:#dc4b36;border-color:#dc4b36;color:#fff}
+.rh-results{color:#89887d;font-size:9px;letter-spacing:1px;margin:0 0 10px}
+.rh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rh-card{min-width:0;border:1px solid #3b3d35;background:#191a17;display:flex;flex-direction:column;transition:border-color .16s,transform .16s}
+.rh-card:hover{border-color:#8b887b;transform:translateY(-2px)}
+.rh-cover{height:116px;position:relative;overflow:hidden;background:#24251f;display:flex;align-items:end;padding:12px}
+.rh-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8;filter:saturate(.72) contrast(1.05)}
+.rh-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#10110ff0,transparent 76%)}
+.rh-cover-copy{position:relative;z-index:2;max-width:100%}
+.rh-cover-copy b{display:block;font:800 22px/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#eeeae0;text-shadow:0 2px 8px #000}
+.rh-cover-copy small{display:block;margin-top:5px;color:#d3cec1;font-size:8px;letter-spacing:1.2px;text-transform:uppercase}
+.rh-card-body{display:flex;flex-direction:column;flex:1;padding:11px 12px}
+.rh-card-top{display:flex;align-items:start;justify-content:space-between;gap:7px}
+.rh-card h3{margin:0;font:700 19px/1.02 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#f0ece2}
+.rh-state{flex-shrink:0;border:1px solid #5b5b4e;padding:4px 6px;color:#c7c2b5;font-size:7px;line-height:1.15;letter-spacing:.6px;font-weight:900;text-align:center}
+.rh-state.working{border-color:#777b65;color:#d7d7bf}
+.rh-state.upcoming{border-color:#8c674e;color:#e1b58e}
+.rh-state.future{border-color:#575b62;color:#aeb3bd}
+.rh-state.community{border-color:#65645b;color:#c1bbae}
+.rh-meta{margin-top:7px;color:#9e9c91;font-size:9px;line-height:1.45}
+.rh-description{margin:9px 0;color:#b6b2a6;font-size:9px;line-height:1.55;flex:1}
+.rh-warning{padding:7px 8px;margin:0 0 9px;border-left:2px solid #dc4b36;background:#24231e;color:#c8b8a7;font-size:8px;line-height:1.45}
+.rh-card-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-top:8px;border-top:1px solid #36372f}
+.rh-origin{color:#838277;font-size:7px;letter-spacing:.7px;text-transform:uppercase}
+.rh-card-foot a{color:#e3ded2;font-size:8px;font-weight:900;letter-spacing:.6px}
+.rh-card-foot a:hover{color:#dc4b36}
+.rh-empty{grid-column:1/-1;border:1px dashed #55564b;padding:28px;text-align:center;color:#99988d;font-size:11px}
+.rh-notice{margin-top:22px;border:1px solid #62503e;border-left:3px solid #dc4b36;background:#201e19;padding:14px 16px;color:#c4b9a8;font-size:10px;line-height:1.6}
+.rh-roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid #3b3d35}
+.rh-milestone{min-height:125px;padding:13px;border-right:1px solid #3b3d35;background:#191a17}
+.rh-milestone:last-child{border:0}
+.rh-milestone small{display:block;color:#dc4b36;font-size:8px;letter-spacing:1.2px;font-weight:900}
+.rh-milestone b{display:block;margin:8px 0 5px;font:700 19px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.rh-milestone p{margin:0;color:#9f9d92;font-size:9px;line-height:1.5}
+.rh-news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rh-news-item{border:1px solid #3b3d35;background:#191a17;padding:14px 15px;position:relative}
+.rh-news-item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#dc4b36}
+.rh-news-item small{display:block;color:#dc4b36;font-size:8px;letter-spacing:1.2px;font-weight:900}
+.rh-news-item h3{margin:7px 0;font:700 20px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.rh-news-item p{margin:0;color:#aaa99e;font-size:10px;line-height:1.6}
+.rh-news-item a{display:inline-block;margin-top:9px;color:#e6e0d4;font-size:9px;font-weight:900;letter-spacing:.7px}
+.rh-news-item a:hover{color:#dc4b36}
+.rh-request-format{border:1px solid #3b3d35;background:#171814;padding:15px;margin-top:11px;color:#b9b5a9;font-size:10px;line-height:1.8}
+.rh-request-format b{color:#eeeae0}
+@media(max-width:1150px){.rh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.rh-intro{grid-template-columns:1fr;padding:17px}.rh-counts{grid-template-columns:repeat(2,1fr)}.rh-count:nth-child(2){border-right:0}.rh-count:nth-child(-n+2){border-bottom:1px solid #3b3d35}.rh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-milestone:nth-child(2){border-right:0}.rh-milestone:nth-child(-n+2){border-bottom:1px solid #3b3d35}.rh-news{grid-template-columns:1fr}}
+@media(max-width:390px){.rh-grid{grid-template-columns:1fr}.rh-cover{height:145px}.rh-searchrow{grid-template-columns:1fr}}
+
+/* Build 010 — package delivery state */
+.rh-card-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.rh-zip-status{font-size:7px;letter-spacing:.6px;font-weight:900;white-space:nowrap}
+.rh-zip-status.pending{color:#dfb08b}
+.rh-zip-status.unreleased{color:#858479}
+.rh-download-link{font-size:8px;font-weight:900;color:#d9e4c9;letter-spacing:.6px}
+.rh-download-link:hover{color:#dc4b36}

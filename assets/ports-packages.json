@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "storage": {
+    "connected": false,
+    "provider": null,
+    "base_url": null,
+    "bucket_name": null
+  },
+  "packages": {},
+  "instructions": "Add one entry per Retro Horizon port ID. Shape: {\"url\":\"https://.../file.zip\",\"filename\":\"PortName.zip\",\"sha256\":\"optional\"}. Never expose private bucket credentials in this file."
+}

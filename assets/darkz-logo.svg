@@ -1,0 +1,35 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1200" viewBox="0 0 1400 1200">
+<defs>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#e8edf2"/><stop offset=".58" stop-color="#9ca8b4"/><stop offset=".82" stop-color="#f8fbff"/><stop offset="1" stop-color="#77838e"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b5"/><stop offset=".45" stop-color="#d9b65b"/><stop offset="1" stop-color="#76531c"/></linearGradient>
+ <linearGradient id="black" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#343b43"/><stop offset=".45" stop-color="#090c10"/><stop offset="1" stop-color="#20262d"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<!-- subtle emblem halo -->
+<ellipse cx="700" cy="450" rx="285" ry="300" fill="#a7b6c8" opacity=".12" filter="url(#shadow)"/>
+<circle cx="700" cy="430" r="274" fill="#0c1118" stroke="#65717e" stroke-width="5"/>
+<circle cx="700" cy="430" r="258" fill="none" stroke="#d6dde5" stroke-opacity=".42" stroke-width="2"/>
+<!-- crown silhouette -->
+<path d="M536 213 L565 105 L650 170 L700 76 L751 170 L836 105 L864 213 L836 254 L564 254 Z" fill="url(#black)" stroke="#05070a" stroke-width="12" stroke-linejoin="round"/>
+<path d="M557 218 L843 218 L824 255 L576 255 Z" fill="url(#gold)" stroke="#17130a" stroke-width="8"/>
+<path d="M575 228 H825" stroke="#fff0b7" stroke-opacity=".8" stroke-width="5"/>
+<circle cx="565" cy="111" r="12" fill="url(#gold)"/><circle cx="700" cy="82" r="13" fill="url(#gold)"/><circle cx="835" cy="111" r="12" fill="url(#gold)"/>
+<!-- pawn body -->
+<path d="M700 253 C633 253 586 304 584 370 C581 426 610 466 646 492 L646 524 C613 543 584 583 570 633 L527 710 Q700 773 873 710 L830 633 C816 583 787 543 754 524 L754 492 C790 466 819 426 816 370 C814 304 767 253 700 253Z" fill="url(#silver)" stroke="#242c34" stroke-width="14"/>
+<path d="M646 492 Q700 520 754 492 L754 524 Q700 552 646 524Z" fill="#77838f" opacity=".6"/>
+<!-- skull face -->
+<path d="M622 356 Q630 300 700 296 Q770 300 778 356 L770 430 Q762 471 700 478 Q638 471 630 430Z" fill="#f7f9fb" stroke="#252c34" stroke-width="10"/>
+<path d="M640 369 Q660 340 681 367 L674 405 Q654 421 638 401Z" fill="#10151c"/>
+<path d="M760 369 Q740 340 719 367 L726 405 Q746 421 762 401Z" fill="#10151c"/>
+<path d="M689 408 L700 390 L711 408 L704 430 L696 430Z" fill="#141a22"/>
+<path d="M665 447 Q700 461 735 447 L727 472 Q700 487 673 472Z" fill="#121820"/>
+<path d="M681 447 V466 M700 450 V472 M719 447 V466" stroke="#dce2e8" stroke-width="5"/>
+<!-- shoulders and base -->
+<path d="M530 710 Q700 778 870 710 L903 765 Q700 852 497 765Z" fill="url(#black)" stroke="#6d7985" stroke-width="8"/>
+<path d="M496 780 Q700 864 904 780 L930 826 Q700 922 470 826Z" fill="url(#silver)" stroke="#202832" stroke-width="10"/>
+<path d="M470 836 Q700 935 930 836 L908 876 Q700 972 492 876Z" fill="url(#black)" stroke="#7d8995" stroke-width="7"/>
+<path d="M530 789 Q700 855 870 789" fill="none" stroke="#f3d98d" stroke-opacity=".65" stroke-width="5"/>
+<!-- brand wordmark -->
+<text x="700" y="1080" text-anchor="middle" font-family="Arial,sans-serif" font-size="104" font-weight="900" letter-spacing="15" fill="#f3f6fa">DARKZ <tspan fill="#c7a95d">XX</tspan> HRZ</text><path d="M350 1120 H1050" stroke="#8793a0" stroke-opacity=".55" stroke-width="3"/><text x="700" y="1170" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="11" fill="#9ba7b3">PLAY WITHOUT LIMITS</text>
+</svg>

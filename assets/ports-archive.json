@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "provider": "internetarchive",
+  "identifier": null,
+  "title": "DARKZ PORTS ARCHIVE",
+  "manifest_filename": "ports.json",
+  "allowed_extensions": [
+    ".zip"
+  ],
+  "downloads_enabled": false,
+  "review_required": true,
+  "notes": "Preencher identifier quando o proprietário criar o arquivo. Validar autoria/licença e conteúdo antes de ativar downloads."
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "catalogue": "DARKZ HRZ STORE",
+  "generated_at": null,
+  "packages": [],
+  "policy": {
+    "allowed_authorization_status": ["authorized"],
+    "required_checksum": "sha256",
+    "require_https": true,
+    "require_provenance": true,
+    "unverified_downloads_enabled": false
+  }
+}
