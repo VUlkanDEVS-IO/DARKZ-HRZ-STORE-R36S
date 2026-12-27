@@ -548,13 +548,78 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
 }
 </style>
 <style id="darkz-account-avatar-polish">.hub-topbar .account-trigger .account-avatar-image{width:36px;height:36px;object-fit:cover;border:1px solid #77776b;border-radius:50%;background:#20211d}.account-photo-actions button[hidden]{display:none!important}</style>
+
+<style id="darkz-build018-profile-and-brand">
+.hub-brand{display:flex!important;align-items:center!important;min-width:0!important;width:176px;height:100%;flex:0 0 176px}
+.hub-brand-full-logo{display:block;width:100%;height:auto;max-height:60px;object-fit:contain;filter:drop-shadow(0 0 12px #ffffff18)}
+.darkz-side-brand img{width:100%;max-width:150px;height:auto;max-height:76px;object-fit:contain;filter:drop-shadow(0 0 15px #ffffff22)}
+.darkz-side-brand small{display:block;margin-top:8px;color:#899184;font-size:8px;letter-spacing:1.2px}
+.account-brand{min-height:58px;margin-bottom:8px}
+.account-brand .account-brand-logo{display:block;width:150px;max-width:100%;height:auto;object-fit:contain}
+.account-avatar-wrap img{object-fit:cover!important}
+.account-dashboard-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 18px}
+.account-dashboard-shortcuts button{min-height:46px;padding:9px 10px;border:1px solid #3c4937;border-radius:10px;background:linear-gradient(145deg,#1b2619,#111810);color:#d9e7d0;font-size:8px;font-weight:950;letter-spacing:.7px;text-align:left}
+.account-dashboard-shortcuts button:hover{border-color:#8eea32;background:#202d1d}
+.account-dashboard-shortcuts button span,.account-dashboard-shortcuts button b{float:right;color:#a9f06b}
+.account-dashboard-shortcuts button b{font-size:10px}
+.account-friends-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.account-friend-card{min-width:0;display:flex;align-items:center;gap:6px;padding:8px;border:1px solid #34422f;border-radius:11px;background:linear-gradient(145deg,#192319,#111711)}
+.account-friend-main{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0;border:0;background:transparent;text-align:left}
+.account-friend-main img{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;background:#263224;border:1px solid #536b45}
+.account-friend-main span{min-width:0}.account-friend-main b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ecf4e7;font-size:10px}
+.account-friend-main small{display:block;color:#94a68a;font-size:8px;letter-spacing:1px}
+.account-friend-chat{padding:7px 8px;border:1px solid #536b45;border-radius:7px;background:#263523;color:#c7f49f;font-size:8px;font-weight:950}
+.account-friends-empty{grid-column:1/-1;padding:12px;border:1px dashed #43503c;border-radius:9px;color:#9da995;font-size:10px;line-height:1.5}
+.account-summary-row{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.chat-room-person{display:flex;align-items:center;gap:12px;min-width:0;padding:4px 8px 4px 4px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.chat-room-person:hover{border-color:#8eea324c;background:#8eea320b}
+.chat-room-person>span{display:grid;gap:2px;min-width:0}
+.chat-room-person>span b{font-weight:900}
+.chat-room-person>span small{color:#9da99a}
+.chat-profile-chevron{margin-left:8px;color:#9eea5a;font-style:normal;opacity:0;transition:opacity .15s}
+.chat-room-person:hover .chat-profile-chevron{opacity:1}
+.chat-message-sender{display:block;margin:0 0 4px;padding:0;border:0;background:transparent;color:#a9e96a;font:800 11px/1.3 inherit;text-align:left;cursor:pointer}
+.chat-message-sender:hover{text-decoration:underline}
+.public-profile-overlay{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:20px;background:#020402df;backdrop-filter:blur(12px)}
+.public-profile-overlay[hidden]{display:none!important}
+.public-profile-card{position:relative;width:min(560px,100%);overflow:hidden;border:1px solid #53664a;border-radius:22px;background:linear-gradient(155deg,#182219,#0e130f 72%);box-shadow:0 35px 110px #000d;color:#eef5e9}
+.public-profile-close{position:absolute;z-index:3;right:13px;top:13px;width:38px;height:38px;border:1px solid #ffffff35;border-radius:10px;background:#080d0bd9;color:#fff;font-size:24px}
+.public-profile-cover{height:110px;display:flex;align-items:flex-end;padding:17px;background:radial-gradient(ellipse at 75% 0,#8eea3250,transparent 52%),linear-gradient(120deg,#253326,#111711)}
+.public-profile-cover span{color:#b8d4a7;font-size:9px;font-weight:950;letter-spacing:2px}
+.public-profile-identity{display:flex;align-items:center;gap:16px;padding:0 24px;margin-top:-37px;position:relative}
+.public-profile-identity img{width:88px;height:88px;border:4px solid #121a12;border-radius:50%;object-fit:cover;background:#263324;box-shadow:0 0 0 1px #78945d}
+.public-profile-identity>div{padding-top:38px;min-width:0}
+.public-profile-kicker{color:#9cbd87;font-size:8px;font-weight:900;letter-spacing:1.6px}
+.public-profile-identity h2{margin:3px 0 0;font-size:25px;line-height:1.15;overflow-wrap:anywhere}
+.public-profile-identity p{margin:3px 0 0;color:#a9b4a2;font-size:11px}
+.public-profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:20px 24px 0}
+.public-profile-stats>div{padding:12px;border:1px solid #34432f;border-radius:11px;background:#141d14}
+.public-profile-stats small{display:block;color:#91a184;font-size:8px;letter-spacing:1px}
+.public-profile-stats b{display:block;margin-top:5px;font-size:14px}
+.public-profile-achievements{position:relative;margin:16px 24px;padding:16px;border:1px solid #485840;border-radius:13px;background:linear-gradient(120deg,#1b2819,#121912)}
+.public-profile-achievements>div{display:grid;gap:3px}
+.public-profile-achievements>div span{color:#9ab68a;font-size:8px;letter-spacing:1.5px}
+.public-profile-achievements>div b{font-size:14px;letter-spacing:.7px}
+.public-profile-coming{position:absolute;right:14px;top:17px;padding:6px 8px;border:1px solid #8eea3266;border-radius:6px;color:#c2f793;font-size:8px;letter-spacing:1px}
+.public-profile-achievements p{max-width:390px;margin:9px 0 0;color:#9ca995;font-size:10px;line-height:1.55}
+.public-profile-actions{display:flex;justify-content:flex-end;gap:9px;padding:0 24px 22px}
+@media(max-width:700px){
+ .hub-brand{width:130px;flex-basis:130px}.hub-brand-full-logo{max-height:49px}
+ .account-dashboard-shortcuts{grid-template-columns:1fr 1fr}
+ .account-friends-grid{grid-template-columns:1fr}
+ .account-summary-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .public-profile-stats{padding-left:16px;padding-right:16px}
+ .public-profile-identity{padding:0 16px}
+ .public-profile-achievements{margin-left:16px;margin-right:16px}
+ .public-profile-actions{padding-left:16px;padding-right:16px}
+}
+</style>
 </head>
 <body>
 <div class="app">
 <header class="topbar hub-topbar">
  <a class="hub-brand" href="#" data-page="home" aria-label="DARKZ HRZ STORE Home">
-  <img src="assets/darkz-mark.png" alt="">
-  <span><b>DARKZ</b><small>HRZ STORE / GAME LIBRARY</small></span>
+  <img class="hub-brand-full-logo" src="assets/darkz-hrz-store-logo.svg" alt="DARKZ HRZ STORE">
  </a>
  <div class="hub-nav" aria-hidden="true"></div>
  <div class="hub-actions">
@@ -562,7 +627,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <button class="hub-search" data-page="retro" aria-label="Pesquisar ports">⌕</button>
   <button class="profile account-trigger" id="accountButton" type="button">
    <span class="account-glyph" id="accountGlyph">D</span>
-   <span class="hub-account-copy"><strong id="accountName">LOGIN</strong><small id="accountStatus">GOOGLE / MICROSOFT</small></span>
+   <span class="hub-account-copy"><strong id="accountName">LOGIN</strong><small id="accountStatus">DARK LOGIN / ENTRAR</small></span>
   </button>
  </div>
 </header>
@@ -586,7 +651,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <button data-page="about" data-icon="about" title="Sobre"><span class="ico"></span>Sobre</button>
   <button data-page="device-center" data-icon="device" title="Cartão R36S"><span class="ico"></span>Cartão R36S</button>
  </nav>
- <div class="side-partner"><img src="assets/darkz-mark.png" alt=""><div class="partner-name">DARKZ <span>XX</span> HRZ</div><small>POWERED BY TWO TEAMS</small></div>
+ <div class="side-partner darkz-side-brand"><img src="assets/darkz-hrz-store-logo.svg" alt="DARKZ HRZ STORE"><small>PORTS · ROMS · STREAMING</small></div>
 </aside>
 <main>
 <section class="page active" id="home">
@@ -681,10 +746,10 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   </aside>
   <main class="chat-room">
    <header class="chat-room-header">
-    <div class="chat-room-person">
+    <button type="button" class="chat-room-person" id="chatPeerProfile" title="Abrir perfil do jogador" aria-haspopup="dialog">
      <img id="chatPeerAvatar" src="assets/darkz-mark.png" alt="">
-     <div><b id="chatPeerName">Selecione uma conversa</b><small id="chatPeerPresence">Suas mensagens privadas aparecem aqui</small></div>
-    </div>
+     <span><b id="chatPeerName">Selecione uma conversa</b><small id="chatPeerPresence">Suas mensagens privadas aparecem aqui</small></span><i class="chat-profile-chevron">↗</i>
+    </button>
     <div class="chat-room-actions">
      <button class="chat-icon-btn" id="blockChatFriend" type="button" title="Bloquear" disabled>⊘</button>
      <button class="chat-icon-btn" id="removeChatFriend" type="button" title="Remover amigo" disabled>−</button>
@@ -713,7 +778,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  </div>
  <div id="chatBlockedDialog" class="chat-dialog-backdrop" hidden><div class="chat-dialog-card chat-blocked-dialog"><button type="button" id="chatBlockedClose" class="chat-dialog-close">×</button><span class="chat-overline">DARKZ SOCIAL / PRIVACY</span><h2>Contas bloqueadas</h2><p>Essas contas não podem conversar com você. Desbloqueie uma conta para permitir novos pedidos de amizade.</p><div id="blockedUsers" class="blocked-account-list"><small>Carregando contas bloqueadas...</small></div><div class="chat-dialog-actions"><button type="button" id="chatBlockedDone" class="primary">CONCLUÍDO</button></div></div></div>
  <div id="chatGroupDialog" class="chat-dialog-backdrop" hidden><div class="chat-dialog-card"><button type="button" id="chatGroupClose" class="chat-dialog-close">×</button><span class="chat-overline">DARKZ SOCIAL / GROUPS</span><h2>Criar grupo</h2><p>Escolha um nome e convide amigos que já aceitaram seu pedido.</p><label for="chatGroupName">Nome do grupo</label><input id="chatGroupName" maxlength="32" placeholder="Ex.: Squad de sexta"><div class="chat-group-friends-title">ESCOLHER PARTICIPANTES</div><div id="chatGroupFriendChoices" class="chat-group-friend-choices"><small>Carregando amigos...</small></div><div class="chat-dialog-actions"><button type="button" id="chatGroupCancel">CANCELAR</button><button type="button" id="chatCreateGroup" class="primary">CRIAR GRUPO</button></div><small class="chat-dialog-footnote">Você será o proprietário do grupo. Máximo de 12 participantes.</small></div></div>
- <section class="panel moderation-panel" id="moderationPanel" hidden><div class="page-head"><div><div class="eyebrow">DARKZ TRUST & SAFETY</div><h2>Painel de moderação</h2><p>Ferramentas administrativas e fila de denúncias.</p></div><button class="btn" id="moderationRefresh">ATUALIZAR PAINEL</button></div><div class="moderation-settings" id="moderationSettings"><label><input type="checkbox" id="moderationPaused"> Pausar o chat</label><label><input type="checkbox" id="moderationLinksBlocked" checked> Bloquear links externos</label><label>Modo lento <select id="moderationSlowMode" class="filter"><option value="2">2 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="30">30 segundos</option><option value="60">60 segundos</option></select></label><label>Limite <select id="moderationMaxLength" class="filter"><option value="200">200 caracteres</option><option value="300">300 caracteres</option></select></label><button class="btn primary" id="moderationSave">SALVAR CONFIGURAÇÕES</button></div><div class="moderation-admin-tools" id="moderationAdminTools"><h3>Contas e punições</h3><div class="account-name-row"><input id="moderationUsername" maxlength="20" placeholder="Usuário alvo"><select id="moderationDuration" class="filter"><option value="600">10 minutos</option><option value="3600">1 hora</option><option value="86400">1 dia</option></select></div><div class="chat-actions"><button class="btn" id="moderationMute">SILENCIAR</button><button class="btn" id="moderationUnmute">REMOVER MUTE</button><button class="btn" id="moderationBan">BANIR</button><button class="btn" id="moderationUnban">DESBANIR</button></div></div><div class="moderation-grid"><div><h3>Denúncias abertas</h3><div id="moderationQueue" class="moderation-list">Carregando denúncias...</div></div><div><h3>Auditoria</h3><div id="moderationLogs" class="moderation-list">Carregando logs...</div></div></div><small class="muted">Mensagens removidas são ocultadas do chat, mas preservadas para auditoria. Banimentos revogam sessões.</small></section>
+ 
 </section>
 <section class="page" id="settings"><div class="page-head"><div><div class="eyebrow">AJUSTE SUA EXPERIÊNCIA</div><h1>Configurações</h1><p>Personalize o comportamento do dashboard.</p></div><button class="btn" id="reset">Restaurar padrões</button></div><div class="settings-layout"><div class="panel settings-tabs"><button class="active" data-tab="general">Preferências</button><button data-tab="chat">Chat</button><button data-tab="appearance">Aparência</button><button data-tab="controls">Controles</button><button data-tab="network">Rede</button><button data-tab="storage">Armazenamento</button><button data-tab="system">Sistema</button></div><div class="panel" id="settingPanel"></div></div></section>
 <section class="page" id="about"><div class="page-head"><div><div class="eyebrow">SOBRE A PLATAFORMA</div><h1>DARKZ HRZ STORE</h1><p>Uma central de ports para R36S e Web.</p></div></div><div class="panel" style="text-align:center;padding:45px"><img class="team-emblem" src="assets/darkz-logo.png" alt="DARKZ"><h1 style="letter-spacing:4px">DARKZ <span style="color:#aeb4c0">XX</span> HRZ</h1><p class="muted">PLAY YOUR OWN WAY.</p><p class="muted">Build 017 · DARK LOGIN com contas próprias, DARK POINTS, amigos e conquistas sincronizadas. A integração completa do R36S continua em evolução.</p></div></section>
@@ -776,7 +841,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  <div class="account-shell" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
   <button class="account-close" id="authClose" aria-label="Fechar">×</button>
   <aside class="account-rail">
-   <div class="account-brand"><img src="assets/darkz-mark.png" alt=""><span>DARKZ <small>DARK LOGIN</small></span></div>
+   <div class="account-brand"><img class="account-brand-logo" src="assets/darkz-hrz-store-logo.svg" alt="DARKZ HRZ STORE"></div>
    <div class="account-avatar-wrap"><img id="accountHeroPicture" src="assets/darkz-mark.png" alt=""><span id="accountOnlineDot"></span></div>
    <div class="account-photo-actions"><button type="button" id="accountAvatarChange">ALTERAR FOTO</button><button type="button" id="accountAvatarRemove">REMOVER</button></div>
    <span class="account-kicker">PLAYER PROFILE</span>
@@ -809,15 +874,16 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
     <small class="account-local-note">Primeiro acesso? Escolha “Criar conta”. O antigo Player ID sem senha não é uma conta na nuvem. Depois, use os mesmos dados no PC e no R36S.</small>
    </form>
    <div id="accountExtras" style="display:none">
-   <div class="account-section-title device-title"><span>02</span><div><b>Conectar meu R36S</b><small>QR Code de pareamento com código temporário.</small></div><span class="account-device-indicator" id="accountDeviceIndicator">NÃO CONECTADO</span></div>
+   <div class="account-dashboard-shortcuts"><button type="button" data-account-scroll="accountSummarySection">VISÃO GERAL <span>↗</span></button><button type="button" data-account-scroll="accountFriendsSection">MEUS AMIGOS <b id="accountFriendsQuickCount">0</b></button><button type="button" id="accountEditAvatar">PERSONALIZAR PERFIL <span>✎</span></button></div>
+   <div class="account-section-title device-title" id="accountDeviceSection"><span>02</span><div><b>Conectar meu R36S</b><small>QR Code de pareamento com código temporário.</small></div><span class="account-device-indicator" id="accountDeviceIndicator">NÃO CONECTADO</span></div>
    <div class="account-device-area">
     <div class="account-qr-frame" id="accountQRFrame"><div class="account-qr-placeholder"><svg viewBox="0 0 48 48"><path d="M4 4h14v14H4zM30 4h14v14H30zM4 30h14v14H4zM9 9h4v4H9zM35 9h4v4H35zM9 35h4v4H9zM25 25h5v5h-5zM34 25h10v5H34zM25 35h5v9h-5zM35 35h9v9h-9z"/></svg><b>QR CODE</b><small>Gere um código para conectar o portátil.</small></div></div>
     <div class="account-device-copy"><span class="account-kicker">DARKZ DEVICE LINK</span><h4 id="accountQRTitle">Seu portátil, sua biblioteca.</h4><p id="accountQRText">Gere o QR Code, abra o link no PC ou celular e autorize o R36S. O código é temporário e só pode ser usado uma vez.</p><div class="account-pair-code" id="accountPairCode">------</div><div class="account-device-actions"><button class="account-create" id="createDeviceQR">GERAR QR CODE <span>⌁</span></button><button class="account-copy" id="copyPairLink" disabled>COPIAR LINK</button></div></div>
    </div>
-   <div class="account-summary-row" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-    <div><span>DARK POINTS</span><b id="accountDarkPoints">0 DP</b></div><div><span>FAVORITOS</span><b id="accountFavorites">0</b></div><div><span>DOWNLOADS</span><b id="accountDownloads">0</b></div><div><span>CONQUISTAS</span><b id="accountTrophies">0 / 8</b></div>
+   <div id="accountSummarySection" class="account-summary-row" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div><span>DARK POINTS</span><b id="accountDarkPoints">0 DP</b></div><div><span>FAVORITOS</span><b id="accountFavorites">0</b></div><div><span>DOWNLOADS</span><b id="accountDownloads">0</b></div><div><span>CONQUISTAS</span><b id="accountTrophies">0 / 8</b></div><div><span>AMIGOS</span><b id="accountFriendsCount">0</b></div>
    </div>
-   <div class="account-section-title"><span>03</span><div><b>Amigos DARKZ</b><small>Adicione jogadores pelo nome de usuário.</small></div></div>
+   <div class="account-section-title" id="accountFriendsSection"><span>03</span><div><b>Amigos DARKZ</b><small>Veja seus amigos, abra perfis e continue uma conversa.</small></div></div>
    <div class="account-name-row"><input id="friendUsername" maxlength="20" placeholder="Nome do amigo"><button class="account-create" id="addFriendButton">ADICIONAR <span>+</span></button></div>
    <div id="friendList" class="account-local-note">Entre no DARK LOGIN para ver seus amigos.</div>
    </div>
@@ -826,6 +892,28 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  </div>
 </div>
 <input type="file" id="globalAvatarFile" accept="image/png,image/jpeg,image/webp" hidden>
+
+<div class="public-profile-overlay" id="publicProfileOverlay" hidden aria-hidden="true">
+ <section class="public-profile-card" role="dialog" aria-modal="true" aria-labelledby="publicProfileName">
+  <button type="button" class="public-profile-close" id="publicProfileClose" aria-label="Fechar">×</button>
+  <div class="public-profile-cover"><span>DARKZ PLAYER PROFILE</span></div>
+  <div class="public-profile-identity">
+   <img id="publicProfileAvatar" src="assets/darkz-mark.png" alt="Foto do jogador">
+   <div><span class="public-profile-kicker">DARK LOGIN / JOGADOR</span><h2 id="publicProfileName">DARK PLAYER</h2><p id="publicProfileStatus">Offline</p></div>
+  </div>
+  <div class="public-profile-stats">
+   <div><small>DARK POINTS</small><b id="publicProfilePoints">—</b></div>
+   <div><small>STATUS</small><b id="publicProfilePresence">OFFLINE</b></div>
+   <div><small>CONTA</small><b>VERIFICADA</b></div>
+  </div>
+  <div class="public-profile-achievements">
+   <div><span>PLAYER REWARDS</span><b>CONQUISTAS</b></div>
+   <strong class="public-profile-coming">COMING SOON</strong>
+   <p>As conquistas públicas ainda estão em desenvolvimento. Elas aparecerão aqui quando o sistema for lançado.</p>
+  </div>
+  <div class="public-profile-actions"><button type="button" class="btn primary" id="publicProfileMessage">ENVIAR MENSAGEM</button><button type="button" class="btn" id="publicProfileClose2">FECHAR</button></div>
+ </section>
+</div>
 <div class="auth-overlay" id="deviceOverlay" aria-hidden="true"><div class="auth-sheet" role="dialog" aria-modal="true">
 <button class="auth-close" id="deviceClose">×</button><div class="auth-kicker">DARKZ HRZ STORE / DEVICE PAIRING</div><h2>Autorizar R36S</h2>
 <p class="auth-copy">Confirme o vínculo somente se você iniciou esta solicitação no seu próprio portátil.</p>
@@ -957,9 +1045,9 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
     $("#accountTitle").textContent="Entre no DARKZ";$("#accountRailStatus").textContent="Crie sua conta permanente e leve seu progresso para qualquer dispositivo.";
     $("#authStatus").textContent="Crie sua conta ou entre com DARK LOGIN.";
     $("#accountLevel").textContent="LVL 01";$("#accountXp").textContent="0 XP";$("#accountDarkPoints").textContent="0 DP";
-    $("#accountFavorites").textContent="0";$("#accountDownloads").textContent="0";$("#accountTrophies").textContent="0 / 8";
+    $("#accountFavorites").textContent="0";$("#accountDownloads").textContent="0";$("#accountTrophies").textContent="0 / 8";$("#accountFriendsCount").textContent="0";$("#accountFriendsQuickCount").textContent="0";
    }
-   await refreshDeviceStatus();await loadAchievements();await loadFriends();await loadGroups();await loadModerationPanel();
+   await refreshDeviceStatus();await loadAchievements();await loadFriends();await loadGroups();
   }catch(e){
    if(e.status===401){localStorage.removeItem("darkz_auth_token");profile=null;updateHeader({user:null});$("#authUserBlock").style.display="none";$("#authLogout").style.display="none";$("#darkLoginPanel").style.display="block";$("#accountExtras").style.display="none";showAuthError("Sua sessão expirou. Entre novamente com seu usuário e senha.");}
    else $("#authStatus").textContent="DARK LOGIN: "+e.message;
@@ -990,6 +1078,16 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   try{
    const x=await cloudApi("/api/friends"),friends=x.friends||[],incoming=x.incoming_requests||[],outgoing=x.outgoing_requests||[];
    friendsCache=friends;
+   const accountFriendList=$("#friendList"),friendTotal=String(friends.length);
+   if($("#accountFriendsCount"))$("#accountFriendsCount").textContent=friendTotal;
+   if($("#accountFriendsQuickCount"))$("#accountFriendsQuickCount").textContent=friendTotal;
+   if(accountFriendList){
+    accountFriendList.classList.toggle("account-friends-grid",friends.length>0);
+    accountFriendList.innerHTML=friends.length?friends.map(f=>{
+     const online=Number(f.last_seen_at||0)>=Math.floor(Date.now()/1000)-90,avatar=f.avatar||"assets/darkz-mark.png";
+     return '<article class="account-friend-card"><button type="button" class="account-friend-main" data-account-peer="'+escapeHtml(f.username)+'"><img src="'+escapeHtml(avatar)+'" alt=""><span><b>'+escapeHtml(f.username)+'</b><small>'+(online?"ONLINE":"OFFLINE")+'</small></span></button><button type="button" class="account-friend-chat" data-account-chat="'+escapeHtml(f.username)+'">CHAT ↗</button></article>';
+    }).join(""):'<div class="account-friends-empty">Seus amigos aceitos aparecerão aqui. Adicione alguém pelo nome de usuário.</div>';
+   }
    const now=Math.floor(Date.now()/1000);
    if($("#chatDirectCount"))$("#chatDirectCount").textContent=String(friends.length);
    if($("#chatDirectList")){
@@ -1041,9 +1139,35 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   setPeerPanel(friend.username,friend.avatar,online?"Online agora":"Offline",online,friend.dark_points,"direct");
   $("#chatInfoMembersTitle").textContent="Informações";$("#chatInfoMembers").innerHTML='<p>Conversa privada entre amigos aceitos. As mensagens são protegidas pelo DARK LOGIN.</p>';
  }
+ function openPublicProfile(player){
+  if(!player||!player.username)return;
+  const name=String(player.username),online=Number(player.last_seen_at||0)>=Math.floor(Date.now()/1000)-90;
+  $("#publicProfileName").textContent=name;
+  $("#publicProfileAvatar").src=player.avatar||"assets/darkz-mark.png";
+  $("#publicProfileStatus").textContent=online?"Online agora":"Offline";
+  $("#publicProfilePresence").textContent=online?"ONLINE":"OFFLINE";
+  $("#publicProfilePoints").textContent=player.dark_points==null?"—":Number(player.dark_points).toLocaleString("pt-BR");
+  $("#publicProfileMessage").hidden=name.toLowerCase()===(profile?.user?.username||"").toLowerCase();
+  const overlay=$("#publicProfileOverlay");overlay.hidden=false;overlay.setAttribute("aria-hidden","false");
+ }
+ function closePublicProfile(){const overlay=$("#publicProfileOverlay");overlay.hidden=true;overlay.setAttribute("aria-hidden","true")}
+ $("#publicProfileClose")?.addEventListener("click",closePublicProfile);
+ $("#publicProfileClose2")?.addEventListener("click",closePublicProfile);
+ $("#publicProfileOverlay")?.addEventListener("click",e=>{if(e.target.id==="publicProfileOverlay")closePublicProfile()});
+ $("#publicProfileMessage")?.addEventListener("click",()=>{
+  const name=$("#publicProfileName").textContent;closePublicProfile();go("community");
+  const friend=friendsCache.find(f=>f.username.toLowerCase()===name.toLowerCase());
+  if(friend)openDirect(friend.username);else toast("Esse jogador ainda não está na sua lista de amigos.");
+ });
+ $("#chatPeerProfile")?.addEventListener("click",()=>{
+  if(currentChatMode==="group"||!activePeer?.name){toast("Selecione uma conversa privada para abrir o perfil.");return}
+  const friend=friendsCache.find(f=>f.username.toLowerCase()===String(activePeer.name).toLowerCase());
+  if(friend)openPublicProfile(friend);
+ });
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#publicProfileOverlay").hidden)closePublicProfile()});
  function appendChatMessage(box,message,own,allowReport){
   const article=document.createElement("article");article.className="chat-message"+(own?" mine":"");article.dataset.messageId=String(message.id||"");
-  const sender=document.createElement("b");sender.textContent=message.sender||"DARK USER";article.append(sender);
+  const sender=document.createElement("button");sender.type="button";sender.className="chat-message-sender";sender.dataset.chatProfile=message.sender||"";sender.textContent=message.sender||"DARK USER";article.append(sender);
   if(message.message_type==="gif"&&isGifSnapUrl(message.media_url)){
    const image=document.createElement("img");image.className="chat-message-gif";image.loading="lazy";image.src=message.media_url;image.alt=message.body||"GIF";article.append(image);
   }else{const body=document.createElement("p");body.textContent=message.body||"";article.append(body)}
@@ -1193,6 +1317,15 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   catch(e){if(statusTarget)statusTarget.textContent=e.message}
  }
  $("#addFriendButton")?.addEventListener("click",()=>sendFriendRequest($("#friendUsername"),$("#authStatus")));
+ $("#friendList")?.addEventListener("click",e=>{
+  const peer=e.target.closest("[data-account-peer]"),chat=e.target.closest("[data-account-chat]");
+  if(peer){const user=friendsCache.find(f=>f.username.toLowerCase()===peer.dataset.accountPeer.toLowerCase());if(user)openPublicProfile(user)}
+  if(chat){close();go("community");openDirect(chat.dataset.accountChat)}
+ });
+ $(".account-dashboard-shortcuts [data-account-scroll]").forEach(button=>button.addEventListener("click",()=>{
+  const target=$("#"+button.dataset.accountScroll);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+ }));
+ $("#accountEditAvatar")?.addEventListener("click",()=>$("#globalAvatarFile")?.click());
  $("#communityAddFriend")?.addEventListener("click",()=>sendFriendRequest($("#communityFriendUsername"),$("#chatStatus")));
  $("#communityFriendRequests")?.addEventListener("click",async e=>{const b=e.target.closest("[data-friend-action]");if(!b)return;const action=b.dataset.friendAction,username=b.dataset.friendUsername;try{const path=action==="cancel"?"/api/friends/cancel":"/api/friends/respond",payload=action==="cancel"?{username}:{username,action};await cloudApi(path,{method:"POST",body:JSON.stringify(payload)});await loadFriends();toast(action==="accept"?"Pedido aceito.":action==="decline"?"Pedido recusado.":"Pedido cancelado.")}catch(err){$("#chatStatus").textContent=err.message}});
  $("#communityFriendList")?.addEventListener("click",async e=>{const block=e.target.closest("[data-friend-block]"),remove=e.target.closest("[data-friend-remove]"),b=block||remove;if(!b)return;const username=block?block.dataset.friendBlock:remove.dataset.friendRemove;try{if(block){await cloudApi("/api/users/block",{method:"POST",body:JSON.stringify({username})});toast("Conta bloqueada.")}else{await cloudApi("/api/friends/remove",{method:"POST",body:JSON.stringify({username})});toast("Amizade removida.")}chatFriendName="";chatCursor=0;await loadFriends();await loadChat(true)}catch(err){$("#chatStatus").textContent=err.message}});
@@ -1203,7 +1336,16 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  $("#blockedUsers")?.addEventListener("click",async e=>{const b=e.target.closest("[data-unblock-user]");if(!b)return;const username=b.dataset.unblockUser;b.disabled=true;b.textContent="DESBLOQUEANDO...";try{await cloudApi("/api/users/unblock",{method:"POST",body:JSON.stringify({username})});await loadBlockedUsers();await loadFriends();if(chatFriendName.toLowerCase()===username.toLowerCase()){chatFriendName="";activeGroupId=null;await loadChat(true)}toast("Conta desbloqueada. Agora você pode enviar um novo pedido de amizade.")}catch(err){b.disabled=false;b.textContent="DESBLOQUEAR";toast(err.message)}});
  $("#blockChatFriend")?.addEventListener("click",async()=>{const username=$("#chatFriend")?.value;if(!username)return;try{await cloudApi("/api/users/block",{method:"POST",body:JSON.stringify({username})});chatFriendName="";chatCursor=0;await loadFriends();await loadChat(true);toast("Conta bloqueada.")}catch(err){$("#chatStatus").textContent=err.message}});
  $("#removeChatFriend")?.addEventListener("click",async()=>{const username=$("#chatFriend")?.value;if(!username)return;try{await cloudApi("/api/friends/remove",{method:"POST",body:JSON.stringify({username})});chatFriendName="";chatCursor=0;await loadFriends();await loadChat(true);toast("Amizade removida.")}catch(err){$("#chatStatus").textContent=err.message}});
- $("#chatMessages")?.addEventListener("click",e=>{const b=e.target.closest("[data-report-message]");if(!b)return;reportMessageId=Number(b.dataset.reportMessage)||0;$("#reportComposer").hidden=!reportMessageId;if(reportMessageId)$("#reportReason").focus()});
+ $("#chatMessages")?.addEventListener("click",e=>{
+  const profileButton=e.target.closest("[data-chat-profile]");
+  if(profileButton){
+   const username=profileButton.dataset.chatProfile,friend=friendsCache.find(f=>f.username.toLowerCase()===String(username).toLowerCase());
+   if(friend)openPublicProfile(friend);else if(username)openPublicProfile({username});
+   return;
+  }
+  const b=e.target.closest("[data-report-message]");if(!b)return;
+  reportMessageId=Number(b.dataset.reportMessage)||0;$("#reportComposer").hidden=!reportMessageId;if(reportMessageId)$("#reportReason").focus();
+ });
  $("#reportCancel")?.addEventListener("click",()=>{reportMessageId=0;$("#reportComposer").hidden=true});
  $("#reportSubmit")?.addEventListener("click",async()=>{if(!reportMessageId)return;try{await cloudApi("/api/chat/report",{method:"POST",body:JSON.stringify({message_id:reportMessageId,reason:$("#reportReason").value})});$("#reportComposer").hidden=true;reportMessageId=0;toast("Denúncia enviada para revisão.")}catch(err){$("#chatStatus").textContent=err.message}});
  $("#chatDirectList")?.addEventListener("click",e=>{const b=e.target.closest("[data-chat-open]");if(b)openDirect(b.dataset.chatOpen)});
@@ -1238,7 +1380,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   finally{input.disabled=false;$("#chatForm button[type=submit]").disabled=false;input.focus()}
  });
  $("#chatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&prefs.chatEnterSend!==false){e.preventDefault();$("#chatForm").requestSubmit()}});
- $("#communityRefresh")?.addEventListener("click",async()=>{await loadFriends();await loadGroups();if(activeGroupId)await loadGroupMessages(true);else await loadChat(true);await loadModerationPanel()});
+ $("#communityRefresh")?.addEventListener("click",async()=>{await loadFriends();await loadGroups();if(activeGroupId)await loadGroupMessages(true);else await loadChat(true)});
  $("#createGroupOpen")?.addEventListener("click",()=>{
   if(!localStorage.getItem("darkz_auth_token")){toast("Entre no DARK LOGIN para criar um grupo.");return}
   $("#chatGroupName").value="";
