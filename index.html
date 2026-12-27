@@ -1066,8 +1066,9 @@ function tab(name){
  let labels={general:"Preferências",chat:"Chat",appearance:"Aparência",language:"Idioma",account:"Conta",controls:"Controles",network:"Rede",storage:"Armazenamento",system:"Sistema"};
  if(name==="language"){
   const current=localStorage.getItem("dz_language")||"pt-BR";
-  $("#settingPanel").innerHTML='<div class="eyebrow">PREFERÊNCIAS / IDIOMA</div><h3>Idioma do DARKZ</h3><p class="muted">Escolha o idioma da interface. A preferência será sincronizada com sua conta DARK LOGIN.</p><div class="setting-row"><div><b>Idioma da interface</b><small>O idioma também aparece nas configurações da sua conta.</small></div><select class="filter" id="settingsLanguageSelect"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (United States)</option><option value="es-ES">Español</option></select></div><div class="setting-row"><div><b>Sincronização</b><small>Com login ativo, esta escolha fica salva na sua conta.</small></div><span class="pill">'+(localStorage.getItem("darkz_auth_token")?"DARK LOGIN":"NESTE DISPOSITIVO")+'</span></div>';
+  $("#settingPanel").innerHTML='<div class="eyebrow" data-i18n="settings.languageEyebrow">PREFERÊNCIAS / IDIOMA</div><h3 data-i18n="settings.languageTitle">Idioma do DARKZ</h3><p class="muted" data-i18n="settings.languageDescription">Escolha o idioma da interface. A preferência será sincronizada com sua conta DARK LOGIN.</p><div class="setting-row"><div><b data-i18n="settings.languageLabel">Idioma da interface</b><small data-i18n="settings.languageDetail">O idioma também aparece nas configurações da sua conta.</small></div><select class="filter" id="settingsLanguageSelect"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (United States)</option><option value="es-ES">Español</option></select></div><div class="setting-row"><div><b data-i18n="settings.syncLabel">Sincronização</b><small data-i18n="settings.syncDetail">Com login ativo, esta escolha fica salva na sua conta.</small></div><span class="pill">'+(localStorage.getItem("darkz_auth_token")?"DARK LOGIN":"NESTE DISPOSITIVO")+'</span></div>';
   $("#settingsLanguageSelect").value=current;
+  window.DARKZ_APPLY_LANGUAGE?.(current);
   $("#settingsLanguageSelect").addEventListener("change",e=>window.DARKZ_SET_LANGUAGE?.(e.target.value));
   return;
  }
@@ -1235,6 +1236,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if($("#settingsLanguageSelect"))$("#settingsLanguageSelect").value=lang;
   return lang;
  }
+ window.DARKZ_APPLY_LANGUAGE=applyLanguage;
  function profileUpdatePayload(language){
   const user=profile?.user||{},formLoaded=$("#accountProfilePhoto")?.dataset.ready==="1";
   return {
