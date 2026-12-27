@@ -45,4 +45,4 @@ O catálogo do portal inclui itens demonstrativos e estados de roadmap. Eles apa
 
 ## Estado do port
 
-Build 001 estabelece a base C++/SDL2, menu e telas de área, teclado, sessão/login, perfil, amigos, chat 1:1, ROM catalogue/download, favoritos/coleção local, rede e guia. Ainda não substitui Build 008: grupos de chat, moderação, edição completa do perfil/avatares/preferências, instalador de pacotes de ports, sincronização avançada de biblioteca, navegação mais sofisticada em grids, e QA em hardware real permanecem pendentes.
+Build 001 compila em Linux desktop e inclui menu/telas das áreas do portal, grade 2×3 navegável, DARK LOGIN, teclado virtual, edição básica de perfil, amigos/solicitações, chat privado 1:1, listagem/criação/mensagens de grupos, catálogo ROM e download real do Worker, favoritos/coleção local, rede USB Wi-Fi e guia PowerShell. Ainda não substitui Build 008: moderação, gestão de membros/saída de grupos, avatar/QR/device pairing, sincronização avançada da biblioteca, instalador de pacotes de ports e validação física no R36S permanecem pendentes. A CI valida o binário x86_64 desktop e não gera um executável ARM64.
