@@ -288,6 +288,8 @@ class Store:
         self.language=self.settings.get("language","pt-BR")
         self.system_menu_index=0
         self.friends=[]
+        self.incoming_requests=[]
+        self.outgoing_requests=[]
         self.friends_loading=False
         self.chat_friend=""
         self.chat_messages=[]
@@ -580,7 +582,7 @@ class Store:
                 opts=self.modal.get("options",[])
                 if opts: self.modal["index"]=(int(self.modal.get("index",0))+step)%len(opts)
             elif typ in ("system","friends","installed"):
-                count=5 if typ=="system" else len(self.friends)+1 if typ=="friends" else 2
+                count=5 if typ=="system" else len(getattr(self,"incoming_requests",[]))+len(self.friends)+len(getattr(self,"outgoing_requests",[]))+1 if typ=="friends" else 2
                 self.modal["index"]=(int(self.modal.get("index",0))+step)%max(1,count)
             elif typ=="settings": self.modal["index"]=(int(self.modal.get("index",0))+step)%2
             elif typ=="keyboard": self.virtual_keyboard_index=(self.virtual_keyboard_index+step*10)%len(self.virtual_keyboard)
@@ -694,6 +696,8 @@ class Store:
 
     def open_friends(self):
         self.friends=[]
+        self.incoming_requests=[]
+        self.outgoing_requests=[]
         self.friends_loading=True
         self.social_error=""
         self.modal={"type":"friends","index":0}
@@ -729,6 +733,11 @@ class Store:
                 elif kind in ("chat_initial","chat_poll"): result=darkz_social.fetch_messages(token,username,after)
                 elif kind=="send": result=darkz_social.send_message(token,username,message)
                 elif kind=="add_friend": result=darkz_social.add_friend(token,username)
+                elif kind=="friend_accept": result=darkz_social.respond_friend(token,username,"accept")
+                elif kind=="friend_decline": result=darkz_social.respond_friend(token,username,"decline")
+                elif kind=="friend_cancel": result=darkz_social.cancel_friend_request(token,username)
+                elif kind=="block_friend": result=darkz_social.block_friend(token,username)
+                elif kind=="report_message": result=darkz_social.report_message(token,after)
                 else: raise ValueError("Unknown social operation.")
                 self.q.put(("social",kind,result,""))
             except urllib.error.HTTPError as exc:
@@ -800,30 +809,45 @@ class Store:
 
     def draw_friends(self):
         g=self.g; self.modal_box(self.tr("friends_title"))
-        if self.friends_loading: g.text(self.tr("loading"),48,164,12,(220,220,210,255))
-        elif not self.friends: g.text(self.tr("no_friends"),48,154,11,(220,220,210,255))
-        rows=list(self.friends)+[{"username":"+ "+self.tr("add_friend")}]
-        start=max(0,min(int(self.modal.get("index",0))-4,max(0,len(rows)-6)))
+        incoming=list(getattr(self,"incoming_requests",[]))
+        friends=list(self.friends)
+        outgoing=list(getattr(self,"outgoing_requests",[]))
+        rows=([{"kind":"incoming","username":x.get("username","")} for x in incoming]
+              +[{"kind":"friend","username":x.get("username","")} for x in friends]
+              +[{"kind":"outgoing","username":x.get("username","")} for x in outgoing]
+              +[{"kind":"add","username":"+ "+self.tr("add_friend")}])
+        if self.friends_loading: g.text(self.tr("loading"),48,145,12,(220,220,210,255))
+        elif not incoming and not friends and not outgoing: g.text(self.tr("no_friends"),48,145,11,(220,220,210,255))
+        index=int(self.modal.get("index",0))
+        start=max(0,min(index-3,max(0,len(rows)-6)))
         for row,item in enumerate(rows[start:start+6]):
-            idx=start+row; y=(204 if not self.friends else 154)+row*34; active=idx==int(self.modal.get("index",0))
-            g.fill(48,y,544,28,(220,75,54,255) if active else (30,32,27,255))
-            g.text(str(item.get("username",""))[:38],62,y+7,10,(255,255,255,255) if active else (220,220,210,255),"bold")
-        if self.social_error: g.wrap(self.social_error[:80],48,352,530,9,(255,130,110,255),max_lines=2)
+            idx=start+row; y=166+row*29; active=idx==index
+            kind=item["kind"]; name=str(item.get("username",""))
+            if kind=="incoming": label="PEDIDO / "+name
+            elif kind=="outgoing": label="ENVIADO / "+name
+            elif kind=="add": label=name
+            else: label=name
+            g.fill(48,y,544,25,(220,75,54,255) if active else (30,32,27,255))
+            g.text(label[:43],62,y+6,9,(255,255,255,255) if active else (220,220,210,255),"bold")
+        g.text("B: ACCEPT / OPEN    X: DECLINE / CANCEL    ADD: B",48,350,8,(150,155,143,255))
+        if self.social_error: g.wrap(self.social_error[:80],48,367,530,8,(255,130,110,255),max_lines=2)
 
     def draw_chat(self):
         g=self.g; self.modal_box(self.tr("chat_title")+" / "+self.chat_friend)
+        g.text("PRIVATE CHAT / DO NOT SHARE PERSONAL DATA",48,128,8,(235,205,130,255),"bold")
         messages=self.chat_messages[-6:]
-        if not messages: g.text(self.tr("loading") if self.social_busy else "No messages yet.",48,154,11,(180,184,170,255))
+        if not messages: g.text(self.tr("loading") if self.social_busy else "No messages yet.",48,158,10,(180,184,170,255))
         for i,item in enumerate(messages):
-            y=148+i*31
+            y=158+i*26
             sender=str(item.get("sender",""))
             own=sender.lower()==str((self.auth_user or {}).get("username","")).lower()
             g.text(("YOU" if own else sender.upper())[:18],48,y,8,(220,75,54,255) if own else (170,180,160,255),"bold")
-            g.wrap(str(item.get("body","")),48,y+11,520,9,(238,234,224,255),"manrope",2,2)
-        g.fill(48,342,544,34,(220,75,54,255))
-        g.text(self.tr("compose")+"  /  B",64,352,10,(255,255,255,255),"bold")
+            g.wrap(str(item.get("body",""))[:300],48,y+10,520,8,(238,234,224,255),"manrope",2,2)
+        g.fill(48,322,544,31,(220,75,54,255))
+        g.text(self.tr("compose")+"  /  B",64,332,9,(255,255,255,255),"bold")
         status=self.social_error or self.chat_status
-        if status: g.wrap(status[:90],48,382,530,9,(255,130,110,255),max_lines=2)
+        if status: g.wrap(status[:90],48,360,530,8,(255,130,110,255),max_lines=2)
+        g.text("X: REPORT LAST MESSAGE    Y: BLOCK FRIEND    A: BACK",48,385,8,(150,155,143,255),"bold")
 
     def draw_virtual_keyboard(self):
         g=self.g
@@ -950,8 +974,17 @@ class Store:
                 self.modal={"type":"settings","index":0 if getattr(self,"language","en")=="en" else 1}
             elif typ=="friends":
                 idx=int(self.modal.get("index",0))
-                if idx>=len(self.friends): self.open_virtual_keyboard("friend")
-                elif self.friends: self.open_chat(self.friends[idx].get("username",""))
+                incoming=list(getattr(self,"incoming_requests",[]))
+                friends=list(self.friends)
+                outgoing=list(getattr(self,"outgoing_requests",[]))
+                if idx<len(incoming):
+                    self.social_request("friend_accept",incoming[idx].get("username",""))
+                elif idx<len(incoming)+len(friends):
+                    self.open_chat(friends[idx-len(incoming)].get("username",""))
+                elif idx<len(incoming)+len(friends)+len(outgoing):
+                    self.chat_status="This friend request is still pending."
+                else:
+                    self.open_virtual_keyboard("friend")
             elif typ=="chat": self.open_virtual_keyboard("chat")
             elif typ=="keyboard": self.virtual_key_select()
             elif typ=="installed":
@@ -1085,7 +1118,13 @@ class Store:
                 self.social_error=str(error)[:100] if error else ""
                 if kind=="friends":
                     self.friends_loading=False
-                    if not error: self.friends=data or []
+                    if not error and isinstance(data,dict):
+                        self.friends=data.get("friends",[]) or []
+                        self.incoming_requests=data.get("incoming_requests",[]) or []
+                        self.outgoing_requests=data.get("outgoing_requests",[]) or []
+                    elif not error:
+                        self.friends=data or []
+                        self.incoming_requests=[]; self.outgoing_requests=[]
                 elif kind in ("chat_initial","chat_poll"):
                     if error:
                         self.chat_next_poll=time.monotonic()+10.0
@@ -1096,7 +1135,7 @@ class Store:
                             known={int(x.get("id",0)) for x in self.chat_messages}
                             self.chat_messages.extend(x for x in incoming if int(x.get("id",0)) not in known)
                         self.chat_after_id=max(self.chat_after_id,int(data.get("cursor",self.chat_after_id) or 0))
-                        self.chat_next_poll=time.monotonic()+3.0
+                        self.chat_next_poll=time.monotonic()+5.0
                 elif kind=="send":
                     if not error and isinstance(data,dict) and data.get("message"):
                         self.chat_messages.append(data["message"])
@@ -1104,8 +1143,21 @@ class Store:
                         self.chat_status=self.tr("message_sent")
                 elif kind=="add_friend":
                     if not error:
-                        self.chat_status="Friend added."
+                        self.chat_status="Friend request sent. Waiting for acceptance."
                         self.open_friends()
+                elif kind in ("friend_accept","friend_decline","friend_cancel"):
+                    if not error:
+                        self.social_error=""
+                        self.open_friends()
+                    else:
+                        self.social_error=str(error)[:100]
+                elif kind=="block_friend":
+                    if not error:
+                        self.chat_status="User blocked. Chat disabled."
+                        self.open_friends()
+                elif kind=="report_message":
+                    if not error: self.chat_status="Message reported to moderation."
+                    else: self.chat_status=str(error)[:100]
                 pending=getattr(self,"social_pending",[])
                 while pending and not self.social_busy:
                     next_request=pending.pop(0)
@@ -1413,6 +1465,19 @@ class Store:
                 self.move(-1)
             elif b==12:
                 self.move(1)
+            elif b==2 and self.modal and self.modal.get("type")=="friends":
+                idx=int(self.modal.get("index",0)); incoming=list(getattr(self,"incoming_requests",[]))
+                friends=list(self.friends); outgoing=list(getattr(self,"outgoing_requests",[]))
+                if idx<len(incoming): self.social_request("friend_decline",incoming[idx].get("username",""))
+                elif idx>=len(incoming)+len(friends) and idx<len(incoming)+len(friends)+len(outgoing):
+                    self.social_request("friend_cancel",outgoing[idx-len(incoming)-len(friends)].get("username",""))
+            elif b==2 and self.modal and self.modal.get("type")=="chat":
+                user=str((self.auth_user or {}).get("username","")).lower()
+                target=next((x for x in reversed(self.chat_messages) if str(x.get("sender","")).lower()!=user),None)
+                if target: self.social_request("report_message","",int(target.get("id",0)))
+                else: self.chat_status="No received message to report."
+            elif b==3 and self.modal and self.modal.get("type")=="chat":
+                self.social_request("block_friend",self.chat_friend)
             elif b in (13,9) and not self.modal:
                 if self.page=="home": self.selected=0 if self.selected<0 else (self.selected-1)%3
                 else: self.set_page(NAV_PAGES[(NAV_PAGES.index(self.page)-1)%3] if self.page in NAV_PAGES else "streaming")

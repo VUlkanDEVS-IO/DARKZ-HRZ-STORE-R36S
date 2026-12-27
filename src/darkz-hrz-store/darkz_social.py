@@ -14,8 +14,8 @@ def validate_message(message: str) -> str:
     body = str(message or "").strip()
     if not body:
         raise ValueError("A mensagem não pode ficar vazia.")
-    if len(body) > 500:
-        raise ValueError("A mensagem deve ter no máximo 500 caracteres.")
+    if len(body) > 300:
+        raise ValueError("A mensagem deve ter no máximo 300 caracteres.")
     return body
 
 def build_request(path: str, token: str, method: str = "GET",
@@ -44,9 +44,13 @@ def _read(request: urllib.request.Request, timeout: int = 12) -> dict:
         raise RuntimeError("Resposta inválida do servidor DARKZ.")
     return data
 
-def fetch_friends(token: str) -> list[dict]:
+def fetch_friends(token: str) -> dict:
     data = _read(build_request("/api/friends", token))
-    return [x for x in data.get("friends", []) if isinstance(x, dict) and x.get("status", "accepted") == "accepted"]
+    return {
+        "friends": [x for x in data.get("friends", []) if isinstance(x, dict)],
+        "incoming_requests": [x for x in data.get("incoming_requests", []) if isinstance(x, dict)],
+        "outgoing_requests": [x for x in data.get("outgoing_requests", []) if isinstance(x, dict)],
+    }
 
 def fetch_messages(token: str, username: str, after_id: int = 0) -> dict:
     name = str(username or "").strip()
@@ -74,6 +78,48 @@ def add_friend(token: str, username: str) -> dict:
     if not name or len(name) > 20:
         raise ValueError("Nome de amigo inválido.")
     return _read(build_request(
-        "/api/friends/add", token, method="POST",
+        "/api/friends/request", token, method="POST",
         payload={"username": name}
+    ))
+
+
+def respond_friend(token: str, username: str, action: str) -> dict:
+    name = str(username or "").strip()
+    choice = str(action or "").lower()
+    if not name or len(name) > 20 or choice not in ("accept", "decline"):
+        raise ValueError("Solicitação de amizade inválida.")
+    return _read(build_request(
+        "/api/friends/respond", token, method="POST",
+        payload={"username": name, "action": choice}
+    ))
+
+
+def cancel_friend_request(token: str, username: str) -> dict:
+    name = str(username or "").strip()
+    if not name or len(name) > 20:
+        raise ValueError("Nome de amigo inválido.")
+    return _read(build_request(
+        "/api/friends/cancel", token, method="POST",
+        payload={"username": name}
+    ))
+
+
+def block_friend(token: str, username: str) -> dict:
+    name = str(username or "").strip()
+    if not name or len(name) > 20:
+        raise ValueError("Nome de amigo inválido.")
+    return _read(build_request(
+        "/api/users/block", token, method="POST",
+        payload={"username": name}
+    ))
+
+
+def report_message(token: str, message_id: int, reason: str = "other") -> dict:
+    allowed = {"spam", "harassment", "inappropriate", "suspicious_link", "other"}
+    message_id = int(message_id)
+    if message_id < 1 or reason not in allowed:
+        raise ValueError("Denúncia inválida.")
+    return _read(build_request(
+        "/api/chat/report", token, method="POST",
+        payload={"message_id": message_id, "reason": reason}
     ))

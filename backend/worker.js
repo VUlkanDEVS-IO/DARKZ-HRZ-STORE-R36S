@@ -1,8 +1,8 @@
-const C={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Authorization,Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Cache-Control":"no-store"};
+const C={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Authorization,Content-Type","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const J=(x,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...C,"Content-Type":"application/json"}});
 const E=new TextEncoder(),B=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"),U=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)),R=n=>{let b=new Uint8Array(n);crypto.getRandomValues(b);return b};
 const H=async s=>B(await crypto.subtle.digest("SHA-256",E.encode(s))),P=async(p,s)=>{let k=await crypto.subtle.importKey("raw",E.encode(p),"PBKDF2",false,["deriveBits"]);return B(await crypto.subtle.deriveBits({name:"PBKDF2",salt:s,iterations:100000,hash:"SHA-256"},k,256))};
-const PUB=u=>({id:u.id,username:u.username,dark_points:u.dark_points,xp:u.xp,level:u.level,created_at:u.created_at});
+const PUB=u=>({id:u.id,username:u.username,dark_points:u.dark_points,xp:u.xp,level:u.level,created_at:u.created_at,role:u.role||"user"});
 async function auth(r,e){let t=(r.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!t)return null;let th=await H(t),u=await e.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(th,Math.floor(Date.now()/1000)).first();return u?{u,th}:null}
 async function issue(e,id){let t=B(R(32)),n=Math.floor(Date.now()/1000);await e.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await H(t),id,n+2592000,n).run();return t}
 
@@ -54,28 +54,84 @@ async function darkzRomCatalog(){
   }
 }
 
-async function acceptedFriend(env, userId, username) {
-  const name = String(username || "").trim();
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return null;
-  return await env.DB.prepare(
-    "SELECT u.id,u.username FROM users u " +
-    "JOIN friends f1 ON f1.friend_id=u.id AND f1.user_id=? AND f1.status='accepted' " +
-    "JOIN friends f2 ON f2.user_id=u.id AND f2.friend_id=? AND f2.status='accepted' " +
-    "WHERE u.username=? COLLATE NOCASE"
-  ).bind(userId,userId,name).first();
+const CHAT_DEFAULTS={paused:0,slow_mode_seconds:2,links_blocked:1,max_message_length:300,min_account_age_seconds:300};
+const DARKZ_BLOCKED_TERMS=["filho da puta","vai se foder","foda-se","arrombado","retardado"];
+function cleanMessage(value){
+  return String(value||"").normalize("NFC").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]/g," ").replace(/\\s+/g," ").trim();
 }
-async function chatMessages(env, userId, friendId, after, latest) {
-  const sql = "SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at " +
-    "FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id " +
-    "WHERE ((m.sender_id=? AND m.receiver_id=?) OR (m.sender_id=? AND m.receiver_id=?)) " +
-    (latest ? "ORDER BY m.id DESC LIMIT 50" : "AND m.id>? ORDER BY m.id ASC LIMIT 50");
-  const stmt = latest
-    ? env.DB.prepare(sql).bind(userId,friendId,friendId,userId)
-    : env.DB.prepare(sql).bind(userId,friendId,friendId,userId,after);
-  const result = await stmt.all();
-  const messages = result.results || [];
-  if (latest) messages.reverse();
+function hasBlockedTerm(value){
+  const normalized=String(value||"").normalize("NFKC").toLocaleLowerCase("pt-BR");
+  return DARKZ_BLOCKED_TERMS.some(term=>normalized.includes(term));
+}
+async function chatSettings(env){
+  const row=await env.DB.prepare("SELECT paused,slow_mode_seconds,links_blocked,max_message_length,min_account_age_seconds FROM chat_settings WHERE id=1").first();
+  return row||CHAT_DEFAULTS;
+}
+async function blockedPair(env,userId,otherId){
+  return !!(await env.DB.prepare("SELECT 1 AS blocked FROM friend_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1")
+    .bind(userId,otherId,otherId,userId).first());
+}
+async function acceptedFriend(env,userId,username){
+  const name=String(username||"").trim();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return null;
+  return await env.DB.prepare(
+    "SELECT u.id,u.username FROM users u "+
+    "JOIN friends f1 ON f1.friend_id=u.id AND f1.user_id=? AND f1.status='accepted' "+
+    "JOIN friends f2 ON f2.user_id=u.id AND f2.friend_id=? AND f2.status='accepted' "+
+    "WHERE u.username=? COLLATE NOCASE AND NOT EXISTS("+
+    "SELECT 1 FROM friend_blocks b WHERE (b.blocker_id=? AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=?))"
+  ).bind(userId,userId,name,userId,userId).first();
+}
+async function chatMessages(env,userId,friendId,after,latest){
+  const sql="SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at "+
+    "FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id "+
+    "WHERE ((m.sender_id=? AND m.receiver_id=?) OR (m.sender_id=? AND m.receiver_id=?)) AND m.is_deleted=0 "+
+    (latest?"ORDER BY m.id DESC LIMIT 50":"AND m.id>? ORDER BY m.id ASC LIMIT 50");
+  const stmt=latest
+    ?env.DB.prepare(sql).bind(userId,friendId,friendId,userId)
+    :env.DB.prepare(sql).bind(userId,friendId,friendId,userId,after);
+  const result=await stmt.all(),messages=result.results||[];
+  if(latest)messages.reverse();
   return messages;
+}
+function moderator(user){return ["mod","admin"].includes(String(user?.role||"user"))}
+function admin(user){return String(user?.role||"user")==="admin"}
+async function modLog(env,modId,action,targetId,details="",messageId=null){
+  await env.DB.prepare("INSERT INTO mod_logs(moderator_id,action,target_user_id,target_message_id,details,created_at) VALUES(?,?,?,?,?,?)")
+    .bind(modId,action,targetId||null,messageId, String(details||"").slice(0,500),Math.floor(Date.now()/1000)).run();
+}
+async function requestFriend(env,userId,username){
+  const name=String(username||"").trim();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return J({error:"Nome de usuário inválido."},400);
+  const target=await env.DB.prepare("SELECT id,username FROM users WHERE username=? COLLATE NOCASE").bind(name).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  if(target.id===userId)return J({error:"Você não pode enviar uma solicitação para si mesmo."},400);
+  if(await blockedPair(env,userId,target.id))return J({error:"Não é possível solicitar amizade devido a um bloqueio."},403);
+  const current=await env.DB.prepare("SELECT status FROM friends WHERE user_id=? AND friend_id=?").bind(userId,target.id).first();
+  if(current?.status==="accepted")return J({ok:true,status:"accepted",message:"Vocês já são amigos."});
+  if(current?.status==="pending")return J({ok:true,status:"pending",message:"Solicitação já enviada."});
+  const incoming=await env.DB.prepare("SELECT status FROM friends WHERE user_id=? AND friend_id=?").bind(target.id,userId).first();
+  if(incoming?.status==="pending")return J({ok:true,status:"incoming",message:"Este usuário já enviou uma solicitação. Aceite-a na sua lista."});
+  const now=Math.floor(Date.now()/1000);
+  await env.DB.prepare("INSERT INTO friends(user_id,friend_id,status,created_at) VALUES(?,?, 'pending',?)").bind(userId,target.id,now).run();
+  return J({ok:true,status:"pending",username:target.username},201);
+}
+async function respondFriend(env,userId,username,action){
+  const name=String(username||"").trim(),choice=String(action||"").toLowerCase();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(name)||!["accept","decline"].includes(choice))return J({error:"Solicitação ou ação inválida."},400);
+  const pending=await env.DB.prepare("SELECT u.id,u.username FROM users u JOIN friends f ON f.user_id=u.id AND f.friend_id=? AND f.status='pending' WHERE u.username=? COLLATE NOCASE")
+    .bind(userId,name).first();
+  if(!pending)return J({error:"Solicitação não encontrada ou já processada."},404);
+  if(await blockedPair(env,userId,pending.id))return J({error:"Remova o bloqueio antes de aceitar esta solicitação."},403);
+  if(choice==="accept"){
+    await env.DB.batch([
+      env.DB.prepare("UPDATE friends SET status='accepted' WHERE user_id=? AND friend_id=? AND status='pending'").bind(pending.id,userId),
+      env.DB.prepare("INSERT OR REPLACE INTO friends(user_id,friend_id,status,created_at) VALUES(?,?,'accepted',?)").bind(userId,pending.id,Math.floor(Date.now()/1000))
+    ]);
+    return J({ok:true,status:"accepted",username:pending.username});
+  }
+  await env.DB.prepare("DELETE FROM friends WHERE user_id=? AND friend_id=? AND status='pending'").bind(pending.id,userId).run();
+  return J({ok:true,status:"declined",username:pending.username});
 }
 async function darkzRomDownload(system,id){
   const response = await darkzRomCatalog();
@@ -104,34 +160,200 @@ if(p==="/api/auth/me"&&r.method==="GET")return a?J({authenticated:true,user:PUB(
 if(p==="/api/auth/logout"&&r.method==="POST"){if(a)await e.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(a.th).run();return J({ok:true})}
 if(p==="/api/profile"&&r.method==="GET"){if(!a)return J({error:"Faça login."},401);let x=await e.DB.prepare("SELECT event_type,COUNT(*) total FROM events WHERE user_id=? GROUP BY event_type").bind(a.u.id).all();return J({user:PUB(a.u),events:x.results||[]})}
 if(p==="/api/profile/event"&&r.method==="POST"){if(!a)return J({error:"Faça login."},401);let b=await r.json(),v={favorite_added:5,game_added:10,rom_downloaded:15,rom_installed:20,device_connected:50,port_opened:2},t=String(b.type||""),ref=String(b.ref||t).slice(0,120);if(!(t in v))return J({error:"Evento inválido."},400);let now=Math.floor(Date.now()/1000),x=v[t],ins=await e.DB.prepare("INSERT OR IGNORE INTO events(user_id,event_type,event_ref,created_at) VALUES(?,?,?,?)").bind(a.u.id,t,ref,now).run();if(ins.meta?.changes)await e.DB.prepare("UPDATE users SET xp=xp+?,dark_points=dark_points+?,level=1+CAST((xp+?)/250 AS INTEGER),updated_at=? WHERE id=?").bind(x,Math.max(1,Math.floor(x/5)),x,now,a.u.id).run();let u=await e.DB.prepare("SELECT * FROM users WHERE id=?").bind(a.u.id).first();return J({ok:true,user:PUB(u)})}
-if(p==="/api/friends"&&r.method==="GET"){if(!a)return J({error:"Faça login."},401);let x=await e.DB.prepare("SELECT u.username,f.status FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='accepted' AND EXISTS(SELECT 1 FROM friends r WHERE r.user_id=u.id AND r.friend_id=f.user_id AND r.status='accepted') ORDER BY u.username COLLATE NOCASE").bind(a.u.id).all();return J({friends:x.results||[]})}
-if(p==="/api/friends/add"&&r.method==="POST"){if(!a)return J({error:"Faça login."},401);let b=await r.json(),f=await e.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();if(!f)return J({error:"Usuário não encontrado."},404);if(f.id===a.u.id)return J({error:"Você não pode se adicionar."},400);let n=Math.floor(Date.now()/1000);await e.DB.prepare("INSERT OR IGNORE INTO friends(user_id,friend_id,status,created_at) VALUES(?,?,'accepted',?)").bind(a.u.id,f.id,n).run();await e.DB.prepare("INSERT OR IGNORE INTO friends(user_id,friend_id,status,created_at) VALUES(?,?, 'accepted',?)").bind(f.id,a.u.id,n).run();return J({ok:true})}
-
+if(p==="/api/friends"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  const [f,i,o]=await Promise.all([
+    e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='accepted' AND EXISTS(SELECT 1 FROM friends r WHERE r.user_id=u.id AND r.friend_id=f.user_id AND r.status='accepted') AND NOT EXISTS(SELECT 1 FROM friend_blocks b WHERE (b.blocker_id=f.user_id AND b.blocked_id=f.friend_id) OR (b.blocker_id=f.friend_id AND b.blocked_id=f.user_id)) ORDER BY u.username COLLATE NOCASE").bind(a.u.id).all(),
+    e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.user_id WHERE f.friend_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all(),
+    e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all()
+  ]);
+  return J({friends:f.results||[],incoming_requests:i.results||[],outgoing_requests:o.results||[]});
+}
+if((p==="/api/friends/request"||p==="/api/friends/add")&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json();return await requestFriend(e,a.u.id,b.username);
+}
+if(p==="/api/friends/respond"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json();return await respondFriend(e,a.u.id,b.username,b.action);
+}
+if(p==="/api/friends/cancel"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  const result=await e.DB.prepare("DELETE FROM friends WHERE user_id=? AND friend_id=? AND status='pending'").bind(a.u.id,target.id).run();
+  return result.meta?.changes?J({ok:true}):J({error:"Solicitação pendente não encontrada."},404);
+}
+if(p==="/api/friends/remove"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  await e.DB.batch([
+    e.DB.prepare("DELETE FROM friends WHERE user_id=? AND friend_id=?").bind(a.u.id,target.id),
+    e.DB.prepare("DELETE FROM friends WHERE user_id=? AND friend_id=?").bind(target.id,a.u.id)
+  ]);
+  return J({ok:true});
+}
+if(p==="/api/users/blocked"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  const x=await e.DB.prepare("SELECT u.username,b.created_at FROM friend_blocks b JOIN users u ON u.id=b.blocked_id WHERE b.blocker_id=? ORDER BY b.created_at DESC LIMIT 100").bind(a.u.id).all();
+  return J({blocked:x.results||[]});
+}
+if(p==="/api/users/block"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id,username FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  if(target.id===a.u.id)return J({error:"Você não pode bloquear sua própria conta."},400);
+  await e.DB.prepare("INSERT OR IGNORE INTO friend_blocks(blocker_id,blocked_id,created_at) VALUES(?,?,?)").bind(a.u.id,target.id,Math.floor(Date.now()/1000)).run();
+  return J({ok:true,username:target.username});
+}
+if(p==="/api/users/unblock"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  await e.DB.prepare("DELETE FROM friend_blocks WHERE blocker_id=? AND blocked_id=?").bind(a.u.id,target.id).run();
+  return J({ok:true});
+}
 if(p==="/api/chat/messages"&&r.method==="GET"){
   if(!a)return J({error:"Faça login."},401);
-  const url=new URL(r.url),username=String(url.searchParams.get("with")||"").trim();
-  const afterRaw=url.searchParams.get("after")||"0",after=Number(afterRaw);
+  if(a.u.is_banned)return J({error:"Sua conta está suspensa do DARKZ Social."},403);
+  const url=new URL(r.url),username=String(url.searchParams.get("with")||"").trim(),after=Number(url.searchParams.get("after")||"0");
   if(!Number.isSafeInteger(after)||after<0)return J({error:"Cursor inválido."},400);
   const friend=await acceptedFriend(e,a.u.id,username);
-  if(!friend)return J({error:"Chat disponível apenas entre amigos aceitos."},403);
+  if(!friend)return J({error:"Chat disponível apenas entre amigos aceitos e não bloqueados."},403);
   const messages=await chatMessages(e,a.u.id,friend.id,after,after===0);
   return J({messages,cursor:messages.length?messages[messages.length-1].id:after,friend:{username:friend.username}});
 }
 if(p==="/api/chat/messages"&&r.method==="POST"){
   if(!a)return J({error:"Faça login."},401);
-  const b=await r.json(),username=String(b.with||"").trim(),body=typeof b.message==="string"?b.message.trim():"";
-  if(!body||body.length>500)return J({error:"A mensagem deve ter entre 1 e 500 caracteres."},400);
+  const now=Math.floor(Date.now()/1000),b=await r.json(),username=String(b.with||"").trim(),settings=await chatSettings(e);
+  if(a.u.is_banned)return J({error:"Sua conta está suspensa do DARKZ Social."},403);
+  if(settings.paused)return J({error:"O chat está temporariamente pausado pela moderação."},503);
+  if(Number(a.u.muted_until||0)>now)return J({error:"Sua conta está silenciada até "+new Date(Number(a.u.muted_until)*1000).toISOString()+"."},403);
+  if(now-Number(a.u.created_at||now)<Number(settings.min_account_age_seconds||300))return J({error:"Para enviar mensagens, aguarde cinco minutos após criar sua conta."},403);
+  const body=cleanMessage(b.message);
+  const maxLength=Math.min(500,Math.max(100,Number(settings.max_message_length)||300));
+  if(!body||body.length>maxLength)return J({error:"A mensagem deve ter entre 1 e "+maxLength+" caracteres."},400);
+  if(settings.links_blocked&&/(https?:\/\/|www\.[^\s]+|discord\.gg\/|t\.me\/)/i.test(body))return J({error:"Links externos estão bloqueados no chat para proteger a comunidade."},400);
+  if(hasBlockedTerm(body))return J({error:"A mensagem foi bloqueada pelo filtro de linguagem da comunidade."},400);
   const friend=await acceptedFriend(e,a.u.id,username);
-  if(!friend)return J({error:"Chat disponível apenas entre amigos aceitos."},403);
-  const now=Math.floor(Date.now()/1000);
+  if(!friend)return J({error:"Só é possível conversar com amigos aceitos e não bloqueados."},403);
+  const interval=Math.max(2,Number(settings.slow_mode_seconds)||2);
+  const gate=await e.DB.prepare("UPDATE users SET last_msg_at=? WHERE id=? AND last_msg_at<=? AND muted_until<=? AND is_banned=0")
+    .bind(now,a.u.id,now-interval,now).run();
+  if(!gate.meta?.changes)return J({error:"Aguarde "+interval+" segundos antes de enviar outra mensagem."},429);
   const inserted=await e.DB.prepare("INSERT INTO messages(sender_id,receiver_id,body,created_at) VALUES(?,?,?,?)")
     .bind(a.u.id,friend.id,body,now).run();
   const id=inserted.meta?.last_row_id;
-  const message=await e.DB.prepare(
-    "SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at " +
-    "FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id WHERE m.id=?"
-  ).bind(id).first();
+  const message=await e.DB.prepare("SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id WHERE m.id=?")
+    .bind(id).first();
   return J({ok:true,message},201);
+}
+if(p==="/api/chat/report"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),messageId=Number(b.message_id),reason=String(b.reason||"").trim();
+  const allowed=["spam","harassment","inappropriate","suspicious_link","other"];
+  if(!Number.isSafeInteger(messageId)||messageId<1||!allowed.includes(reason))return J({error:"Denúncia inválida."},400);
+  const msg=await e.DB.prepare("SELECT id,sender_id,receiver_id FROM messages WHERE id=? AND receiver_id=? AND is_deleted=0").bind(messageId,a.u.id).first();
+  if(!msg)return J({error:"Mensagem não encontrada para esta conta."},404);
+  try{
+    await e.DB.prepare("INSERT INTO reports(message_id,reporter_id,reported_user_id,reason,status,created_at) VALUES(?,?,?,?,'open',?)")
+      .bind(messageId,a.u.id,msg.sender_id,reason,Math.floor(Date.now()/1000)).run();
+  }catch(err){if(String(err).includes("UNIQUE"))return J({error:"Você já denunciou esta mensagem."},409);throw err;}
+  return J({ok:true,status:"open"},201);
+}
+if(p==="/api/moderation/queue"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  const x=await e.DB.prepare("SELECT r.id report_id,r.reason,r.status,r.created_at,m.id message_id,m.body message_body,m.is_deleted,s.username sender,rep.username reporter FROM reports r JOIN messages m ON m.id=r.message_id JOIN users s ON s.id=r.reported_user_id JOIN users rep ON rep.id=r.reporter_id WHERE r.status='open' ORDER BY r.created_at DESC LIMIT 50").all();
+  return J({reports:x.results||[]});
+}
+if(p==="/api/moderation/report/resolve"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  const b=await r.json(),id=Number(b.report_id),status=["resolved","ignored"].includes(b.status)?b.status:"";
+  if(!Number.isSafeInteger(id)||id<1||!status)return J({error:"Ação de denúncia inválida."},400);
+  await e.DB.prepare("UPDATE reports SET status=? WHERE id=? AND status='open'").bind(status,id).run();
+  await modLog(e,a.u.id,"report_"+status,null,"Report #"+id);
+  return J({ok:true,status});
+}
+if(p==="/api/moderation/message/delete"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  const b=await r.json(),id=Number(b.message_id);
+  const msg=await e.DB.prepare("SELECT id,sender_id FROM messages WHERE id=?").bind(id).first();
+  if(!msg)return J({error:"Mensagem não encontrada."},404);
+  await e.DB.prepare("UPDATE messages SET is_deleted=1,deleted_at=?,deleted_by=? WHERE id=?").bind(Math.floor(Date.now()/1000),a.u.id,id).run();
+  await e.DB.prepare("UPDATE reports SET status='resolved' WHERE message_id=? AND status='open'").bind(id).run();
+  await modLog(e,a.u.id,"delete_message",msg.sender_id,"Mensagem removida pela moderação",id);
+  return J({ok:true});
+}
+if(p==="/api/moderation/user/mute"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  const b=await r.json(),name=String(b.username||"").trim(),duration=Number(b.duration_seconds);
+  if(![600,3600,86400].includes(duration))return J({error:"Duração inválida. Use 10 min, 1 hora ou 1 dia."},400);
+  const target=await e.DB.prepare("SELECT id,username,role FROM users WHERE username=? COLLATE NOCASE").bind(name).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  if(target.id===a.u.id|| (target.role==="admin"&&!admin(a.u)))return J({error:"Você não pode aplicar esta punição a essa conta."},403);
+  const until=Math.floor(Date.now()/1000)+duration;
+  await e.DB.prepare("UPDATE users SET muted_until=? WHERE id=?").bind(until,target.id).run();
+  await modLog(e,a.u.id,"mute",target.id,"Silenciado por "+duration+" segundos");
+  return J({ok:true,muted_until:until});
+}
+if(p==="/api/moderation/user/unmute"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id,role FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  if(target.role==="admin"&&!admin(a.u))return J({error:"Ação não permitida."},403);
+  await e.DB.prepare("UPDATE users SET muted_until=0 WHERE id=?").bind(target.id).run();
+  await modLog(e,a.u.id,"unmute",target.id,"Silenciamento removido");
+  return J({ok:true});
+}
+if(p==="/api/moderation/user/ban"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!admin(a.u))return J({error:"Somente administradores podem banir contas."},403);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id,role FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  if(target.id===a.u.id||target.role==="admin")return J({error:"Esta conta não pode ser banida por esta ação."},403);
+  await e.DB.batch([
+    e.DB.prepare("UPDATE users SET is_banned=1 WHERE id=?").bind(target.id),
+    e.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(target.id)
+  ]);
+  await modLog(e,a.u.id,"ban",target.id,"Conta banida; sessões revogadas");
+  return J({ok:true});
+}
+if(p==="/api/moderation/user/unban"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!admin(a.u))return J({error:"Somente administradores podem remover banimentos."},403);
+  const b=await r.json(),target=await e.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();
+  if(!target)return J({error:"Usuário não encontrado."},404);
+  await e.DB.prepare("UPDATE users SET is_banned=0,muted_until=0 WHERE id=?").bind(target.id).run();
+  await modLog(e,a.u.id,"unban",target.id,"Banimento removido");
+  return J({ok:true});
+}
+if(p==="/api/moderation/settings"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  return J({settings:await chatSettings(e)});
+}
+if(p==="/api/moderation/settings"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!admin(a.u))return J({error:"Somente administradores podem alterar as configurações globais."},403);
+  const b=await r.json(),slow=Number(b.slow_mode_seconds),max=Number(b.max_message_length);
+  if(![2,5,10,30,60].includes(slow)||![200,300].includes(max))return J({error:"Configuração inválida."},400);
+  const paused=b.paused?1:0,links=b.links_blocked===false?0:1,now=Math.floor(Date.now()/1000);
+  await e.DB.prepare("UPDATE chat_settings SET paused=?,slow_mode_seconds=?,links_blocked=?,max_message_length=?,updated_at=?,updated_by=? WHERE id=1")
+    .bind(paused,slow,links,max,now,a.u.id).run();
+  await modLog(e,a.u.id,"chat_settings",null,JSON.stringify({paused,slow_mode_seconds:slow,links_blocked:!!links,max_message_length:max}));
+  return J({ok:true,settings:await chatSettings(e)});
+}
+if(p==="/api/moderation/logs"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  if(!moderator(a.u))return J({error:"Acesso restrito à moderação."},403);
+  const x=await e.DB.prepare("SELECT l.id,l.action,l.details,l.created_at,m.username moderator,t.username target FROM mod_logs l JOIN users m ON m.id=l.moderator_id LEFT JOIN users t ON t.id=l.target_user_id ORDER BY l.id DESC LIMIT 100").all();
+  return J({logs:x.results||[]});
 }
 return J({error:"Rota não encontrada."},404);
 }catch(x){return J({error:"Erro interno.",detail:String(x).slice(0,160)},500)}

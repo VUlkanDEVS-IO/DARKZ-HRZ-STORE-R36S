@@ -1,41 +1,38 @@
 ﻿# DARKZ HRZ STORE — R36S + Web Portal
 
-**A DARKZ × HRZ partnership project.** One browser portal and one native R36S frontend, sharing the same DARK LOGIN identity and Cloudflare backend.
-
-## Open the public portal
+DARKZ × HRZ — Two teams. One vision.
 
 https://vulkandevs-io.github.io/DARKZ-HRZ-STORE-R36S/
 
-The portal includes HOME, ROMS (GBA/PS1 catalogue), Store, Search, My Games, Downloads, Ports HRZ, Friends & private Chat, Achievements, Settings and About. It is a browser-first version of the existing DARKZ HRZ STORE web application, not a second promotional landing page.
+The public portal includes HOME, ROMS, Store, Search, My Games, Downloads, Ports HRZ, Friends & private Chat, Achievements, Settings and About.
 
-## DARK LOGIN / Cloudflare
+## Shared DARK LOGIN backend
 
-The browser and R36S use the same Worker API:
+Browser and R36S share the same Cloudflare Worker and D1 database:
 
-https://darkz-hrz-store-auth.enzolas140.workers.dev
+- Worker: darkz-hrz-store-auth
+- API: https://darkz-hrz-store-auth.enzolas140.workers.dev
+- D1: darkz-hrz-store-auth
+- D1 binding: DB
 
-Worker: darkz-hrz-store-auth  
-D1 database: darkz-hrz-store-auth  
-Worker D1 binding: DB
+DARK LOGIN accounts, hashed password credentials, sessions, friends, DARK POINTS, XP, achievements, reports, moderation records and private messages are stored in D1.
 
-The D1 database stores accounts, hashed credentials, sessions, friends, activity events and private messages. The browser keeps the bearer session token in local storage and calls the Worker directly over HTTPS. See [Web portal and backend configuration](docs/WEB-PORTAL.md).
+## Social and chat
+
+Friend requests require acceptance. Both browser and R36S share the same friend graph and message history. Chat protection includes rate limits, link and language filters, a five-minute account-age gate, message length caps, block/report controls, moderation roles and audit logs. Private chats are 1:1 and limited to accepted, unblocked friends.
+
+See docs/CHAT-SAFETY.md and docs/WEB-PORTAL.md.
 
 ## R36S native edition
 
-The native SDL2 frontend targets ArkOS-compatible R36S devices (RK3326, ARM64, 640×480). The current published device package is Build 008. Its final physical LCD/controller validation is separate from browser validation.
+Native SDL2 frontend targets ArkOS-compatible R36S devices (RK3326, ARM64, 640×480). Current native release line starts from Build 008; social/chat changes are being packaged separately. Physical LCD/controller confirmation must be tested on the device.
 
 ## Repository layout
 
-- index.html, assets/ — public browser portal and UI resources.
-- backend/worker.js — Worker source used by DARK LOGIN, ROM catalogue and chat.
-- backend/migrations/ — D1 schema migrations.
-- src/ — native R36S SDL2 application.
-- releases/ — R36S release notes and checksums.
-- screenshots/ — existing project screenshots.
-- docs/ — architecture, testing, controls and deployment notes.
-
-## Partnership
-
-**DARKZ × HRZ — Two identities. One shared vision.**
-
-The public repository documents the project; third-party game names and artwork remain the property of their respective owners. The catalogue is metadata-driven; users are responsible for ensuring they have rights to any game files they download or use.
+- index.html, assets/ — browser portal and UI resources.
+- backend/worker.js — deployed Worker source.
+- backend/migrations/ — D1 migrations.
+- src/ — native SDL2 frontend.
+- releases/ — native release notes/checksums.
+- docs/ — architecture, testing, controls and social safety.
+- screenshots/ — existing project artwork and captures.

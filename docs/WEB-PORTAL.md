@@ -1,31 +1,32 @@
-﻿# Browser portal and Cloudflare backend
+﻿# Web portal and Cloudflare backend
 
-## Shared service
-
-The public browser portal and the R36S native application are configured to use the same API origin:
+The static GitHub Pages portal calls the same Worker used by the R36S native app:
 
 https://darkz-hrz-store-auth.enzolas140.workers.dev
 
-The deployed Worker is darkz-hrz-store-auth. Its deployed resource binding is DB, connected to the D1 database named darkz-hrz-store-auth. The D1 database contains users, sessions, friends, events, and messages tables (plus Cloudflare's internal _cf_KV table and SQLite metadata).
+The Worker is darkz-hrz-store-auth and its deployed D1 resource binding is DB, attached to the existing darkz-hrz-store-auth database.
 
-## Browser features
+## Browser modules
 
-- DARK LOGIN registration, login, session validation and logout.
-- Cloud-saved profile, DARK POINTS, XP and level.
-- Friends list and friend addition.
-- Private chat between accepted friends using GET and POST /api/chat/messages.
-- Eight achievement milestones calculated from persistent events in D1 and shown in the Achievements page.
-- ROM catalogue metadata from GET /api/roms/catalog; download URLs are resolved through the same Worker origin.
+- DARK LOGIN account creation, login, session validation and logout.
+- Cloud profile, DARK POINTS, XP and achievements.
+- ROM catalogue, search, metadata and download redirects.
+- Friend requests (send, accept, decline, cancel), accepted friends and block/unblock.
+- Private 1:1 chat with text-only rendering, message reports and moderation.
+- Moderator/admin console for report queue, message deletion, mute, ban and chat settings.
 
-The browser sends the same bearer token format used by the R36S. No Google or Microsoft OAuth is required.
+## Shared identity and data
 
-## Important implementation detail
+DARK LOGIN is the same account system on browser and R36S. Bearer tokens are sent to the Worker over HTTPS. Users, sessions, friends, block relations, messages, reports, roles and moderation audit records are stored in D1. The browser does not require a local Python/FastAPI server.
 
-GitHub Pages is static hosting. Authentication, profiles, friends, chat, progression events and ROM catalogue API calls go directly to the Cloudflare Worker; the browser does not expect a local FastAPI/SQLite server. Device pairing and direct installation onto a connected R36S remain device/local-network workflows and are not represented as available from a remote browser session.
+## Safety policy
 
-## Verification performed
+Default chat controls: 300 characters, 2-second per-account send interval, five-minute account-age gate, blocked external links, basic abusive-language filter, privacy reminder, message reporting and role-based moderation. The private message endpoint requires reciprocal accepted friendship and no block in either direction.
 
-- Cloudflare Worker architecture inspection confirmed the DB D1 resource binding and enabled workers.dev endpoint.
-- GET /api/health returned ok: true and database: connected.
-- D1 inspection confirmed the messages table and its conversation indexes, alongside accounts, sessions, friends and events.
-- Unauthenticated chat access is rejected (HTTP 401), as expected; a signed-in browser session is required.
+The native R36S client uses the same endpoints. It shows incoming/outgoing requests, sends private messages, reports the most recent received message and can block the current contact from the chat screen.
+
+## Database migration
+
+Production D1 migration 0002 was applied to the existing database. It adds role/mute/ban/rate-limit fields to users, soft-delete metadata to messages, and friend_blocks, reports, mod_logs and chat_settings. Existing user accounts and messages were preserved.
+
+See docs/CHAT-SAFETY.md and backend/README.md for endpoints, controls and limitations.
