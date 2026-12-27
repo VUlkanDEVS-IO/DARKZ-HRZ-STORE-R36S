@@ -1,0 +1,9 @@
+[
+ {"id":"stumble","title":"Stumble Guys","category":"Party · Multiplayer","description":"Partidas caóticas e divertidas em pistas cheias de obstáculos.","status":"Disponível no catálogo web; pacote nativo não publicado.","image":"assets/stumble-guys.png","download_url":""},
+ {"id":"minecraft","title":"Minecraft","category":"Aventura · Sandbox","description":"Explore, construa e sobreviva em mundos gerados proceduralmente.","status":"Compatibilidade a verificar.","image":"assets/minecraft.jpg","download_url":""},
+ {"id":"fortnite","title":"Fortnite","category":"Ação · Battle Royale","description":"Experiência competitiva cuja disponibilidade depende do port.","status":"Em avaliação.","image":"assets/fortnite.jpg","download_url":""},
+ {"id":"farcry","title":"Far Cry 3","category":"Aventura · Mundo aberto","description":"Uma ilha tropical perigosa, exploração e sobrevivência.","status":"Planejado.","image":"assets/far-cry-3.jpg","download_url":""},
+ {"id":"gta","title":"Grand Theft Auto V","category":"Ação · Mundo aberto","description":"Uma experiência de mundo aberto em uma cidade vibrante.","status":"Planejado.","image":"assets/gta-v.jpg","download_url":""},
+ {"id":"roblox","title":"Roblox","category":"Aventura · Plataforma","description":"Uma plataforma de experiências criadas pela comunidade.","status":"Planejado.","image":"assets/roblox.png","download_url":""},
+ {"id":"resident","title":"Resident Evil 4","category":"Ação · Terror","description":"Ação e suspense em uma jornada de sobrevivência.","status":"Planejado.","image":"assets/resident-evil-4.png","download_url":""}
+]

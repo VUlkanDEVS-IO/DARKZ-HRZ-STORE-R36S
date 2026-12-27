@@ -1,0 +1,32 @@
+name: DARKZ HRZ STORE native C++ build
+on:
+  push:
+    branches:
+      - native-cpp-port/build-001
+    paths:
+      - "native/**"
+      - ".github/workflows/native-cpp-build.yml"
+  pull_request:
+    paths:
+      - "native/**"
+  workflow_dispatch:
+jobs:
+  linux-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config g++ libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libcurl4-openssl-dev
+      - name: Configure
+        run: cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build native/build --parallel 2
+      - name: Test
+        run: ctest --test-dir native/build --output-on-failure
+      - name: Upload desktop validation binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: darkz-hrz-store-cpp-linux-x86_64-test
+          path: native/build/darkz-hrz-store
