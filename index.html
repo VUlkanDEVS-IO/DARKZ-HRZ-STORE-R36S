@@ -1368,8 +1368,8 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   const input=$("#chatInput"),send=$("#chatForm button[type=submit]"),gif=$("#gifToggle");
   if(input)input.disabled=!enabled;if(send)send.disabled=!enabled;if(gif)gif.disabled=!enabled;
  }
- function setPeerPanel(name,avatar,status,online,points,kind){
-  activePeer={name,avatar:avatar||"assets/darkz-mark.png",status,online,points,kind};
+ function setPeerPanel(name,avatar,status,online,points,kind,username){
+  activePeer={name,username:username||name,avatar:avatar||"assets/darkz-mark.png",status,online,points,kind};
   $("#chatPeerName").textContent=name;$("#chatPeerAvatar").src=activePeer.avatar;$("#chatPeerPresence").textContent=status;
   $("#chatInfoName").textContent=name;$("#chatInfoAvatar").src=activePeer.avatar;$("#chatInfoStatus").textContent=kind==="group"?"Grupo DARKZ":status;
   $("#chatInfoPoints").textContent=kind==="group"?"—":(points==null?"—":Number(points).toLocaleString("pt-BR"));
@@ -1378,18 +1378,31 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  }
  function updateDirectPeer(friend){
   if(!friend)return;const online=Number(friend.last_seen_at||0)>=Math.floor(Date.now()/1000)-90;
-  setPeerPanel(friend.username,friend.avatar,online?"Online agora":"Offline",online,friend.dark_points,"direct");
+  setPeerPanel(friend.display_name||friend.username,friend.avatar,online?"Online agora":"Offline",online,friend.dark_points,"direct",friend.username);
   $("#chatInfoMembersTitle").textContent="Informações";$("#chatInfoMembers").innerHTML='<p>Conversa privada entre amigos aceitos. As mensagens são protegidas pelo DARK LOGIN.</p>';
  }
- function openPublicProfile(player){
+ async function openPublicProfile(player){
   if(!player||!player.username)return;
-  const name=String(player.username),online=Number(player.last_seen_at||0)>=Math.floor(Date.now()/1000)-90;
-  $("#publicProfileName").textContent=name;
-  $("#publicProfileAvatar").src=player.avatar||"assets/darkz-mark.png";
+  const username=String(player.username);
+  let publicUser=player;
+  try{const result=await cloudApi("/api/profile/public?username="+encodeURIComponent(username));publicUser={...player,...result.user}}
+  catch(e){if(!player.display_name&&!player.bio&&!player.profile_note)console.warn("Perfil público parcial:",e.message)}
+  const displayName=publicUser.display_name||publicUser.username||username;
+  const online=Number(publicUser.last_seen_at||0)>=Math.floor(Date.now()/1000)-90;
+  const isSelf=username.toLowerCase()===(profile?.user?.username||"").toLowerCase();
+  const isFriend=friendsCache.some(f=>f.username.toLowerCase()===username.toLowerCase());
+  $("#publicProfileName").textContent=displayName;
+  $("#publicProfileHandle").textContent="@"+username;
+  $("#publicProfileAvatar").src=publicUser.avatar||"assets/darkz-mark.png";
   $("#publicProfileStatus").textContent=online?"Online agora":"Offline";
   $("#publicProfilePresence").textContent=online?"ONLINE":"OFFLINE";
-  $("#publicProfilePoints").textContent=player.dark_points==null?"—":Number(player.dark_points).toLocaleString("pt-BR");
-  $("#publicProfileMessage").hidden=name.toLowerCase()===(profile?.user?.username||"").toLowerCase();
+  $("#publicProfilePoints").textContent=publicUser.dark_points==null?"—":Number(publicUser.dark_points).toLocaleString("pt-BR");
+  $("#publicProfileBioText").textContent=publicUser.bio||"";
+  $("#publicProfileNoteText").textContent=publicUser.profile_note||"";
+  $("#publicProfileBio").hidden=!(publicUser.bio||publicUser.profile_note);
+  $("#publicProfileNoteText").hidden=!publicUser.profile_note;
+  $("#publicProfileMessage").hidden=isSelf||!isFriend;
+  $("#publicProfileAddFriend").hidden=isSelf||isFriend;
   const overlay=$("#publicProfileOverlay");overlay.hidden=false;overlay.setAttribute("aria-hidden","false");
  }
  function closePublicProfile(){const overlay=$("#publicProfileOverlay");overlay.hidden=true;overlay.setAttribute("aria-hidden","true")}
@@ -1397,13 +1410,20 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  $("#publicProfileClose2")?.addEventListener("click",closePublicProfile);
  $("#publicProfileOverlay")?.addEventListener("click",e=>{if(e.target.id==="publicProfileOverlay")closePublicProfile()});
  $("#publicProfileMessage")?.addEventListener("click",()=>{
-  const name=$("#publicProfileName").textContent;closePublicProfile();go("community");
-  const friend=friendsCache.find(f=>f.username.toLowerCase()===name.toLowerCase());
+  const username=$("#publicProfileHandle").textContent.replace(/^@/,"");closePublicProfile();go("community");
+  const friend=friendsCache.find(f=>f.username.toLowerCase()===username.toLowerCase());
   if(friend)openDirect(friend.username);else toast("Esse jogador ainda não está na sua lista de amigos.");
+ });
+ $("#publicProfileAddFriend")?.addEventListener("click",async()=>{
+  const username=$("#publicProfileHandle").textContent.replace(/^@/,""),button=$("#publicProfileAddFriend");
+  button.disabled=true;button.textContent="ENVIANDO...";
+  try{const result=await cloudApi("/api/friends/request",{method:"POST",body:JSON.stringify({username})});closePublicProfile();await loadFriends();toast(result.status==="accepted"?"Vocês já são amigos.":"Pedido de amizade enviado.")}
+  catch(e){toast(e.message)}
+  finally{button.disabled=false;button.textContent="ADICIONAR AMIGO"}
  });
  $("#chatPeerProfile")?.addEventListener("click",()=>{
   if(currentChatMode==="group"||!activePeer?.name){toast("Selecione uma conversa privada para abrir o perfil.");return}
-  const friend=friendsCache.find(f=>f.username.toLowerCase()===String(activePeer.name).toLowerCase());
+  const friend=friendsCache.find(f=>f.username.toLowerCase()===String(activePeer.username||activePeer.name).toLowerCase());
   if(friend)openPublicProfile(friend);
  });
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#publicProfileOverlay").hidden)closePublicProfile()});
