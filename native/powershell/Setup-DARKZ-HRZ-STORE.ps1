@@ -36,11 +36,10 @@ Add-Step "Compilar para teste" {
 Add-Step "Executar testes" {
  $build=Join-Path $RepoRoot "native/build-powershell";ctest --test-dir $build --output-on-failure;if($LASTEXITCODE -ne 0){throw "Testes falharam."};return "Testes automatizados passaram."
 }
-Add-Step "Empacotar ZIP" {
- $pack=Join-Path $RepoRoot "native/scripts/package.sh";$bash=Get-Command bash -ErrorAction SilentlyContinue
- if(-not $bash){return [pscustomobject]@{Pending=$true;Detail="Execute bash native/scripts/package.sh em Linux/Git Bash depois de gerar o binário ARM64."}}
- & $bash.Source $pack;if($LASTEXITCODE -ne 0){throw "Empacotamento falhou."}
- return "ZIP criado em native/dist."
+Add-Step "Obter pacote ARM64" {
+ $zip=Join-Path $RepoRoot "native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip"
+ if(Test-Path $zip){return "ZIP ARM64 já existe: $zip"}
+ return [pscustomobject]@{Pending=$true;Detail="A compilação deste PC é x86_64. Abra Actions > ARM64 package (glibc 2.28), baixe o artefato DARKZ-HRZ-STORE-R36S-ARM64-BUILD001 e coloque o ZIP em native/dist."}
 }
 Add-Step "Preparar cartão SD" {return [pscustomobject]@{Pending=$true;Detail="Faça backup. Não formate. Extraia ZIP em /roms/ports preservando launcher e darkz-hrz-store/."}}
 Add-Step "Configurar USB Wi-Fi" {return [pscustomobject]@{Pending=$true;Detail="No R36S execute status e scan; conectar exige chipset/driver compatível, wpa_supplicant e root."}}
@@ -52,7 +51,7 @@ function Invoke-Step($s){
  Show-Steps
 }
 function Invoke-Mode([string]$m){
- $count=switch($m){"Prepare"{3}"Build"{5}"Package"{6}"All"{6}default{9}}
+ $count=switch($m){"Prepare"{3}"Build"{5}"Package"{6}"All"{9}default{9}}
  for($i=0;$i -lt $count;$i++){Invoke-Step $script:Steps[$i]}
 }
 if($Mode -eq "Menu"){

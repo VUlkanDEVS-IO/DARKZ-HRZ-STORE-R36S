@@ -15,6 +15,15 @@ Todos os requests autenticados usam Bearer token. O token é salvo localmente co
 
 ## Navegação e teclado
 
+As páginas principais reutilizam `ui/{home,roms,retro,streaming}-header.jpg` e os tiles capturados do site, com viewport lógico 640×480. A grade ROM é navegada em três colunas e a área PORTS em duas colunas.
+
+## ROM downloads e destino
+
+- `DARKZ_ROMS_ROOT` pode sobrescrever a raiz. Caso contrário, são testadas `/roms`, `/roms2` e `/storage/roms`.
+- Padrão automático: GBA → `/roms/gba`; PS1 → `/roms/psx` (sempre dentro da raiz detectada).
+- Alternativas: raiz ROMS, subpasta existente, criar subpasta ou cancelar.
+- Não escreve se a partição ROMS não for detectada. Valida espaço livre, nome de arquivo, tamanho e SHA-1/MD5 quando fornecido; baixa em temporário e atualiza `gamelist.xml` após validação.
+
 O input SDL normaliza GameController, joystick genérico, D-pad, analógico e teclado físico. A navegação direcional tem atraso inicial e repetição; eventos de texto são tratados por SDL_TEXTINPUT. O teclado virtual tem camadas de letras, shift, símbolos e acentos; DEL apaga codepoint UTF-8, CLEAR limpa, SPACE insere espaço, DONE/CANCEL fecha.
 
 ## USB Wi-Fi
@@ -24,6 +33,10 @@ O script usa `ip`, `iw`, `wpa_cli` e `wpa_passphrase` quando disponíveis. Statu
 ## PowerShell
 
 Execute `native/powershell/Setup-DARKZ-HRZ-STORE.ps1`. O menu mostra status de cada etapa e diferencia ações automatizadas de validações manuais. Build desktop não gera automaticamente um binário aarch64: use o R36S ou toolchain+sysroot da mesma base do sistema.
+
+## Build ARM64
+
+A CI mantém uma validação desktop x86_64 e uma tarefa separada `arm64-r36s` em Debian Buster/aarch64 para produzir o ZIP de instalação com baseline glibc 2.28. A saída é um artefato GitHub Actions. A validação em QEMU não substitui teste físico em RK3326/ArkOS.
 
 ## Limites da BUILD 001
 

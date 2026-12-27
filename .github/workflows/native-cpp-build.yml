@@ -1,4 +1,4 @@
-name: DARKZ HRZ STORE native C++ build
+name: DARKZ HRZ STORE native C++ / R36S
 on:
   push:
     branches:
@@ -10,15 +10,17 @@ on:
     paths:
       - "native/**"
   workflow_dispatch:
+
 jobs:
-  linux-build:
+  linux-desktop:
+    name: Linux x86_64 regression
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install development dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake pkg-config g++ libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libcurl4-openssl-dev
+          sudo apt-get install -y cmake pkg-config g++ libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libcurl4-openssl-dev libssl-dev file
       - name: Configure
         run: cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
       - name: Compile
@@ -35,3 +37,39 @@ jobs:
         with:
           name: darkz-hrz-store-cpp-linux-x86_64-test
           path: native/build/darkz-hrz-store
+
+  arm64-r36s:
+    name: ARM64 package (glibc 2.28 baseline)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in aarch64 Debian Buster
+        uses: uraimo/run-on-arch-action@v3
+        with:
+          arch: aarch64
+          distro: buster
+          githubToken: ${{ github.token }}
+          install: |
+            set -eux
+            printf '%s\n' 'deb [trusted=yes check-valid-until=no] http://archive.debian.org/debian buster main' > /etc/apt/sources.list
+            apt-get -o Acquire::Check-Valid-Until=false update
+            apt-get install -y cmake pkg-config g++ libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libcurl4-openssl-dev libssl-dev zip file
+          run: |
+            set -eux
+            cd "$GITHUB_WORKSPACE"
+            export DARKZ_BUILD_DIR="$GITHUB_WORKSPACE/native/build-arm64"
+            bash native/scripts/package.sh
+            file native/build-arm64/darkz-hrz-store
+            readelf -h native/build-arm64/darkz-hrz-store | grep -E 'Machine:.*AArch64'
+            sh -n native/scripts/usb-wifi.sh
+            sh -n native/scripts/package.sh
+            sh -n native/scripts/install-r36s.sh
+            sha256sum -c native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.sha256
+      - name: Upload R36S ARM64 ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: DARKZ-HRZ-STORE-R36S-ARM64-BUILD001
+          path: |
+            native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip
+            native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.sha256
+          if-no-files-found: error

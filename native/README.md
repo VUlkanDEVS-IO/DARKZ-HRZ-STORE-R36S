@@ -1,10 +1,10 @@
 # DARKZ HRZ STORE — native C++17 / SDL2
 
-Trilha separada de port nativo para R36S / ArkOS (RK3326 ARM64, 640×480). O portal GitHub Pages, o Worker Cloudflare e o runtime Python/SDL2 Build 008 permanecem intactos e servem como fallback.
+Trilha separada de port nativo para R36S / ArkOS (RK3326 ARM64, 640×480). O portal GitHub Pages, o Worker Cloudflare e o runtime Python/SDL2 Build 008 permanecem intactos e servem como fallback. As páginas HOME, ROMS, PORTS/RETRO e STREAMING reutilizam os cabeçalhos, imagens de fundo e fontes capturados do layout original em `src/darkz-hrz-store/ui` e `src/darkz-hrz-store/assets`.
 
 ## Arquitetura
 
-- `src/app.cpp`: navegação de telas, renderização, estado da aplicação, modais e ações.
+- `src/app.cpp`: navegação de telas, renderização, estado da aplicação, modais e ações; carregamento das páginas capturadas a 640×480 e fluxo de download com seletor de destino.
 - `src/input.cpp`: SDL_GameController, SDL_Joystick, D-pad, analógico, eventos de borda e repetição.
 - `src/keyboard.cpp`: teclado virtual com letras, maiúsculas, símbolos, acentos, cursor UTF-8, apagar, limpar, espaço e concluir.
 - `src/api.cpp`: HTTPS com validação TLS, Bearer token, JSON e download com redirecionamentos HTTP.
@@ -23,7 +23,11 @@ cmake --build native/build -j2
 ctest --test-dir native/build --output-on-failure
 ```
 
-Compile no próprio R36S ou com toolchain + sysroot correspondente à imagem ArkOS. Não substitua bibliotecas SDL do sistema por cópias compiladas para desktop.
+Compile no próprio R36S ou use a CI ARM64 em Debian Buster (glibc 2.28) para uma base antiga compatível com sistemas ArkOS. A CI cria artefato ARM64 separado do binário desktop x86_64. Não substitua bibliotecas SDL do sistema por cópias compiladas para desktop.
+
+## ROMs: destino e segurança
+
+Ao confirmar o download, o usuário escolhe o destino. A opção automática usa `/roms/gba` para GBA e `/roms/psx` para PS1. Também é possível escolher a raiz ROMS, uma subpasta existente, criar uma nova subpasta ou cancelar. O runtime procura a partição na ordem `DARKZ_ROMS_ROOT`, `/roms`, `/roms2`, `/storage/roms`; se não detectar uma partição, bloqueia a gravação em vez de gravar acidentalmente no sistema interno. Antes do download verifica espaço livre, baixa para `.darkz-part`, valida tamanho e SHA-1 (ou MD5) quando o Worker informa esses dados, e só então renomeia para o nome final. Um arquivo existente só é substituído após a nova cópia passar pela validação. O app atualiza `gamelist.xml` no destino.
 
 ## Pacote e instalação
 
@@ -31,7 +35,7 @@ Compile no próprio R36S ou com toolchain + sysroot correspondente à imagem Ark
 bash native/scripts/package.sh
 ```
 
-O ZIP contém `DARKZ HRZ STORE.sh` e `darkz-hrz-store/` com binário, assets, fontes, catálogos e script de Wi-Fi. Extraia em `/roms/ports`; faça backup do diretório anterior antes de substituir arquivos. O script `install-r36s.sh` é opcional e preserva uma cópia anterior.
+O ZIP ARM64 contém `DARKZ HRZ STORE.sh` e `darkz-hrz-store/` com binário ARM64, assets/fontes originais, imagens UI capturadas, catálogos e script de Wi-Fi. O empacotador recusa binários que não sejam aarch64. Extraia em `/roms/ports`; faça backup do diretório anterior antes de substituir arquivos. O script `install-r36s.sh` é opcional e preserva uma cópia anterior.
 
 ## Backend e segurança
 
@@ -45,4 +49,4 @@ O catálogo do portal inclui itens demonstrativos e estados de roadmap. Eles apa
 
 ## Estado do port
 
-Build 001 compila em Linux desktop e inclui menu/telas das áreas do portal, grade 2×3 navegável, DARK LOGIN, teclado virtual, edição básica de perfil, amigos/solicitações, chat privado 1:1, listagem/criação/mensagens de grupos, catálogo ROM e download real do Worker, favoritos/coleção local, rede USB Wi-Fi e guia PowerShell. Ainda não substitui Build 008: moderação, gestão de membros/saída de grupos, avatar/QR/device pairing, sincronização avançada da biblioteca, instalador de pacotes de ports e validação física no R36S permanecem pendentes. A CI valida o binário x86_64 desktop e não gera um executável ARM64.
+Build 001 inclui menu/telas, DARK LOGIN, teclado virtual, perfil básico, amigos/solicitações, chat privado e grupos, catálogo ROM do Worker, downloads com seletor de pasta e checksum, favoritos/coleção local, rede USB Wi-Fi e guia PowerShell. Ainda não substitui Build 008: moderação, gestão de membros/saída de grupos, avatar/QR/device pairing, sincronização avançada da biblioteca, instalador de pacotes de ports e validação física no R36S permanecem pendentes.
