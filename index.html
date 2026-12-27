@@ -1250,6 +1250,18 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   applyLanguage(result.user.preferred_language||"pt-BR");
   return result;
  }
+ async function saveAccountLanguage(language){
+  const result=await cloudApi("/api/profile/update",{method:"POST",body:JSON.stringify({preferred_language:language})});
+  profile={...profile,user:result.user,private_note:result.private_note??profile?.private_note??""};
+  updateHeader({user:result.user});
+  $("#accountTitle").textContent=result.user.display_name||result.user.username;
+  $("#accountProfileHandle").textContent="@"+result.user.username;
+  $("#authUserName").textContent=result.user.display_name||result.user.username;
+  $("#authUserEmail").textContent="@"+result.user.username+" · DARK LOGIN";
+  $("#chatSelfName").textContent=result.user.display_name||result.user.username;
+  applyLanguage(result.user.preferred_language||language);
+  return result;
+ }
  function setAccountTab(name){
   const allowed=["overview","profile","security","preferences"].includes(name)?name:"overview";
   document.querySelectorAll("[data-account-tab]").forEach(b=>b.classList.toggle("active",b.dataset.accountTab===allowed));
@@ -1268,14 +1280,14 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  });
  $("#accountSaveLanguage")?.addEventListener("click",async()=>{
   const button=$("#accountSaveLanguage");button.disabled=true;$("#accountPreferencesStatus").textContent="Salvando...";
-  try{await saveAccountProfile($("#accountLanguage").value);$("#accountPreferencesStatus").textContent="Idioma salvo na conta.";toast("Idioma atualizado.")}
+  try{await saveAccountLanguage($("#accountLanguage").value);$("#accountPreferencesStatus").textContent="Idioma salvo na conta.";toast("Idioma atualizado.")}
   catch(e){$("#accountPreferencesStatus").textContent=e.message}
   finally{button.disabled=false}
  });
  window.DARKZ_SET_LANGUAGE=async language=>{
   const lang=applyLanguage(language);
   if(!localStorage.getItem("darkz_auth_token"))return lang;
-  try{await saveAccountProfile(lang);toast("Idioma sincronizado com DARK LOGIN")}
+  try{await saveAccountLanguage(lang);toast("Idioma sincronizado com DARK LOGIN")}
   catch(e){toast("Não foi possível sincronizar o idioma: "+e.message)}
   return lang;
  };
