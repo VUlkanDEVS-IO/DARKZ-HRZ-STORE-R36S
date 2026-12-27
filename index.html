@@ -1115,7 +1115,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  const DARK_API="https://darkz-hrz-store-auth.enzolas140.workers.dev";
  async function api(path,opt={}){const r=await fetch(path,{credentials:"same-origin",headers:{"Content-Type":"application/json",...(opt.headers||{})},...opt});let x={};try{x=await r.json()}catch{}if(!r.ok)throw Error(x.detail||"Falha no servidor");return x}
  async function cloudApi(path,opt={}){const token=localStorage.getItem("darkz_auth_token")||"",headers={"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opt.headers||{})};const r=await fetch(DARK_API+path,{...opt,headers});let x={};try{x=await r.json()}catch{}if(!r.ok){const err=new Error(x.error||"Falha no DARK LOGIN");err.status=r.status;throw err}return x}
- function open(){auth.classList.add("open");auth.setAttribute("aria-hidden","false");refresh()}
+ function open(){auth.classList.add("open");auth.setAttribute("aria-hidden","false");setAccountTab("overview");refresh()}
  function close(){auth.classList.remove("open");auth.setAttribute("aria-hidden","true");if(pairTimer){clearInterval(pairTimer);pairTimer=null}}
  $("#accountButton")?.addEventListener("click",open);$("#streamAccount")?.addEventListener("click",open);
  $("#authClose")?.addEventListener("click",close);$("#authClose2")?.addEventListener("click",close);
@@ -1228,13 +1228,13 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   return lang;
  }
  function profileUpdatePayload(language){
-  const user=profile?.user||{};
+  const user=profile?.user||{},formLoaded=$("#accountProfilePhoto")?.dataset.ready==="1";
   return {
-   display_name:$("#accountDisplayName")?.value??user.display_name??"",
-   bio:$("#accountBio")?.value??user.bio??"",
-   profile_note:$("#accountProfileNote")?.value??user.profile_note??"",
-   private_note:$("#accountPrivateNote")?.value??profile?.private_note??"",
-   preferred_language:language||$("#accountLanguage")?.value||user.preferred_language||"pt-BR"
+   display_name:formLoaded?($("#accountDisplayName")?.value||""):(user.display_name||""),
+   bio:formLoaded?($("#accountBio")?.value||""):(user.bio||""),
+   profile_note:formLoaded?($("#accountProfileNote")?.value||""):(user.profile_note||""),
+   private_note:formLoaded?($("#accountPrivateNote")?.value||""):(profile?.private_note||""),
+   preferred_language:language||$("#accountLanguage")?.value||user.preferred_language||localStorage.getItem("dz_language")||"pt-BR"
   };
  }
  async function saveAccountProfile(language){
