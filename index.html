@@ -1463,7 +1463,9 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#publicProfileOverlay").hidden)closePublicProfile()});
  function appendChatMessage(box,message,own,allowReport){
   const article=document.createElement("article");article.className="chat-message"+(own?" mine":"");article.dataset.messageId=String(message.id||"");
-  const sender=document.createElement("button");sender.type="button";sender.className="chat-message-sender";sender.dataset.chatProfile=message.sender||"";sender.textContent=message.sender||"DARK USER";article.append(sender);
+  const sender=document.createElement("button");sender.type="button";sender.className="chat-message-sender";sender.dataset.chatProfile=message.sender||"";
+  const senderProfile=friendsCache.find(f=>f.username.toLowerCase()===String(message.sender||"").toLowerCase());
+  sender.textContent=senderProfile?.display_name||message.sender||"DARK USER";article.append(sender);
   if(message.message_type==="gif"&&isGifSnapUrl(message.media_url)){
    const image=document.createElement("img");image.className="chat-message-gif";image.loading="lazy";image.src=message.media_url;image.alt=message.body||"GIF";article.append(image);
   }else{const body=document.createElement("p");body.textContent=message.body||"";article.append(body)}
