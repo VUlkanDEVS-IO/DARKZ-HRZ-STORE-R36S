@@ -1149,12 +1149,28 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    $("#darkLoginPanel").style.display=user?"none":"block";
    $("#accountExtras").style.display=user?"block":"none";
    if(user){
-    $("#authUserName").textContent=user.username;$("#authUserEmail").textContent="DARK LOGIN · CONTA NA NUVEM";
+    const shownName=user.display_name||user.username;
+    $("#authUserName").textContent=shownName;$("#authUserEmail").textContent="@"+user.username+" · DARK LOGIN";
+    $("#accountProfileHandle").textContent="@"+user.username;
+    $("#accountProfileAvatar").src=user.avatar||"assets/darkz-mark.png";
+    $("#accountDisplayName").value=user.display_name||"";
+    $("#accountBio").value=user.bio||"";
+    $("#accountProfileNote").value=user.profile_note||"";
+    $("#accountPrivateNote").value=profile.private_note||"";
+    $("#accountLanguage").value=user.preferred_language||"pt-BR";
+    $("#accountProfilePhoto").dataset.ready="1";
+    $("#accountBioCount").textContent=$("#accountBio").value.length+" / 180";
+    $("#accountProfileNoteCount").textContent=$("#accountProfileNote").value.length+" / 80";
+    $("#accountPrivateNoteCount").textContent=$("#accountPrivateNote").value.length+" / 1000";
+    $("#accountProfileStatus").textContent="";
+    $("#accountSecurityStatus").textContent="";
+    $("#accountPreferencesStatus").textContent="";
+    if($("#accountProfileAvatar"))$("#accountProfileAvatar").src=user.avatar||"assets/darkz-mark.png";
     $("#authUserPicture").src=user.avatar||"assets/darkz-mark.png";$("#accountHeroPicture").src=user.avatar||"assets/darkz-mark.png";
     if($("#chatSelfAvatar"))$("#chatSelfAvatar").src=user.avatar||"assets/darkz-mark.png";
-    if($("#chatSelfName"))$("#chatSelfName").textContent=user.username;
+    if($("#chatSelfName"))$("#chatSelfName").textContent=user.display_name||user.username;
     if($("#chatDarkPoints"))$("#chatDarkPoints").textContent=Number(user.dark_points||0).toLocaleString("pt-BR");
-    $("#accountOnlineDot").classList.add("online");$("#accountTitle").textContent=user.username;
+    $("#accountOnlineDot").classList.add("online");$("#accountTitle").textContent=shownName;
     $("#accountRailStatus").textContent="Sua conta está salva no servidor DARKZ HRZ STORE. Entre em outro dispositivo para recuperar seus dados.";
     const ev=Object.fromEntries((profile.events||[]).map(x=>[x.event_type,Number(x.total)]));
     $("#authStatus").textContent="DARK LOGIN ativo · "+user.dark_points+" DARK POINTS";
@@ -1170,16 +1186,115 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
     if($("#chatDarkPoints"))$("#chatDarkPoints").textContent="0";
     $("#accountOnlineDot").classList.remove("online");
     $("#accountTitle").textContent="Entre no DARKZ";$("#accountRailStatus").textContent="Crie sua conta permanente e leve seu progresso para qualquer dispositivo.";
+    $("#accountProfileHandle").textContent="@DARK USER";$("#accountProfileAvatar").src="assets/darkz-mark.png";
+    $("#accountDisplayName").value="";$("#accountBio").value="";$("#accountProfileNote").value="";$("#accountPrivateNote").value="";
+    $("#accountLanguage").value=localStorage.getItem("dz_language")||"pt-BR";
     $("#authStatus").textContent="Crie sua conta ou entre com DARK LOGIN.";
     $("#accountLevel").textContent="LVL 01";$("#accountXp").textContent="0 XP";$("#accountDarkPoints").textContent="0 DP";
     $("#accountFavorites").textContent="0";$("#accountDownloads").textContent="0";$("#accountTrophies").textContent="0 / 8";$("#accountFriendsCount").textContent="0";$("#accountFriendsQuickCount").textContent="0";
    }
+   applyLanguage(user?.preferred_language||localStorage.getItem("dz_language")||"pt-BR");
    await refreshDeviceStatus();await loadAchievements();await loadFriends();await loadGroups();
   }catch(e){
    if(e.status===401){localStorage.removeItem("darkz_auth_token");profile=null;updateHeader({user:null});$("#authUserBlock").style.display="none";$("#authLogout").style.display="none";$("#darkLoginPanel").style.display="block";$("#accountExtras").style.display="none";showAuthError("Sua sessão expirou. Entre novamente com seu usuário e senha.");}
    else $("#authStatus").textContent="DARK LOGIN: "+e.message;
   }
  }
+
+ const languageDictionary={
+  "pt-BR":{
+   "nav.home":"Início","nav.ports":"Ports","nav.roms":"ROMs","nav.streaming":"Streaming","nav.store":"Loja","nav.search":"Buscar","nav.library":"Meus Jogos","nav.downloads":"Downloads","nav.chat":"Chat","nav.friends":"Amigos","nav.achievements":"Conquistas","nav.settings":"Configurações","nav.about":"Sobre","nav.device":"Cartão R36S",
+   "friends.title":"Amigos","friends.subtitle":"Encontre jogadores, gerencie solicitações e abra conversas privadas.","friends.refresh":"ATUALIZAR","friends.add":"ADICIONAR JOGADOR","friends.connect":"Conecte sua comunidade.","friends.username":"Digite o nome de usuário DARK LOGIN de quem você quer adicionar.","friends.send":"ENVIAR PEDIDO","friends.pendingHint":"Os pedidos precisam ser aceitos antes de iniciar uma conversa privada.","friends.network":"SUA REDE","friends.mine":"Meus amigos","friends.requests":"SOLICITAÇÕES","friends.requestsTitle":"Pedidos de amizade",
+   "account.overview":"VISÃO GERAL","account.profile":"MEU PERFIL","account.security":"SEGURANÇA","account.preferences":"PREFERÊNCIAS"
+  },
+  "en-US":{
+   "nav.home":"Home","nav.ports":"Ports","nav.roms":"ROMs","nav.streaming":"Streaming","nav.store":"Store","nav.search":"Search","nav.library":"My Games","nav.downloads":"Downloads","nav.chat":"Chat","nav.friends":"Friends","nav.achievements":"Achievements","nav.settings":"Settings","nav.about":"About","nav.device":"R36S Device",
+   "friends.title":"Friends","friends.subtitle":"Find players, manage requests and open private conversations.","friends.refresh":"REFRESH","friends.add":"ADD PLAYER","friends.connect":"Connect your community.","friends.username":"Enter the DARK LOGIN username of the person you want to add.","friends.send":"SEND REQUEST","friends.pendingHint":"Requests must be accepted before starting a private conversation.","friends.network":"YOUR NETWORK","friends.mine":"My friends","friends.requests":"REQUESTS","friends.requestsTitle":"Friend requests",
+   "account.overview":"OVERVIEW","account.profile":"MY PROFILE","account.security":"SECURITY","account.preferences":"PREFERENCES"
+  },
+  "es-ES":{
+   "nav.home":"Inicio","nav.ports":"Ports","nav.roms":"ROMs","nav.streaming":"Streaming","nav.store":"Tienda","nav.search":"Buscar","nav.library":"Mis juegos","nav.downloads":"Descargas","nav.chat":"Chat","nav.friends":"Amigos","nav.achievements":"Logros","nav.settings":"Ajustes","nav.about":"Acerca de","nav.device":"Dispositivo R36S",
+   "friends.title":"Amigos","friends.subtitle":"Encuentra jugadores, gestiona solicitudes y abre conversaciones privadas.","friends.refresh":"ACTUALIZAR","friends.add":"AÑADIR JUGADOR","friends.connect":"Conecta tu comunidad.","friends.username":"Introduce el usuario DARK LOGIN de la persona que quieres añadir.","friends.send":"ENVIAR SOLICITUD","friends.pendingHint":"Las solicitudes deben aceptarse antes de iniciar una conversación privada.","friends.network":"TU RED","friends.mine":"Mis amigos","friends.requests":"SOLICITUDES","friends.requestsTitle":"Solicitudes de amistad",
+   "account.overview":"RESUMEN","account.profile":"MI PERFIL","account.security":"SEGURIDAD","account.preferences":"PREFERENCIAS"
+  }
+ };
+ function applyLanguage(language){
+  const lang=["pt-BR","en-US","es-ES"].includes(language)?language:"pt-BR";
+  localStorage.setItem("dz_language",lang);document.documentElement.lang=lang;
+  const dict=languageDictionary[lang];
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const value=dict[el.dataset.i18n];if(value)el.textContent=value});
+  if($("#accountLanguage"))$("#accountLanguage").value=lang;
+  if($("#settingsLanguageSelect"))$("#settingsLanguageSelect").value=lang;
+  return lang;
+ }
+ function profileUpdatePayload(language){
+  const user=profile?.user||{};
+  return {
+   display_name:$("#accountDisplayName")?.value??user.display_name??"",
+   bio:$("#accountBio")?.value??user.bio??"",
+   profile_note:$("#accountProfileNote")?.value??user.profile_note??"",
+   private_note:$("#accountPrivateNote")?.value??profile?.private_note??"",
+   preferred_language:language||$("#accountLanguage")?.value||user.preferred_language||"pt-BR"
+  };
+ }
+ async function saveAccountProfile(language){
+  const result=await cloudApi("/api/profile/update",{method:"POST",body:JSON.stringify(profileUpdatePayload(language))});
+  profile={...profile,user:result.user,private_note:result.private_note||""};
+  updateHeader({user:result.user});
+  $("#accountTitle").textContent=result.user.display_name||result.user.username;
+  $("#accountProfileHandle").textContent="@"+result.user.username;
+  $("#authUserName").textContent=result.user.display_name||result.user.username;
+  $("#authUserEmail").textContent="@"+result.user.username+" · DARK LOGIN";
+  $("#chatSelfName").textContent=result.user.display_name||result.user.username;
+  applyLanguage(result.user.preferred_language||"pt-BR");
+  return result;
+ }
+ function setAccountTab(name){
+  const allowed=["overview","profile","security","preferences"].includes(name)?name:"overview";
+  document.querySelectorAll("[data-account-tab]").forEach(b=>b.classList.toggle("active",b.dataset.accountTab===allowed));
+  document.querySelectorAll("#accountExtras .account-tab-pane").forEach(el=>el.hidden=el.id!=="accountTab"+allowed.charAt(0).toUpperCase()+allowed.slice(1));
+ }
+ $("#accountTabs")?.addEventListener("click",e=>{const b=e.target.closest("[data-account-tab]");if(b)setAccountTab(b.dataset.accountTab)});
+ $("#accountProfilePhoto")?.addEventListener("click",()=>$("#globalAvatarFile")?.click());
+ ["accountBio","accountProfileNote","accountPrivateNote"].forEach(id=>$("#"+id)?.addEventListener("input",()=>{
+  const counter=$("#"+id+"Count");if(counter)counter.textContent=$("#"+id).value.length+" / "+({accountBio:180,accountProfileNote:80,accountPrivateNote:1000}[id]);
+ }));
+ $("#accountSaveProfile")?.addEventListener("click",async()=>{
+  const button=$("#accountSaveProfile");button.disabled=true;$("#accountProfileStatus").textContent="Salvando...";
+  try{await saveAccountProfile($("#accountLanguage").value);$("#accountProfileStatus").textContent="Perfil salvo na sua conta DARKZ.";toast("Perfil atualizado.")}
+  catch(e){$("#accountProfileStatus").textContent=e.message}
+  finally{button.disabled=false}
+ });
+ $("#accountSaveLanguage")?.addEventListener("click",async()=>{
+  const button=$("#accountSaveLanguage");button.disabled=true;$("#accountPreferencesStatus").textContent="Salvando...";
+  try{await saveAccountProfile($("#accountLanguage").value);$("#accountPreferencesStatus").textContent="Idioma salvo na conta.";toast("Idioma atualizado.")}
+  catch(e){$("#accountPreferencesStatus").textContent=e.message}
+  finally{button.disabled=false}
+ });
+ window.DARKZ_SET_LANGUAGE=async language=>{
+  const lang=applyLanguage(language);
+  if(!localStorage.getItem("darkz_auth_token"))return lang;
+  try{await saveAccountProfile(lang);toast("Idioma sincronizado com DARK LOGIN")}
+  catch(e){toast("Não foi possível sincronizar o idioma: "+e.message)}
+  return lang;
+ };
+ $("#accountChangePassword")?.addEventListener("click",async()=>{
+  const current=$("#accountCurrentPassword").value,next=$("#accountNewPassword").value,confirm=$("#accountConfirmNewPassword").value;
+  const status=$("#accountSecurityStatus"),button=$("#accountChangePassword");
+  if(!current||!next){status.textContent="Preencha a senha atual e a nova senha.";return}
+  if(next.length<8){status.textContent="A nova senha precisa ter pelo menos 8 caracteres.";return}
+  if(next!==confirm){status.textContent="As novas senhas não conferem.";return}
+  button.disabled=true;status.textContent="Atualizando senha...";
+  try{
+   await cloudApi("/api/auth/password",{method:"POST",body:JSON.stringify({current_password:current,new_password:next})});
+   $("#accountCurrentPassword").value="";$("#accountNewPassword").value="";$("#accountConfirmNewPassword").value="";
+   status.textContent="Senha alterada. As outras sessões foram encerradas.";
+   toast("Senha do DARK LOGIN alterada.");
+  }catch(e){status.textContent=e.message}
+  finally{button.disabled=false}
+ });
+ document.addEventListener("darkz:page",e=>{if(e.detail?.id==="friends")loadFriends()});
+
  let chatCursor=0,chatFriendName="",chatPollingStarted=false,reportMessageId=0,activeGroupId=null,currentChatMode="direct",groupCursor=0,chatLoading=false,friendsCache=[],groupsCache=[],activePeer=null;
  function renderFriendOptions(friends){
   const select=$("#chatFriend");if(!select)return;
