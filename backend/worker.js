@@ -175,7 +175,8 @@ if(p==="/api/profile/update"&&r.method==="POST"){
   if(!a)return J({error:"Faça login."},401);
   const b=await r.json();
   const clean=(v,max)=>Array.from(String(v||"").normalize("NFC").replace(/[\u0000-\u001F\u007F-\u009F]/g," ").replace(/\s+/g," ").trim()).slice(0,max).join("");
-  const display=clean(b.display_name,24),bio=clean(b.bio,180),note=clean(b.profile_note,80),privateNote=clean(b.private_note,1000);
+  const cleanNote=(v,max)=>String(v||"").normalize("NFC").replace(/\r\n?/g,"\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g,"").trim().slice(0,max);
+  const display=clean(b.display_name,24),bio=clean(b.bio,180),note=clean(b.profile_note,80),privateNote=cleanNote(b.private_note,1000);
   const language=String(b.preferred_language||"pt-BR");
   if(display&&!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,23}$/u.test(display))return J({error:"Nome de exibição: use 2 a 24 letras, números, espaços, ponto, hífen ou _."},400);
   if(!["pt-BR","en-US","es-ES"].includes(language))return J({error:"Idioma inválido."},400);
