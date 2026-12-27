@@ -1310,47 +1310,68 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  }
  async function loadFriends(){
   const community=$("#communityFriendList"),requests=$("#communityFriendRequests");
-  if(!localStorage.getItem("darkz_auth_token")){
+  const accountFriendList=$("#friendList"),pageGrid=$("#friendsGrid"),pageRequests=$("#friendsRequestsList");
+  const signedIn=!!localStorage.getItem("darkz_auth_token");
+  if(!signedIn){
    if(community)community.textContent="Entre no DARK LOGIN para carregar seus amigos.";
    if(requests)requests.innerHTML='<div class="empty">Entre no DARK LOGIN para ver seus pedidos.</div>';
+   if(accountFriendList)accountFriendList.innerHTML='<div class="account-friends-empty">Entre no DARK LOGIN para ver sua rede.</div>';
+   if(pageGrid)pageGrid.innerHTML='<div class="friends-empty">Entre no DARK LOGIN para visualizar seus amigos.</div>';
+   if(pageRequests)pageRequests.innerHTML='<div class="friends-empty">Entre no DARK LOGIN para ver solicitações.</div>';
    if($("#chatDirectList"))$("#chatDirectList").innerHTML='<div class="chat-list-empty">Entre no DARK LOGIN para carregar suas conversas.</div>';
    if($("#chatDirectCount"))$("#chatDirectCount").textContent="0";
+   if($("#accountFriendsCount"))$("#accountFriendsCount").textContent="0";
+   if($("#accountFriendsQuickCount"))$("#accountFriendsQuickCount").textContent="0";
+   if($("#friendsCount"))$("#friendsCount").textContent="0";
    friendsCache=[];renderFriendOptions([]);await loadBlockedUsers();return;
   }
   try{
    const x=await cloudApi("/api/friends"),friends=x.friends||[],incoming=x.incoming_requests||[],outgoing=x.outgoing_requests||[];
    friendsCache=friends;
-   const accountFriendList=$("#friendList"),friendTotal=String(friends.length);
+   const friendName=f=>f.display_name||f.username;
+   const now=Math.floor(Date.now()/1000),friendTotal=String(friends.length);
    if($("#accountFriendsCount"))$("#accountFriendsCount").textContent=friendTotal;
    if($("#accountFriendsQuickCount"))$("#accountFriendsQuickCount").textContent=friendTotal;
+   if($("#friendsCount"))$("#friendsCount").textContent=friendTotal;
+   if($("#chatDirectCount"))$("#chatDirectCount").textContent=friendTotal;
    if(accountFriendList){
     accountFriendList.classList.toggle("account-friends-grid",friends.length>0);
     accountFriendList.innerHTML=friends.length?friends.map(f=>{
-     const online=Number(f.last_seen_at||0)>=Math.floor(Date.now()/1000)-90,avatar=f.avatar||"assets/darkz-mark.png";
-     return '<article class="account-friend-card"><button type="button" class="account-friend-main" data-account-peer="'+escapeHtml(f.username)+'"><img src="'+escapeHtml(avatar)+'" alt=""><span><b>'+escapeHtml(f.username)+'</b><small>'+(online?"ONLINE":"OFFLINE")+'</small></span></button><button type="button" class="account-friend-chat" data-account-chat="'+escapeHtml(f.username)+'">CHAT ↗</button></article>';
+     const online=Number(f.last_seen_at||0)>=now-90,avatar=f.avatar||"assets/darkz-mark.png",label=escapeHtml(friendName(f));
+     return '<article class="account-friend-card"><button type="button" class="account-friend-main" data-account-peer="'+escapeHtml(f.username)+'"><img src="'+escapeHtml(avatar)+'" alt=""><span><b>'+label+'</b><small>'+(online?"ONLINE":"OFFLINE")+'</small></span></button><button type="button" class="account-friend-chat" data-account-chat="'+escapeHtml(f.username)+'">CHAT ↗</button></article>';
     }).join(""):'<div class="account-friends-empty">Seus amigos aceitos aparecerão aqui. Adicione alguém pelo nome de usuário.</div>';
    }
-   const now=Math.floor(Date.now()/1000);
-   if($("#chatDirectCount"))$("#chatDirectCount").textContent=String(friends.length);
+   if(pageGrid){
+    pageGrid.innerHTML=friends.length?friends.map(f=>{
+     const online=Number(f.last_seen_at||0)>=now-90,avatar=f.avatar||"assets/darkz-mark.png";
+     return '<article class="friends-player-card"><button type="button" class="friends-player-main" data-friends-profile="'+escapeHtml(f.username)+'"><img src="'+escapeHtml(avatar)+'" alt=""><span><b>'+escapeHtml(friendName(f))+'</b><small>'+(online?"ONLINE AGORA":"OFFLINE")+' · @'+escapeHtml(f.username)+'</small></span></button><div class="friends-player-actions"><button type="button" data-friends-chat="'+escapeHtml(f.username)+'">CHAT</button><button type="button" data-friends-profile="'+escapeHtml(f.username)+'">PERFIL</button></div></article>';
+    }).join(""):'<div class="friends-empty">Você ainda não tem amigos adicionados. Use o campo acima para enviar seu primeiro pedido.</div>';
+   }
    if($("#chatDirectList")){
     $("#chatDirectList").innerHTML=friends.length?friends.map(f=>{
      const online=Number(f.last_seen_at||0)>=now-90,avatar=f.avatar||"assets/darkz-mark.png",selected=currentChatMode==="direct"&&chatFriendName.toLowerCase()===f.username.toLowerCase();
-     return '<button type="button" class="chat-contact-row '+(selected?"active":"")+'" data-chat-open="'+escapeHtml(f.username)+'"><span class="chat-contact-avatar"><img src="'+escapeHtml(avatar)+'" alt=""><i class="chat-presence-dot '+(online?"online":"")+'"></i></span><span class="chat-contact-copy"><b>'+escapeHtml(f.username)+'</b><small>'+(online?"Online agora":"Offline")+'</small></span><span class="chat-contact-time">DM</span></button>';
+     return '<button type="button" class="chat-contact-row '+(selected?"active":"")+'" data-chat-open="'+escapeHtml(f.username)+'"><span class="chat-contact-avatar"><img src="'+escapeHtml(avatar)+'" alt=""><i class="chat-presence-dot '+(online?"online":"")+'"></i></span><span class="chat-contact-copy"><b>'+escapeHtml(friendName(f))+'</b><small>'+(online?"Online agora":"Offline")+'</small></span><span class="chat-contact-time">DM</span></button>';
     }).join(""):'<div class="chat-list-empty">Nenhum amigo ainda. Envie um pedido para começar a conversar.</div>';
    }
-   if(community)community.innerHTML=friends.length?friends.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(f.username)+'</b><small>AMIGO DARKZ · CHAT PRIVADO</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-block="'+escapeHtml(f.username)+'">BLOQUEAR</button><button class="btn" type="button" data-friend-remove="'+escapeHtml(f.username)+'">REMOVER</button></div></div>').join(""):'<div class="empty">Adicione uma pessoa e aguarde a aceitação do pedido.</div>';
-   if(requests){
-    const incomingHtml=incoming.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(f.username)+'</b><small>QUER ADICIONAR VOCÊ</small></div><div class="social-request-actions"><button class="btn primary" type="button" data-friend-action="accept" data-friend-username="'+escapeHtml(f.username)+'">ACEITAR</button><button class="btn" type="button" data-friend-action="decline" data-friend-username="'+escapeHtml(f.username)+'">RECUSAR</button></div></div>').join("");
-    const outgoingHtml=outgoing.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(f.username)+'</b><small>PEDIDO ENVIADO · AGUARDANDO</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-action="cancel" data-friend-username="'+escapeHtml(f.username)+'">CANCELAR</button></div></div>').join("");
-    requests.innerHTML=(incomingHtml||outgoingHtml)?(incomingHtml+outgoingHtml):'<div class="empty">Nenhum pedido pendente.</div>';
-   }
+   if(community)community.innerHTML=friends.length?friends.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · AMIGO DARKZ</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-block="'+escapeHtml(f.username)+'">BLOQUEAR</button><button class="btn" type="button" data-friend-remove="'+escapeHtml(f.username)+'">REMOVER</button></div></div>').join(""):'<div class="empty">Adicione uma pessoa e aguarde a aceitação do pedido.</div>';
+   const incomingHtml=incoming.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · QUER ADICIONAR VOCÊ</small></div><div class="social-request-actions"><button class="btn primary" type="button" data-friend-action="accept" data-friend-username="'+escapeHtml(f.username)+'">ACEITAR</button><button class="btn" type="button" data-friend-action="decline" data-friend-username="'+escapeHtml(f.username)+'">RECUSAR</button></div></div>').join("");
+   const outgoingHtml=outgoing.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · PEDIDO ENVIADO</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-action="cancel" data-friend-username="'+escapeHtml(f.username)+'">CANCELAR</button></div></div>').join("");
+   const pendingHtml=incomingHtml+outgoingHtml;
+   if(requests)requests.innerHTML=pendingHtml||'<div class="empty">Nenhum pedido pendente.</div>';
+   if(pageRequests)pageRequests.innerHTML=pendingHtml||'<div class="friends-empty">Nenhuma solicitação pendente no momento.</div>';
    renderFriendOptions(friends);
    if(currentChatMode==="direct"&&chatFriendName){
     const current=friends.find(f=>f.username.toLowerCase()===chatFriendName.toLowerCase());
     if(current)updateDirectPeer(current);
    }
    await loadBlockedUsers();
-  }catch(e){if(community)community.textContent=e.message;if(requests)requests.textContent=e.message;if($("#chatDirectList"))$("#chatDirectList").textContent=e.message}
+  }catch(e){
+   if(community)community.textContent=e.message;
+   if(requests)requests.textContent=e.message;
+   if(pageGrid)pageGrid.textContent=e.message;
+   if(pageRequests)pageRequests.textContent=e.message;
+   if($("#chatDirectList"))$("#chatDirectList").textContent=e.message;
+  }
  }
  async function loadBlockedUsers(){
   const el=$("#blockedUsers");if(!el)return;
