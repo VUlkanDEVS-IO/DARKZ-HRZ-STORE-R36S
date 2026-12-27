@@ -1600,6 +1600,17 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   catch(e){if(statusTarget)statusTarget.textContent=e.message}
  }
  $("#addFriendButton")?.addEventListener("click",()=>sendFriendRequest($("#friendUsername"),$("#authStatus")));
+ $("#friendsAddButton")?.addEventListener("click",()=>sendFriendRequest($("#friendsAddInput"),$("#friendsStatus")));
+ $("#friendsAddInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#friendsAddButton")?.click()}});
+ $("#friendsRefresh")?.addEventListener("click",async()=>{const b=$("#friendsRefresh");b.disabled=true;try{await loadFriends();toast("Lista de amigos atualizada.")}finally{b.disabled=false}});
+ $("#friendsGrid")?.addEventListener("click",e=>{
+  const profileButton=e.target.closest("[data-friends-profile]"),chatButton=e.target.closest("[data-friends-chat]");
+  const username=profileButton?.dataset.friendsProfile||chatButton?.dataset.friendsChat;
+  if(!username)return;
+  if(chatButton){go("community");openDirect(username);return}
+  const player=friendsCache.find(f=>f.username.toLowerCase()===username.toLowerCase());
+  if(player)openPublicProfile(player);
+ });
  $("#friendList")?.addEventListener("click",e=>{
   const peer=e.target.closest("[data-account-peer]"),chat=e.target.closest("[data-account-chat]");
   if(peer){const user=friendsCache.find(f=>f.username.toLowerCase()===peer.dataset.accountPeer.toLowerCase());if(user)openPublicProfile(user)}
@@ -1610,7 +1621,22 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  }));
  $("#accountEditAvatar")?.addEventListener("click",()=>$("#globalAvatarFile")?.click());
  $("#communityAddFriend")?.addEventListener("click",()=>sendFriendRequest($("#communityFriendUsername"),$("#chatStatus")));
- $("#communityFriendRequests")?.addEventListener("click",async e=>{const b=e.target.closest("[data-friend-action]");if(!b)return;const action=b.dataset.friendAction,username=b.dataset.friendUsername;try{const path=action==="cancel"?"/api/friends/cancel":"/api/friends/respond",payload=action==="cancel"?{username}:{username,action};await cloudApi(path,{method:"POST",body:JSON.stringify(payload)});await loadFriends();toast(action==="accept"?"Pedido aceito.":action==="decline"?"Pedido recusado.":"Pedido cancelado.")}catch(err){$("#chatStatus").textContent=err.message}});
+ async function handleFriendRequestAction(e){
+  const b=e.target.closest("[data-friend-action]");if(!b)return;
+  const action=b.dataset.friendAction,username=b.dataset.friendUsername;
+  try{
+   const path=action==="cancel"?"/api/friends/cancel":"/api/friends/respond";
+   const payload=action==="cancel"?{username}:{username,action};
+   await cloudApi(path,{method:"POST",body:JSON.stringify(payload)});
+   await loadFriends();
+   const message=action==="accept"?"Pedido aceito.":action==="decline"?"Pedido recusado.":"Pedido cancelado.";
+   if($("#friendsStatus"))$("#friendsStatus").textContent=message;
+   if($("#chatStatus"))$("#chatStatus").textContent=message;
+   toast(message);
+  }catch(err){if($("#friendsStatus"))$("#friendsStatus").textContent=err.message;if($("#chatStatus"))$("#chatStatus").textContent=err.message}
+ }
+ $("#communityFriendRequests")?.addEventListener("click",handleFriendRequestAction);
+ $("#friendsRequestsList")?.addEventListener("click",handleFriendRequestAction);
  $("#communityFriendList")?.addEventListener("click",async e=>{const block=e.target.closest("[data-friend-block]"),remove=e.target.closest("[data-friend-remove]"),b=block||remove;if(!b)return;const username=block?block.dataset.friendBlock:remove.dataset.friendRemove;try{if(block){await cloudApi("/api/users/block",{method:"POST",body:JSON.stringify({username})});toast("Conta bloqueada.")}else{await cloudApi("/api/friends/remove",{method:"POST",body:JSON.stringify({username})});toast("Amizade removida.")}chatFriendName="";chatCursor=0;await loadFriends();await loadChat(true)}catch(err){$("#chatStatus").textContent=err.message}});
  $("#chatBlockedOpen")?.addEventListener("click",async()=>{$("#chatBlockedDialog").hidden=false;await loadBlockedUsers()});
  function closeBlockedDialog(){$("#chatBlockedDialog").hidden=true}
