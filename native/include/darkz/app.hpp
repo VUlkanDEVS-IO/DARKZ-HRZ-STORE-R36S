@@ -24,7 +24,8 @@ private:
  SDL_Window* window_=nullptr;SDL_Renderer* renderer_=nullptr;TTF_Font* font_=nullptr;TTF_Font* small_=nullptr;TTF_Font* big_=nullptr;Uint32 nextChatPoll_=0;InputManager input_;VirtualKeyboard keyboard_;ApiClient api_{"https://darkz-hrz-store-auth.enzolas140.workers.dev"};
  Page page_=Page::Login;std::vector<Page> nav_;int selected_=0,scroll_=0,backgroundScroll_=0;ModalKind modalKind_=ModalKind::ItemDetails;bool running_=true,modal_=false,showPassword_=false,registerMode_=true,offline_=false,startDown_=false,selectDown_=false;
  std::string user_,password_,search_,friendName_,chatText_,wifiSsid_,wifiPass_,token_,displayName_,loginMessage_,status_,selectedFriend_,selectedItemId_,configDir_,appDir_;
- std::string displayNameEdit_,bioEdit_,profileNoteEdit_,accountMessage_,accountLanguage_="pt-BR";\n std::string socialAction_,socialTarget_;
+ std::string displayNameEdit_,bioEdit_,profileNoteEdit_,accountMessage_,accountLanguage_="pt-BR";
+ std::string socialAction_,socialTarget_;
  bool romRootAvailable_=false;std::string romRoot_,destinationPath_,downloadTarget_,downloadFilename_,downloadTitle_,downloadItemId_,newFolderDraft_,destinationNotice_,downloadError_;
  std::vector<std::string> destinationFolders_;std::atomic<bool> downloadRunning_{false},downloadDone_{false},downloadCancel_{false};std::atomic<std::uint64_t> downloadBytes_{0},downloadTotal_{0};std::thread downloadThread_;std::mutex downloadMutex_;
  std::vector<Item> store_,ports_,roms_,visible_;json::Value manifest_;std::vector<std::string> friends_,incoming_,outgoing_,messages_,messageSenders_,groupMemberNames_,downloads_,library_,favorites_,wifiOutput_,deviceInfo_,groupNames_;std::vector<int> groupIds_,messageIds_;json::Value profile_;std::map<std::string,CachedText> textCache_;
