@@ -25,6 +25,11 @@ jobs:
         run: cmake --build native/build --parallel 2
       - name: Test
         run: ctest --test-dir native/build --output-on-failure
+      - name: Shell syntax validation
+        run: |
+          sh -n native/scripts/usb-wifi.sh
+          sh -n native/scripts/package.sh
+          sh -n native/scripts/install-r36s.sh
       - name: Upload desktop validation binary
         uses: actions/upload-artifact@v4
         with:
