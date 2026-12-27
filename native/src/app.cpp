@@ -18,7 +18,6 @@ namespace darkz {
 namespace {
 const SDL_Color BG{8,11,16,255},PANEL{16,23,34,255},PANEL2{21,30,43,255},LINE{42,55,71,255},WHITE{244,247,251,255},MUTED{155,169,184,255},GREEN{168,237,88,255},RED{241,102,102,255};
 std::string envv(const char* k,const std::string& d={}){const char* p=std::getenv(k);return p&&*p?p:d;}
-std::string safeName(std::string s){for(char& c:s)if(!(std::isalnum(static_cast<unsigned char>(c))||c=='.'||c=='-'||c=='_'))c='_';return s;}
 std::string lower(std::string s){for(char& c:s)c=static_cast<char>(std::tolower(static_cast<unsigned char>(c)));return s;}
 std::string safeRomFilename(const std::string& value){return rompaths::safeFilename(value);}
 
@@ -70,7 +69,9 @@ std::vector<Item> App::pageItems()const{
  if(page_==Page::Roms)return roms_;
  if(page_==Page::Search){
   std::vector<Item> v;for(const auto& i:store_)if(search_.empty()||lower(i.title+" "+i.category).find(lower(search_))!=std::string::npos)v.push_back(i);
-  for(const auto& i:roms_)if(!search_.empty()&&lower(i.title+" "+i.fileName).find(lower(search_))!=std::string::npos)v.push_back(i);\n  for(const auto& i:ports_)if(!search_.empty()&&lower(i.title+" "+i.category).find(lower(search_))!=std::string::npos)v.push_back(i);\n  return v;
+  for(const auto& i:roms_)if(!search_.empty()&&lower(i.title+" "+i.fileName).find(lower(search_))!=std::string::npos)v.push_back(i);
+  for(const auto& i:ports_)if(!search_.empty()&&lower(i.title+" "+i.category).find(lower(search_))!=std::string::npos)v.push_back(i);
+  return v;
  }
  if(page_==Page::Library){std::vector<Item> v;for(const auto& i:store_)if(std::find(library_.begin(),library_.end(),i.id)!=library_.end())v.push_back(i);for(const auto& i:roms_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);return v;}
  if(page_==Page::Downloads){
@@ -157,8 +158,12 @@ void App::updateGamelist(const std::string& folder,const std::string& filename,c
  if(content.find("<path>"+rel+"</path>")!=std::string::npos)return;
  const std::string node="  <game>\n    <path>"+rel+"</path>\n    <name>"+safeTitle+"</name>\n  </game>\n";
  const auto close=content.rfind("</gameList>");
- if(content.empty()||content.find("<gameList")==std::string::npos||close==std::string::npos)content="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gameList>\n"+node+"</gameList>\n";
- else content.insert(close,node);
+ if(content.empty())content="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gameList>\n"+node+"</gameList>\n";
+ else{
+  if(content.find("<gameList")==std::string::npos||close==std::string::npos)
+   throw std::runtime_error("gamelist.xml existente parece malformado; ele foi preservado sem alterações.");
+  content.insert(close,node);
+ }
  const fs::path tmp=path.string()+".darkz-part";
  {std::ofstream out(tmp,std::ios::binary|std::ios::trunc);if(!out)throw std::runtime_error("Não foi possível atualizar gamelist.xml.");out<<content;out.flush();if(!out)throw std::runtime_error("Falha ao gravar gamelist.xml.");}
  if(std::rename(tmp.string().c_str(),path.string().c_str())!=0){std::remove(tmp.string().c_str());throw std::runtime_error("Não foi possível finalizar gamelist.xml.");}
