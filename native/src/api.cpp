@@ -1,6 +1,8 @@
 #include "darkz/api.hpp"
 #include <curl/curl.h>
 #include <openssl/evp.h>
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <iomanip>
 #include <mutex>
@@ -65,7 +67,7 @@ bool ApiClient::download(const std::string& p,const std::string& bearer,const st
  if(digest)EVP_MD_CTX_free(digest);
  if(rc!=CURLE_OK||code<200||code>=300){std::remove(tmp.c_str());error=rc==CURLE_ABORTED_BY_CALLBACK?"Download cancelado.":(rc==CURLE_OK?"Servidor respondeu HTTP "+std::to_string(code):curl_easy_strerror(rc));return false;}
  if(expectedSize>0&&sink.written!=expectedSize){std::remove(tmp.c_str());error="Tamanho divergente: esperado "+std::to_string(expectedSize)+" bytes, recebido "+std::to_string(sink.written)+".";return false;}
- const std::string expected=!sha1.empty()?sha1:md5;
+ std::string expected=!sha1.empty()?sha1:md5;std::transform(expected.begin(),expected.end(),expected.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});
  if(!expected.empty()&&actualDigest!=expected){std::remove(tmp.c_str());error="Checksum "+(!sha1.empty()?std::string("SHA-1"):std::string("MD5"))+" não confere. O arquivo parcial foi descartado.";return false;}
  if(std::rename(tmp.c_str(),dest.c_str())!=0){std::remove(tmp.c_str());error="Não foi possível finalizar o arquivo no destino.";return false;}
  return true;

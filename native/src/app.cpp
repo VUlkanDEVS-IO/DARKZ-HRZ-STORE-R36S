@@ -29,7 +29,7 @@ std::string xmlEscape(const std::string& value){
 bool App::loadJsonFile(const std::string& path,json::Value& out){std::ifstream f(path);if(!f)return false;std::stringstream ss;ss<<f.rdbuf();try{out=json::parse(ss.str());return true;}catch(...){return false;}}
 bool App::initialize(){
  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,"1");SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1");
- const Uint32 sdlFlags=SDL_INIT_VIDEO|SDL_INIT_EVENTS|SDL_INIT_GAMECONTROLLER|SDL_INIT_JOYSTICK;
+ const Uint32 sdlFlags=SDL_INIT_VIDEO|SDL_INIT_TIMER|SDL_INIT_EVENTS|SDL_INIT_GAMECONTROLLER|SDL_INIT_JOYSTICK;
  std::string requested=envv("SDL_VIDEODRIVER","kmsdrm");bool initialized=false;std::vector<std::string> drivers{requested};
  if(requested!="fbcon")drivers.push_back("fbcon");drivers.push_back("");
  for(const auto& driver:drivers){
@@ -70,9 +70,9 @@ std::vector<Item> App::pageItems()const{
  if(page_==Page::Roms)return roms_;
  if(page_==Page::Search){
   std::vector<Item> v;for(const auto& i:store_)if(search_.empty()||lower(i.title+" "+i.category).find(lower(search_))!=std::string::npos)v.push_back(i);
-  for(const auto& i:roms_)if(!search_.empty()&&lower(i.title+" "+i.fileName).find(lower(search_))!=std::string::npos)v.push_back(i);return v;
+  for(const auto& i:roms_)if(!search_.empty()&&lower(i.title+" "+i.fileName).find(lower(search_))!=std::string::npos)v.push_back(i);\n  for(const auto& i:ports_)if(!search_.empty()&&lower(i.title+" "+i.category).find(lower(search_))!=std::string::npos)v.push_back(i);\n  return v;
  }
- if(page_==Page::Library){std::vector<Item> v;for(const auto& i:store_)if(std::find(library_.begin(),library_.end(),i.id)!=library_.end())v.push_back(i);return v;}
+ if(page_==Page::Library){std::vector<Item> v;for(const auto& i:store_)if(std::find(library_.begin(),library_.end(),i.id)!=library_.end())v.push_back(i);for(const auto& i:roms_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);return v;}
  if(page_==Page::Downloads){
   std::vector<Item> v;for(const auto& i:roms_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);
   for(const auto& i:store_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);return v;
@@ -119,7 +119,8 @@ void App::chooseDestination(){
 }
 void App::prepareRomDownload(){
  auto item=std::find_if(roms_.begin(),roms_.end(),[&](const Item& x){return x.id==selectedItemId_;});if(item==roms_.end()){status_="ROM não encontrada no catálogo atual.";modal_=false;return;}
- if(!romRootAvailable_){destinationNotice_="Nenhuma partição ROMS foi detectada. Não vou gravar no sistema interno do aparelho.";modalKind_=ModalKind::RomDestination;selected_=0;return;}\n if(!isInsideRomRoot(destinationPath_)){destinationNotice_="O destino precisa permanecer dentro de "+romRoot_+".modalKind_=ModalKind::RomDestination;selected_=0;return;}
+ if(!romRootAvailable_){destinationNotice_="Nenhuma partição ROMS foi detectada. Não vou gravar no sistema interno do aparelho.";modalKind_=ModalKind::RomDestination;selected_=0;return;}
+ if(!isInsideRomRoot(destinationPath_)){destinationNotice_="O destino precisa permanecer dentro de "+romRoot_+".";modalKind_=ModalKind::RomDestination;selected_=0;return;}
  try{
   fs::create_directories(destinationPath_);if(!isInsideRomRoot(destinationPath_))throw std::runtime_error("A pasta escolhida saiu da raiz ROMS.");
   downloadFilename_=safeRomFilename(item->fileName.empty()?item->title:item->fileName);downloadTitle_=item->title;downloadItemId_=item->id;downloadTarget_=(fs::path(destinationPath_)/downloadFilename_).string();

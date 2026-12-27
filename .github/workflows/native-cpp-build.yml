@@ -51,9 +51,15 @@ jobs:
           githubToken: ${{ github.token }}
           install: |
             set -eux
-            printf '%s\n' 'deb [trusted=yes check-valid-until=no] http://archive.debian.org/debian buster main' > /etc/apt/sources.list
-            apt-get -o Acquire::Check-Valid-Until=false update
-            apt-get install -y cmake pkg-config g++ libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libcurl4-openssl-dev libssl-dev zip file
+            rm -f /etc/apt/sources.list.d/*
+            cat > /etc/apt/sources.list <<'APT'
+            deb [trusted=yes check-valid-until=no] http://archive.debian.org/debian buster main contrib non-free
+            deb [trusted=yes check-valid-until=no] http://archive.debian.org/debian buster-updates main contrib non-free
+            deb [trusted=yes check-valid-until=no] http://archive.debian.org/debian buster-proposed-updates main contrib non-free
+            deb [trusted=yes check-valid-until=no] http://archive.debian.org/debian-security buster/updates main contrib non-free
+            APT
+            apt-get -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true update
+            apt-get install -y --no-install-recommends procps libc6-dev cmake pkg-config g++ libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libcurl4-openssl-dev libssl-dev zip file
           run: |
             set -eux
             cd "$GITHUB_WORKSPACE"
