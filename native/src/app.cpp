@@ -45,7 +45,7 @@ bool App::initialize(){
  font_=TTF_OpenFont("assets/fonts/manrope-400.ttf",12);small_=TTF_OpenFont("assets/fonts/manrope-800.ttf",11);big_=TTF_OpenFont("assets/fonts/barlow-condensed-900.ttf",25);
  if(!font_)font_=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",12);if(!small_)small_=font_;if(!big_)big_=font_;
  appDir_=fs::current_path().string();configDir_=envv("HOME","/home/ark")+"/.config/darkz-hrz-store-cpp";fs::create_directories(configDir_);
- buildNav();loadCatalogues();loadLocal();loadSession();
+ buildNav();loadCatalogues();loadLocal();loadSession();loadJsonFile("ui/manifest.json",manifest_);
  if(!token_.empty()){auto r=api_.get("/api/auth/me",token_);if(r.ok()){profile_=r.data["user"];displayName_=profile_["display_name"].asString(profile_["username"].asString());page_=Page::Home;offline_=false;}else{token_.clear();saveSession();page_=Page::Login;loginMessage_="Sessão expirada. Entre novamente.";}}
  else page_=Page::Login;
  refreshPage();return true;
@@ -59,7 +59,72 @@ void App::loadLocal(){json::Value v;if(loadJsonFile(configDir_+"/state.json",v))
 void App::saveLocal(){std::ofstream f(configDir_+"/state.json");if(!f)return;auto arr=[](const std::vector<std::string>& v){std::string s="[";for(std::size_t i=0;i<v.size();++i){if(i)s+=",";s+=json::quote(v[i]);}return s+"]";};f<<"{\"favorites\":"<<arr(favorites_)<<",\"library\":"<<arr(library_)<<",\"downloads\":"<<arr(downloads_)<<"}\n";}
 void App::loadSession(){json::Value v;if(loadJsonFile(configDir_+"/session.json",v))token_=v["token"].asString();}
 void App::saveSession(){std::ofstream f(configDir_+"/session.json");if(f){f<<"{\"token\":"<<json::quote(token_)<<"}\n";f.close();chmod((configDir_+"/session.json").c_str(),0600);}}
-void App::setPage(Page p){page_=p;modal_=false;selected_=0;scroll_=0;keyboard_.close();refreshPage();}
+void App::setPage(Page p){page_=p;modal_=false;selected_=(p==Page::Home||p==Page::Roms||p==Page::Ports||p==Page::Streaming)?-1:0;scroll_=0;backgroundScroll_=0;keyboard_.close();refreshPage();}
+void App::refreshProfile(){
+ if(token_.empty())return;
+ auto r=api_.get("/api/profile",token_);
+ if(r.ok())profile_=r.data["user"];
+ else if(r.status==401){token_.clear();saveSession();offline_=true;status_="Sessão expirada; entre novamente para sincronizar.";}
+}
+void App::saveAccount(){
+ if(token_.empty()){accountMessage_="Entre no DARK LOGIN para sincronizar sua conta.";return;}
+ std::string body="{\\"display_name\\":"+json::quote(displayNameEdit_)+",\\"bio\\":"+json::quote(bioEdit_)+",\\"profile_note\\":"+json::quote(profileNoteEdit_)+",\\"preferred_language\\":"+json::quote(accountLanguage_)+"}";
+ auto r=api_.postRaw("/api/profile/update",body,token_);
+ if(r.ok()){profile_=r.data["user"];displayName_=profile_["display_name"].asString(profile_["username"].asString());accountMessage_="Perfil sincronizado com DARK LOGIN.";}
+ else accountMessage_=r.data["error"].asString(r.error.empty()?"Não foi possível salvar.":r.error);
+}
+void App::logout(){
+ if(!token_.empty())api_.postRaw("/api/auth/logout","{}",token_);
+ token_.clear();profile_={};saveSession();password_.clear();displayName_.clear();offline_=false;loginMessage_="Sessão encerrada.";setPage(Page::Login);
+}
+void App::refreshFriends(){
+ friends_.clear();incoming_.clear();outgoing_.clear();if(token_.empty())return;
+ auto r=api_.get("/api/friends",token_);if(!r.ok()){status_="Amigos: "+r.data["error"].asString(r.error);return;}
+ for(const auto& x:r.data["friends"].items())friends_.push_back(x["username"].asString());
+ for(const auto& x:r.data["incoming_requests"].items())incoming_.push_back(x["username"].asString());
+ for(const auto& x:r.data["outgoing_requests"].items())outgoing_.push_back(x["username"].asString());
+}
+void App::refreshGroups(){
+ groupIds_.clear();groupNames_.clear();if(token_.empty())return;
+ auto r=api_.get("/api/groups",token_);if(!r.ok()){status_="Grupos: "+r.data["error"].asString(r.error);return;}
+ for(const auto& g:r.data["groups"].items()){groupIds_.push_back(static_cast<int>(g["id"].asNumber()));groupNames_.push_back(g["name"].asString());}
+}
+void App::refreshChat(){
+ messages_.clear();nextChatPoll_=SDL_GetTicks()+5000U;if(token_.empty())return;
+ if(selectedGroupId_>0){
+  auto r=api_.get("/api/groups/"+std::to_string(selectedGroupId_)+"/messages?after=0",token_);
+  if(!r.ok()){status_="Grupo: "+r.data["error"].asString(r.error);return;}
+  for(const auto& m:r.data["messages"].items())messages_.push_back(m["sender"].asString()+": "+m["body"].asString());return;
+ }
+ if(selectedFriend_.empty())return;
+ auto r=api_.get("/api/chat/messages?with="+selectedFriend_+"&after=0",token_);
+ if(!r.ok()){status_="Chat: "+r.data["error"].asString(r.error);return;}
+ for(const auto& m:r.data["messages"].items())messages_.push_back(m["sender"].asString()+": "+m["body"].asString());
+}
+void App::refreshPage(){
+ if(page_==Page::Roms){
+  roms_.clear();auto r=api_.get("/api/roms/catalog");
+  if(r.ok()){
+   for(const auto& source:r.data["sources"].items())for(const auto& f:source["files"].items()){
+    Item item;item.id=f["id"].asString();item.title=f["title"].asString(f["name"].asString());item.category=source["label"].asString();
+    item.fileName=f["name"].asString();item.status=item.fileName;item.description=f["format"].asString()+" · "+std::to_string(static_cast<unsigned long long>(f["size"].asNumber()))+" bytes";
+    item.downloadUrl=f["download_url"].asString();item.system=f["system"].asString(source["system"].asString());item.size=static_cast<std::uint64_t>(f["size"].asNumber());
+    item.sha1=f["sha1"].asString();item.md5=f["md5"].asString();item.format=f["format"].asString();roms_.push_back(std::move(item));
+   }
+   std::stable_sort(roms_.begin(),roms_.end(),[](const Item& a,const Item& b){return lower(a.title)<lower(b.title);});
+   if(roms_.size()>5000)roms_.resize(5000);
+  }else status_="Catálogo ROM indisponível: "+r.data["error"].asString(r.error);
+ }
+ if(page_==Page::Friends||page_==Page::Chat)refreshFriends();
+ if(page_==Page::Chat){refreshGroups();refreshChat();}
+ if(page_==Page::Achievements||page_==Page::Account)refreshProfile();
+ if(page_==Page::Account){displayNameEdit_=profile_["display_name"].asString();bioEdit_=profile_["bio"].asString();profileNoteEdit_=profile_["profile_note"].asString();accountLanguage_=profile_["preferred_language"].asString("pt-BR");accountMessage_.clear();}
+ if(page_==Page::Device){
+  deviceInfo_.clear();deviceInfo_.push_back(std::string("ROM PATH: ")+(fs::exists("/roms")?"/roms detectado":"/roms não encontrado"));
+  deviceInfo_.push_back("VIDEO: "+std::string(SDL_GetCurrentVideoDriver()?SDL_GetCurrentVideoDriver():"não inicializado"));deviceInfo_.push_back("APP: "+appDir_);deviceInfo_.push_back("ARQUITETURA: consulte uname -m no R36S.");
+ }
+ if(page_==Page::Network)runNetwork("status");
+}
 std::string App::pageTitle(Page p)const{switch(p){case Page::Home:return "INÍCIO";case Page::Ports:return "PORTS HRZ";case Page::Roms:return "ROMS";case Page::Streaming:return "STREAMING";case Page::Store:return "LOJA";case Page::Search:return "BUSCAR";case Page::Library:return "MEUS JOGOS";case Page::Downloads:return "DOWNLOADS";case Page::Chat:return "CHAT";case Page::Friends:return "AMIGOS";case Page::Achievements:return "CONQUISTAS";case Page::Account:return "MINHA CONTA";case Page::Settings:return "CONFIGURAÇÕES";case Page::About:return "SOBRE";case Page::Device:return "CARTÃO R36S";case Page::Network:return "REDE / USB WI-FI";case Page::Guide:return "ASSISTENTE";default:return "DARK LOGIN";}}
 std::string App::pageHint(Page p)const{switch(p){case Page::Network:return "X STATUS  Y SCAN  /  CONFIRMAR CAMPOS E CONECTAR";case Page::Guide:return "GUIA DE PREPARAÇÃO · POWERSHELL + ARKOS";case Page::Friends:return "X ADICIONAR  Y ENVIAR/ACEITAR  B ABRIR CHAT";case Page::Account:return "X EDITAR  B SALVAR  Y ALTERAR IDIOMA";case Page::Chat:return "X ESCREVER  Y ENVIAR  L1/R1 TROCAR AMIGO";case Page::Roms:return "ABRIR ITEM E ESCOLHER BAIXAR ROM";default:return "D-PAD NAVEGAR  B CONFIRMAR  A VOLTAR  L1/R1 PÁGINAS";}}
 std::vector<Item> App::pageItems()const{
@@ -191,6 +256,7 @@ void App::activate(){
   return;
  }
  if(page_==Page::Home){if(selected_==0)setPage(Page::Roms);else if(selected_==1)setPage(Page::Ports);else setPage(Page::Streaming);return;}
+ if(page_==Page::Streaming){const auto& hs=manifest_["pages"]["streaming"]["hotspots"].items();if(selected_>=0&&selected_<static_cast<int>(hs.size()))status_=hs[static_cast<std::size_t>(selected_)]["description"].asString("Serviço externo não conectado.");return;}
  if(page_==Page::Account){if(selected_==0)keyboard_.open(&displayNameEdit_);else if(selected_==1)keyboard_.open(&bioEdit_);else if(selected_==2)keyboard_.open(&profileNoteEdit_);else if(selected_==3){static const std::vector<std::string> langs={"pt-BR","en-US","es-ES"};auto it=std::find(langs.begin(),langs.end(),accountLanguage_);int idx=it==langs.end()?0:static_cast<int>(std::distance(langs.begin(),it));accountLanguage_=langs[static_cast<std::size_t>((idx+1)%static_cast<int>(langs.size()))];}else if(selected_==4)saveAccount();else if(selected_==5)logout();return;}
  if(page_==Page::Network){if(selected_==0)runNetwork("status");else if(selected_==1)runNetwork("scan");else if(selected_==2)keyboard_.open(&wifiSsid_);else if(selected_==3)keyboard_.open(&wifiPass_);else if(selected_==4){runNetwork("connect",wifiSsid_,wifiPass_);wifiPass_.clear();}return;}
  if(page_==Page::Guide){status_="Veja native/powershell/Setup-DARKZ-HRZ-STORE.ps1 e docs/NATIVE-CPP-PORT.md.";return;}
@@ -282,48 +348,74 @@ void App::drawCapturedNavigation(){
   text(tabs[i].first,x+30,95,active?WHITE:MUTED,small_);
  }
 }
+std::array<double,4> App::capturedRect(const std::string& key,int index)const{
+ const auto& hotspots=manifest_["pages"][key]["hotspots"].items();
+ if(index>=0&&static_cast<std::size_t>(index)<hotspots.size()){
+  const auto& h=hotspots[static_cast<std::size_t>(index)];
+  return {h["x"].asNumber(),h["y"].asNumber(),h["w"].asNumber(),h["h"].asNumber()};
+ }
+ const double pageHeight=manifest_["pages"][key]["height"].asNumber();
+ if(key=="roms"){const int n=std::max(0,index-static_cast<int>(hotspots.size()));return {12.0+(n%3)*208.0,pageHeight+(n/3)*266.5,200.0,258.5};}
+ if(key=="retro"){const int n=std::max(0,index-static_cast<int>(hotspots.size()));return {12.0+(n%2)*313.0,pageHeight+(n/2)*288.5,303.0,278.5};}
+ return {0.0,pageHeight,0.0,0.0};
+}
+void App::keepCapturedVisible(){
+ const std::string key=page_==Page::Home?"home":page_==Page::Roms?"roms":page_==Page::Ports?"retro":"streaming";
+ const auto& hotspots=manifest_["pages"][key]["hotspots"].items();
+ const int itemCount=static_cast<int>(pageItems().size());const int count=(key=="home"||key=="streaming")?static_cast<int>(hotspots.size()):itemCount;
+ if(selected_<0||selected_>=count)return;
+ const auto box=capturedRect(key,selected_);const double top=box[1],bottom=box[1]+box[3];
+ const double view=362.0;double height=manifest_["pages"][key]["height"].asNumber(480.0);
+ if(count>static_cast<int>(hotspots.size())){const auto last=capturedRect(key,count-1);height=std::max(height,last[1]+last[3]);}
+ const int maxScroll=std::max(0,static_cast<int>(height-view));
+ if(top<backgroundScroll_+8)backgroundScroll_=std::max(0,static_cast<int>(top-8));
+ else if(bottom>backgroundScroll_+view-8)backgroundScroll_=std::min(maxScroll,static_cast<int>(bottom-view+8));
+}
+void App::moveCaptured(Action action){
+ const std::string key=page_==Page::Home?"home":page_==Page::Roms?"roms":page_==Page::Ports?"retro":"streaming";
+ const auto& hotspots=manifest_["pages"][key]["hotspots"].items();
+ const int itemCount=static_cast<int>(pageItems().size());const int count=(key=="home"||key=="streaming")?static_cast<int>(hotspots.size()):itemCount;
+ if(count<=0){selected_=-1;return;}
+ if(selected_<0||selected_>=count){selected_=0;keepCapturedVisible();return;}
+ const auto here=capturedRect(key,selected_);const double cx=here[0]+here[2]/2.0,cy=here[1]+here[3]/2.0;
+ const bool vertical=action==Action::Up||action==Action::Down;const int direction=(action==Action::Up||action==Action::Left)?-1:1;
+ double best=1e30;int chosen=-1;
+ for(int i=0;i<count;++i){if(i==selected_)continue;const auto other=capturedRect(key,i);const double ox=other[0]+other[2]/2.0,oy=other[1]+other[3]/2.0;const double dx=ox-cx,dy=oy-cy;
+  if(vertical){if(dy*direction<=1.0)continue;}else{if(dx*direction<=1.0)continue;}
+  const double score=vertical?std::abs(dy)+2.0*std::abs(dx):std::abs(dx)+2.0*std::abs(dy);
+  if(score<best){best=score;chosen=i;}
+ }
+ if(chosen>=0)selected_=chosen;keepCapturedVisible();
+}
 void App::drawCapturedPage(const std::string& key){
  fill(0,0,640,480,{16,17,15,255});
- image("ui/"+key+"-header.jpg",0,0,640,118);
- const std::vector<std::string> tiles=key=="home"?std::vector<std::string>{"ui/home-00.jpg"}:
-  key=="roms"?std::vector<std::string>{"ui/roms-00.jpg","ui/roms-01.jpg"}:
-  key=="retro"?std::vector<std::string>{"ui/retro-00.jpg","ui/retro-01.jpg","ui/retro-02.jpg","ui/retro-03.jpg","ui/retro-04.jpg","ui/retro-05.jpg"}:
-  std::vector<std::string>{"ui/streaming-00.jpg"};
- int destinationY=118;int crop=backgroundScroll_;
- for(const auto& name:tiles){
-  SDL_Texture* t=texture(name);if(!t)continue;
-  int w=0,h=0;SDL_QueryTexture(t,nullptr,nullptr,&w,&h);if(w<=0||h<=0)continue;
-  if(crop>=h){crop-=h;continue;}
-  int sourceY=crop;crop=0;int take=std::min(480-destinationY,h-sourceY);if(take<=0)continue;
-  SDL_Rect src{0,sourceY,std::min(640,w),take};SDL_Rect dst{0,destinationY,640,take};SDL_RenderCopy(renderer_,t,&src,&dst);
-  destinationY+=take;if(destinationY>=480)break;
+ SDL_Texture* header=texture("ui/"+key+"-header.jpg");
+ if(header){SDL_Rect src{0,0,640,118},dst{0,0,640,118};SDL_RenderCopy(renderer_,header,&src,&dst);}
+ const auto& pageInfo=manifest_["pages"][key];const auto& tiles=pageInfo["tiles"].items();
+ int remaining=362,dy=118,offset=std::max(0,backgroundScroll_);
+ for(const auto& tile:tiles){
+  const std::string name=tile.asString();SDL_Texture* tex=texture("ui/"+name);if(!tex)continue;
+  int w=0,h=0;SDL_QueryTexture(tex,nullptr,nullptr,&w,&h);if(w<=0||h<=0)continue;
+  if(offset>=h){offset-=h;continue;}
+  const int sourceY=offset;offset=0;const int take=std::min(remaining,h-sourceY);if(take<=0)continue;
+  SDL_Rect src{0,sourceY,std::min(640,w),take},dst{0,dy,640,take};SDL_RenderCopy(renderer_,tex,&src,&dst);
+  remaining-=take;dy+=take;if(remaining<=0)break;
  }
  drawCapturedNavigation();
- if(page_==Page::Home){
-  const std::vector<std::string> labels={"ROMS","PORTS / RETRO","STREAMING"};
-  const std::vector<std::string> desc={"YOUR GAMES · YOUR DUMPS","RETRO HORIZON / DARKZ","CLOUD & LOCAL SESSIONS"};
-  for(std::size_t i=0;i<labels.size();++i){int y=156+static_cast<int>(i)*94;bool active=static_cast<int>(i)==selected_;fill(14,y,612,80,active?SDL_Color{45,43,34,242}:SDL_Color{18,21,18,225});outline(14,y,612,80,active?SDL_Color{220,75,54,255}:SDL_Color{70,76,63,255});fill(14,y,5,80,{220,75,54,255});text("0"+std::to_string(i+1),32,y+12,GREEN,small_);text(labels[i],82,y+12,WHITE,big_);text(desc[i],82,y+47,MUTED,small_);}
- }else if(page_==Page::Roms){
-  const auto items=pageItems();text("DARKZ CLOUD  /  GAME BOY ADVANCE + PLAYSTATION",18,128,WHITE,small_);
-  for(std::size_t i=static_cast<std::size_t>(scroll_);i<items.size()&&i<static_cast<std::size_t>(scroll_+6);++i){
-   int local=static_cast<int>(i)-scroll_,col=local%3,row=local/3,x=12+col*208,y=154+row*138;bool active=static_cast<int>(i)==selected_;
-   fill(x,y,200,126,active?SDL_Color{54,48,37,247}:SDL_Color{19,23,20,240});outline(x,y,200,126,active?SDL_Color{220,75,54,255}:SDL_Color{64,72,59,255});
-   fill(x,y,200,4,{220,75,54,255});text(items[i].title.substr(0,25),x+9,y+14,active?WHITE:MUTED,small_);text(items[i].category,x+9,y+39,MUTED,small_);
-   text(items[i].format.empty()?items[i].system:items[i].format,x+9,y+66,GREEN,small_);text(items[i].size?std::to_string(items[i].size/1024)+" KB":"SIZE N/A",x+9,y+91,MUTED,small_);
-  }
-  text(items.empty()?"CATÁLOGO VAZIO / VERIFIQUE A REDE":std::to_string(std::min(items.size(),static_cast<std::size_t>(selected_+1)))+" / "+std::to_string(items.size())+" ROMS",18,437,GREEN,small_);
- }else if(page_==Page::Ports){
-  const auto items=pageItems();text("RETRO HORIZON  /  PORTS E PROJETOS",18,128,WHITE,small_);
-  for(std::size_t i=static_cast<std::size_t>(scroll_);i<items.size()&&i<static_cast<std::size_t>(scroll_+6);++i){
-   int local=static_cast<int>(i)-scroll_,col=local%2,row=local/2,x=12+col*312,y=154+row*92;bool active=static_cast<int>(i)==selected_;
-   fill(x,y,303,82,active?SDL_Color{54,48,37,247}:SDL_Color{19,23,20,240});outline(x,y,303,82,active?SDL_Color{220,75,54,255}:SDL_Color{64,72,59,255});
-   text(items[i].title.substr(0,29),x+11,y+11,active?WHITE:MUTED,small_);text(items[i].category.substr(0,37),x+11,y+34,MUTED,small_);text(items[i].status.substr(0,36),x+11,y+57,GREEN,small_);
-  }
-  text("ITENS SEM PACOTE PUBLICADO NÃO PODEM SER INSTALADOS.",18,437,GREEN,small_);
- }else if(page_==Page::Streaming){
-  const std::vector<std::string> labels={"CLOUD GAMING","PC STREAMING","RECENT SESSIONS"};
-  const std::vector<std::string> desc={"Conexões externas e serviços de nuvem.","Conecte o PC pela rede local com um cliente compatível.","Histórico real das sessões após integração do motor."};
-  for(std::size_t i=0;i<labels.size();++i){int y=154+static_cast<int>(i)*90;bool active=static_cast<int>(i)==selected_;fill(12,y,616,78,active?SDL_Color{54,48,37,247}:SDL_Color{19,23,20,240});outline(12,y,616,78,active?SDL_Color{220,75,54,255}:SDL_Color{64,72,59,255});text(labels[i],30,y+12,WHITE,big_);text(desc[i],30,y+48,MUTED,small_);}
+ if(page_==Page::Roms){
+  const auto items=pageItems();int count=0;for(const auto& source:items)if(source.system=="GBA"||source.system=="PS1")++count;
+  fill(430,120,198,22,{20,22,18,235});text("CATÁLOGO: "+std::to_string(count)+" JOGOS",440,125,9,{220,75,54,255},small_);
+  const auto& hotspots=pageInfo["hotspots"].items();
+  for(std::size_t i=hotspots.size();i<items.size();++i){const auto box=capturedRect(key,static_cast<int>(i));const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);if(y>=454)break;if(y+h<=118)continue;fill(x,y,w,h,{19,23,20,240});outline(x,y,w,h,{64,72,59,255});fill(x,y,w,5,{220,75,54,255});text(items[i].title.substr(0,30),x+9,y+18,WHITE,small_);text(items[i].category.substr(0,28),x+9,y+46,MUTED,small_);text(items[i].format+" · "+std::to_string(items[i].size/1024)+" KB",x+9,y+74,GREEN,small_);}
+ }
+ if(page_==Page::Ports){
+  const auto items=pageItems();const auto& hotspots=pageInfo["hotspots"].items();
+  for(std::size_t i=hotspots.size();i<items.size();++i){const auto box=capturedRect(key,static_cast<int>(i));const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);if(y>=454)break;if(y+h<=118)continue;fill(x,y,w,h,{19,23,20,240});outline(x,y,w,h,{64,72,59,255});text(items[i].title.substr(0,32),x+12,y+20,WHITE,small_);text(items[i].category.substr(0,38),x+12,y+48,MUTED,small_);text(items[i].status.substr(0,38),x+12,y+76,GREEN,small_);}
+ }
+ const auto& hotspots=pageInfo["hotspots"].items();const int itemCount=static_cast<int>(pageItems().size());const int count=(key=="home"||key=="streaming")?static_cast<int>(hotspots.size()):itemCount;
+ if(selected_>=0&&selected_<count){
+  const auto box=capturedRect(key,selected_);const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);
+  SDL_Rect clip{0,118,640,336};SDL_RenderSetClipRect(renderer_,&clip);outline(x,y,w,h,{220,75,54,255});SDL_Rect inner{x+2,y+2,w-4,h-4};outline(inner.x,inner.y,inner.w,inner.h,{245,241,230,210});SDL_RenderSetClipRect(renderer_,nullptr);
  }
 }
 void App::drawLogin(){
