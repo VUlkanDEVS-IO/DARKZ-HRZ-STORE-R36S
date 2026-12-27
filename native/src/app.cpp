@@ -484,7 +484,7 @@ void App::keepCapturedVisible(){
  const int itemCount=static_cast<int>(pageItems().size());const int count=(key=="home"||key=="streaming")?static_cast<int>(hotspots.size()):itemCount;
  if(selected_<0||selected_>=count)return;
  const auto box=capturedRect(key,selected_);const double top=box[1],bottom=box[1]+box[3];
- const double view=526.0;double height=manifest_["pages"][key]["height"].asNumber(480.0);
+ const double view=479.0;double height=manifest_["pages"][key]["height"].asNumber(480.0);
  if(count>static_cast<int>(hotspots.size())){const auto last=capturedRect(key,count-1);height=std::max(height,last[1]+last[3]);}
  const int maxScroll=std::max(0,static_cast<int>(height-view));
  if(top<backgroundScroll_+8)backgroundScroll_=std::max(0,static_cast<int>(top-8));
@@ -509,13 +509,19 @@ void App::moveCaptured(Action action){
 void App::drawCapturedPage(const std::string& key){
  const int vx=150,vy=50,vw=490,vh=404;
  const double scale=static_cast<double>(vw)/640.0;
- SDL_Rect clip{vx,vy,vw,vh};
+ // Reuse the original web portal's active horizontal tab strip.
+ const SDL_Rect tabSource{0,70,640,48};
+ const SDL_Rect tabTarget{vx,vy,vw,static_cast<int>(std::lround(48*scale))};
+ imageRegion("ui/"+key+"-header.jpg",tabSource,tabTarget);
+ const int bodyY=tabTarget.y+tabTarget.h;
+ const int bodyHeight=vy+vh-bodyY;
+ SDL_Rect clip{vx,bodyY,vw,bodyHeight};
  SDL_RenderSetClipRect(renderer_,&clip);
- fill(vx,vy,vw,vh,BG);
+ fill(vx,bodyY,vw,bodyHeight,BG);
  const auto& pageInfo=manifest_["pages"][key];
  const auto& tiles=pageInfo["tiles"].items();
  int sourceOffset=std::max(0,backgroundScroll_);
- int destY=vy,remaining=vh;
+ int destY=bodyY,remaining=bodyHeight;
  for(const auto& tile:tiles){
   const std::string name=tile.asString();
   SDL_Texture* tex=texture("ui/"+name);
@@ -540,10 +546,10 @@ void App::drawCapturedPage(const std::string& key){
   for(std::size_t i=hotspots.size();i<count;++i){
    const auto box=capturedRect(key,static_cast<int>(i));
    const int x=vx+static_cast<int>(std::lround(box[0]*scale));
-   const int y=vy+static_cast<int>(std::lround((box[1]-backgroundScroll_)*scale));
+   const int y=bodyY+static_cast<int>(std::lround((box[1]-backgroundScroll_)*scale));
    const int w=static_cast<int>(std::lround(box[2]*scale));
    const int h=static_cast<int>(std::lround(box[3]*scale));
-   if(y>=vy+vh)break;if(y+h<=vy)continue;
+   if(y>=bodyY+bodyHeight)break;if(y+h<=bodyY)continue;
    fill(x,y,w,h,PANEL2);outline(x,y,w,h,LINE);fill(x,y,w,3,ACCENT);
    if(key=="roms"){
     text(items[i].title.substr(0,27),x+7,y+14,WHITE,small_);
@@ -560,7 +566,7 @@ void App::drawCapturedPage(const std::string& key){
  if(selected_>=0&&selected_<count){
   const auto box=capturedRect(key,selected_);
   const int x=vx+static_cast<int>(std::lround(box[0]*scale));
-  const int y=vy+static_cast<int>(std::lround((box[1]-backgroundScroll_)*scale));
+  const int y=bodyY+static_cast<int>(std::lround((box[1]-backgroundScroll_)*scale));
   const int w=static_cast<int>(std::lround(box[2]*scale));
   const int h=static_cast<int>(std::lround(box[3]*scale));
   SDL_RenderSetClipRect(renderer_,&clip);
