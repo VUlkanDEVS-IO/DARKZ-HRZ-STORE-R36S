@@ -38,6 +38,11 @@ Execute `native/powershell/Setup-DARKZ-HRZ-STORE.ps1`. O menu mostra status de c
 
 A CI mantém uma validação desktop x86_64 e uma tarefa separada `arm64-r36s` em Debian Buster/aarch64 para produzir o ZIP de instalação com baseline glibc 2.28. A saída é um artefato GitHub Actions. A validação em QEMU não substitui teste físico em RK3326/ArkOS.
 
-## Limites da BUILD 001
+## Limites da BUILD 002
 
 É uma base executável em evolução, não substitui Build 008 ainda. A paridade completa ainda exige moderação, gestão de membros/saída de grupos, edição de avatares e preferências avançadas, instalador de pacotes de ports (quando o site publicar ZIPs), sincronização avançada de biblioteca e QA em hardware real. A CI atual compila/testa a versão desktop Linux x86_64; o binário ARM64 precisa de toolchain/sysroot compatível com a imagem ArkOS. Os cards de roadmap/comunidade permanecem identificados dessa forma.
+
+
+## BUILD 002 — social, ROMs e instalação
+
+O menu social inclui aceitar/recusar pedidos recebidos, cancelar pedidos enviados, abrir conversa, remover amigo e bloquear com confirmação; no chat privado, é possível denunciar a última mensagem recebida. Em grupos, o cliente consulta membros e permite sair com confirmação, respeitando a transferência de propriedade implementada pelo Worker. A lista de PORTS aplica uma política de exclusão para Cuphead, God of War Collection(s), Granny, NFAU2/NFSU2 e Quake (incluindo variantes como Quake II); o teste `port-policy-smoke` verifica essa regra. O ZIP contém `INSTALL TO PORTS.sh`, que substitui apenas `/roms/ports/darkz-hrz-store` e o launcher `DARKZ HRZ STORE.sh`, sem backups e sem remover outras pastas de ports.

@@ -90,17 +90,81 @@ void App::refreshGroups(){
  auto r=api_.get("/api/groups",token_);if(!r.ok()){status_="Grupos: "+r.data["error"].asString(r.error);return;}
  for(const auto& g:r.data["groups"].items()){groupIds_.push_back(static_cast<int>(g["id"].asNumber()));groupNames_.push_back(g["name"].asString());}
 }
+void App::refreshGroupMembers(){
+ groupMemberNames_.clear();if(token_.empty()||selectedGroupId_<=0)return;
+ auto r=api_.get("/api/groups/"+std::to_string(selectedGroupId_)+"/members",token_);
+ if(!r.ok()){status_="Membros: "+r.data["error"].asString(r.error);return;}
+ for(const auto& m:r.data["members"].items())groupMemberNames_.push_back(m["username"].asString()+"  /  "+m["member_role"].asString("member"));
+}
+void App::declineOrCancelFriend(){
+ const std::size_t incomingCount=incoming_.size(),friendCount=friends_.size(),outgoingCount=outgoing_.size();
+ std::string username,route,body;
+ if(selected_<static_cast<int>(incomingCount)){
+  username=incoming_[static_cast<std::size_t>(selected_)];route="/api/friends/respond";
+  body="{\"username\":"+json::quote(username)+",\"action\":\"decline\"}";
+ }else if(selected_>=static_cast<int>(incomingCount+friendCount)&&selected_<static_cast<int>(incomingCount+friendCount+outgoingCount)){
+  username=outgoing_[static_cast<std::size_t>(selected_)-incomingCount-friendCount];route="/api/friends/cancel";
+  body="{\"username\":"+json::quote(username)+"}";
+ }else{status_="Selecione um pedido recebido ou enviado.";return;}
+ auto r=api_.postRaw(route,body,token_);status_=r.ok()?"Solicitação atualizada.":r.data["error"].asString("Não foi possível atualizar o pedido.");refreshFriends();
+}
+void App::blockSelectedFriend(){
+ if(token_.empty()||selectedFriend_.empty()){status_="Nenhum amigo selecionado.";return;}
+ auto r=api_.postRaw("/api/users/block","{\"username\":"+json::quote(selectedFriend_)+"}",token_);
+ if(r.ok()){status_="Usuário bloqueado; chat e amizade desativados.";selectedFriend_.clear();messages_.clear();messageIds_.clear();messageSenders_.clear();refreshFriends();setPage(Page::Friends);}
+ else status_=r.data["error"].asString("Não foi possível bloquear este usuário.");
+}
+void App::reportLastMessage(){
+ if(token_.empty()||selectedGroupId_>0){status_="Denúncia de mensagem está disponível no chat privado nesta versão.";return;}
+ const std::string me=lower(profile_["username"].asString(user_));
+ for(std::size_t i=messageIds_.size();i>0;--i){
+  const std::size_t index=i-1;
+  if(index<messageSenders_.size()&&lower(messageSenders_[index])!=me&&messageIds_[index]>0){
+   std::string body="{\"message_id\":"+std::to_string(messageIds_[index])+",\"reason\":\"other\"}";
+   auto r=api_.postRaw("/api/chat/report",body,token_);
+   status_=r.ok()?"Mensagem enviada para análise da moderação.":r.data["error"].asString("Não foi possível denunciar a mensagem.");return;
+  }
+ }
+ status_="Não há mensagem recebida para denunciar.";
+}
+void App::leaveSelectedGroup(){
+ if(token_.empty()||selectedGroupId_<=0)return;
+ auto r=api_.postRaw("/api/groups/"+std::to_string(selectedGroupId_)+"/leave","{}",token_);
+ if(r.ok()){status_="Você saiu do grupo.";selectedGroupId_=-1;selectedFriend_.clear();messages_.clear();messageIds_.clear();messageSenders_.clear();groupMemberNames_.clear();showGroupMembers_=false;refreshGroups();}
+ else status_=r.data["error"].asString("Não foi possível sair do grupo.");
+}
+void App::removeSelectedFriend(){
+ std::string username=socialTarget_;
+ if(username.empty()){
+  const int index=selected_-static_cast<int>(incoming_.size());
+  if(index<0||index>=static_cast<int>(friends_.size())){status_="Selecione um amigo aceito.";return;}
+  username=friends_[static_cast<std::size_t>(index)];
+ }
+ auto r=api_.postRaw("/api/friends/remove","{\"username\":"+json::quote(username)+"}",token_);
+ if(r.ok()){status_="Amizade removida.";selectedFriend_.clear();messages_.clear();messageIds_.clear();messageSenders_.clear();refreshFriends();}
+ else status_=r.data["error"].asString("Não foi possível remover este amigo.");
+}
+void App::queueSocialConfirmation(const std::string& action,const std::string& target){
+ socialAction_=action;socialTarget_=target;selected_=0;modalKind_=ModalKind::SocialConfirm;modal_=true;
+}
+void App::confirmSocialAction(){
+ const std::string action=socialAction_,target=socialTarget_;modal_=false;selected_=0;
+ if(action=="block"){selectedFriend_=target;blockSelectedFriend();}
+ else if(action=="remove_friend"){socialTarget_=target;removeSelectedFriend();}
+ else if(action=="leave_group")leaveSelectedGroup();
+ socialAction_.clear();socialTarget_.clear();
+}
 void App::refreshChat(){
- messages_.clear();nextChatPoll_=SDL_GetTicks()+5000U;if(token_.empty())return;
+ messages_.clear();messageIds_.clear();messageSenders_.clear();nextChatPoll_=SDL_GetTicks()+5000U;if(token_.empty())return;
  if(selectedGroupId_>0){
   auto r=api_.get("/api/groups/"+std::to_string(selectedGroupId_)+"/messages?after=0",token_);
   if(!r.ok()){status_="Grupo: "+r.data["error"].asString(r.error);return;}
-  for(const auto& m:r.data["messages"].items())messages_.push_back(m["sender"].asString()+": "+m["body"].asString());return;
+  for(const auto& m:r.data["messages"].items()){messageIds_.push_back(static_cast<int>(m["id"].asNumber()));messageSenders_.push_back(m["sender"].asString());messages_.push_back(m["sender"].asString()+": "+m["body"].asString());}return;
  }
  if(selectedFriend_.empty())return;
  auto r=api_.get("/api/chat/messages?with="+selectedFriend_+"&after=0",token_);
  if(!r.ok()){status_="Chat: "+r.data["error"].asString(r.error);return;}
- for(const auto& m:r.data["messages"].items())messages_.push_back(m["sender"].asString()+": "+m["body"].asString());
+ for(const auto& m:r.data["messages"].items()){messageIds_.push_back(static_cast<int>(m["id"].asNumber()));messageSenders_.push_back(m["sender"].asString());messages_.push_back(m["sender"].asString()+": "+m["body"].asString());}
 }
 void App::refreshPage(){
  if(page_==Page::Roms||page_==Page::Search){
@@ -255,7 +319,17 @@ void App::updateGamelist(const std::string& folder,const std::string& filename,c
 void App::activate(){
  if(page_==Page::Login){switch(selected_){case 0:keyboard_.open(&user_);break;case 1:keyboard_.open(&password_);break;case 2:showPassword_=!showPassword_;break;case 3:submitLogin();break;case 4:offline_=true;token_.clear();setPage(Page::Home);break;case 5:registerMode_=!registerMode_;break;default:break;}return;}
  if(modal_){
-  if(modalKind_==ModalKind::RomDestination){chooseDestination();return;}
+  if(modalKind_==ModalKind::SocialConfirm){if(selected_==0)confirmSocialAction();else{modal_=false;socialAction_.clear();socialTarget_.clear();selected_=0;}return;}
+  if(modalKind_==ModalKind::SocialConfirm){
+  const std::string heading=socialAction_=="block"?"BLOQUEAR USUÁRIO":socialAction_=="remove_friend"?"REMOVER AMIZADE":"SAIR DO GRUPO";
+  const std::string target=socialTarget_.empty()?std::string():("ALVO: "+socialTarget_);
+  text(heading,66,74,WHITE,big_);text(target.substr(0,65),68,130,GREEN,small_);
+  text("Esta ação será enviada ao DARK LOGIN e não pode ser desfeita aqui.",68,170,MUTED,small_);
+  if(selected_==0)fill(64,260,510,42,{54,48,37,255});text("CONFIRMAR",78,273,selected_==0?WHITE:MUTED,small_);
+  if(selected_==1)fill(64,316,510,42,{54,48,37,255});text("CANCELAR",78,329,selected_==1?WHITE:MUTED,small_);
+  text("B CONFIRMAR  ·  A VOLTAR",67,420,MUTED,small_);return;
+ }
+ if(modalKind_==ModalKind::RomDestination){chooseDestination();return;}
   if(modalKind_==ModalKind::ExistingFolders){
    if(selected_<static_cast<int>(destinationFolders_.size())){destinationPath_=(fs::path(romRoot_)/destinationFolders_[static_cast<std::size_t>(selected_)]).string();prepareRomDownload();}
    else{modalKind_=ModalKind::RomDestination;selected_=0;}return;
@@ -280,7 +354,14 @@ void App::activate(){
  if(page_==Page::Network){if(selected_==0)runNetwork("status");else if(selected_==1)runNetwork("scan");else if(selected_==2)keyboard_.open(&wifiSsid_);else if(selected_==3)keyboard_.open(&wifiPass_);else if(selected_==4){runNetwork("connect",wifiSsid_,wifiPass_);wifiPass_.clear();}return;}
  if(page_==Page::Guide){status_="Veja native/powershell/Setup-DARKZ-HRZ-STORE.ps1 e docs/NATIVE-CPP-PORT.md.";return;}
  if(page_==Page::Chat){if(createGroupMode_){if(selected_==0)keyboard_.open(&groupNameDraft_);else if(selected_==1)keyboard_.open(&groupMembersDraft_);else createGroup();return;}if(!selectedFriend_.empty()||selectedGroupId_>0){keyboard_.open(&chatText_);return;}if(selected_<static_cast<int>(friends_.size())){selectedFriend_=friends_[static_cast<std::size_t>(selected_)];selectedGroupId_=-1;refreshChat();return;}int gi=selected_-static_cast<int>(friends_.size());if(gi>=0&&gi<static_cast<int>(groupIds_.size())){selectedFriend_.clear();selectedGroupId_=groupIds_[static_cast<std::size_t>(gi)];refreshChat();}return;}
- if(page_==Page::Friends){if(!friends_.empty()&&selected_<static_cast<int>(friends_.size())){selectedFriend_=friends_[static_cast<std::size_t>(selected_)];setPage(Page::Chat);}return;}
+ if(page_==Page::Friends){
+  if(selected_<static_cast<int>(incoming_.size())){const std::string name=incoming_[static_cast<std::size_t>(selected_)];auto r=api_.postRaw("/api/friends/respond","{\"username\":"+json::quote(name)+",\"action\":\"accept\"}",token_);status_=r.ok()?"Pedido aceito.":r.data["error"].asString("Falha ao aceitar pedido.");refreshFriends();return;}
+  const int friendIndex=selected_-static_cast<int>(incoming_.size());
+  if(friendIndex>=0&&friendIndex<static_cast<int>(friends_.size())){selectedFriend_=friends_[static_cast<std::size_t>(friendIndex)];selectedGroupId_=-1;setPage(Page::Chat);return;}
+  const int outgoingIndex=friendIndex-static_cast<int>(friends_.size());
+  if(outgoingIndex>=0&&outgoingIndex<static_cast<int>(outgoing_.size())){status_="Pedido enviado para "+outgoing_[static_cast<std::size_t>(outgoingIndex)]+". Aguardando resposta.";return;}
+  friendName_.clear();keyboard_.open(&friendName_);return;
+ }
  auto items=pageItems();if(!items.empty()&&selected_<static_cast<int>(items.size())){selectedItemId_=items[static_cast<std::size_t>(selected_)].id;modal_=true;modalKind_=ModalKind::ItemDetails;selected_=0;}
 }
 void App::handle(const InputEvent& e){
@@ -299,6 +380,7 @@ void App::handle(const InputEvent& e){
   else if(modalKind_==ModalKind::NewFolder)count=3;
   else if(modalKind_==ModalKind::Overwrite)count=2;
   else if(modalKind_==ModalKind::Downloading)count=1;
+  else if(modalKind_==ModalKind::SocialConfirm)count=2;
   if(e.action==Action::Up)selected_=std::max(0,selected_-1);
   else if(e.action==Action::Down)selected_=std::min(std::max(0,count-1),selected_+1);
   else if(e.action==Action::Confirm)activate();
@@ -306,17 +388,29 @@ void App::handle(const InputEvent& e){
   return;
  }
  if(page_==Page::Login){if(e.action==Action::Up)selected_=std::max(0,selected_-1);else if(e.action==Action::Down)selected_=std::min(5,selected_+1);else if(e.action==Action::Confirm)activate();else if(e.action==Action::X)showPassword_=!showPassword_;else if(e.action==Action::Y)registerMode_=!registerMode_;else if(e.action==Action::Back)selected_=4;return;}
+ if(page_==Page::Chat&&!createGroupMode_&&!selectedFriend_.empty()&&e.action==Action::L2){queueSocialConfirmation("block",selectedFriend_);return;}
+ if(page_==Page::Chat&&selectedGroupId_>0&&e.action==Action::L2){showGroupMembers_=!showGroupMembers_;if(showGroupMembers_)refreshGroupMembers();return;}
+ if(page_==Page::Chat&&selectedGroupId_>0&&e.action==Action::R2){queueSocialConfirmation("leave_group",std::to_string(selectedGroupId_));return;}
  if(e.action==Action::L1||e.action==Action::R1){int ix=static_cast<int>(std::find(nav_.begin(),nav_.end(),page_)-nav_.begin());int step=e.action==Action::L1?-1:1;ix=(ix+step+static_cast<int>(nav_.size()))%static_cast<int>(nav_.size());setPage(nav_[static_cast<std::size_t>(ix)]);return;}
  if(e.action==Action::Back){back();return;}
- int max=static_cast<int>(pageItems().size());if(page_==Page::Home)max=3;if(page_==Page::Network)max=5;if(page_==Page::Friends)max=static_cast<int>(friends_.size());if(page_==Page::Chat)max=createGroupMode_?3:((selectedFriend_.empty()&&selectedGroupId_<0)?static_cast<int>(friends_.size()+groupIds_.size()):0);if(page_==Page::Account)max=6;
+ int max=static_cast<int>(pageItems().size());if(page_==Page::Home)max=3;if(page_==Page::Network)max=5;if(page_==Page::Friends)max=static_cast<int>(incoming_.size()+friends_.size()+outgoing_.size()+1);if(page_==Page::Chat)max=createGroupMode_?3:((selectedFriend_.empty()&&selectedGroupId_<0)?static_cast<int>(friends_.size()+groupIds_.size()):0);if(page_==Page::Account)max=6;
  const bool threeColumnPage=(page_==Page::Roms);
  const bool twoColumnPage=(page_==Page::Ports||page_==Page::Store||page_==Page::Search||page_==Page::Library||page_==Page::Downloads);
  if(page_==Page::Home){if(e.action==Action::Up)selected_=std::max(0,selected_-1);else if(e.action==Action::Down)selected_=std::min(2,selected_+1);}
  else if(threeColumnPage){if(e.action==Action::Up)selected_=std::max(0,selected_-3);else if(e.action==Action::Down)selected_=std::min(std::max(0,max-1),selected_+3);else if(e.action==Action::Left&&selected_%3>0)--selected_;else if(e.action==Action::Right&&selected_%3<2&&selected_+1<max)++selected_;scroll_=(selected_/6)*6;}
  else if(twoColumnPage){if(e.action==Action::Up)selected_=std::max(0,selected_-2);else if(e.action==Action::Down)selected_=std::min(std::max(0,max-1),selected_+2);else if(e.action==Action::Left&&selected_%2==1)--selected_;else if(e.action==Action::Right&&selected_%2==0&&selected_+1<max)++selected_;scroll_=(selected_/6)*6;}
  else {if(e.action==Action::Up){selected_=std::max(0,selected_-1);if(selected_<scroll_)scroll_=selected_;}else if(e.action==Action::Down){selected_=std::min(std::max(0,max-1),selected_+1);if(selected_>=scroll_+7)scroll_=selected_-6;}}
- if(e.action==Action::X){if(page_==Page::Chat){if(createGroupMode_){if(selected_==0)keyboard_.open(&groupNameDraft_);else if(selected_==1)keyboard_.open(&groupMembersDraft_);}else if(!selectedFriend_.empty()||selectedGroupId_>0)keyboard_.open(&chatText_);}else if(page_==Page::Account){if(selected_==0)keyboard_.open(&displayNameEdit_);else if(selected_==1)keyboard_.open(&bioEdit_);else if(selected_==2)keyboard_.open(&profileNoteEdit_);}else if(page_==Page::Search)keyboard_.open(&search_);else if(page_==Page::Friends)keyboard_.open(&friendName_);else if(page_==Page::Chat)keyboard_.open(&chatText_);else if(page_==Page::Network){if(selected_==2)keyboard_.open(&wifiSsid_);else if(selected_==3)keyboard_.open(&wifiPass_);else runNetwork("status");}}
- else if(e.action==Action::Y){if(page_==Page::Chat){if(createGroupMode_)createGroup();else if(!selectedFriend_.empty()||selectedGroupId_>0)sendChat();else{createGroupMode_=true;selected_=0;}}else if(page_==Page::Account){static const std::vector<std::string> langs={"pt-BR","en-US","es-ES"};auto it=std::find(langs.begin(),langs.end(),accountLanguage_);int idx=it==langs.end()?0:static_cast<int>(std::distance(langs.begin(),it));accountLanguage_=langs[static_cast<std::size_t>((idx+1)%static_cast<int>(langs.size()))];accountMessage_="Idioma selecionado: "+accountLanguage_;}else if(page_==Page::Friends){if(!friendName_.empty()){auto r=api_.postRaw("/api/friends/request","{\"username\":"+json::quote(friendName_)+"}",token_);status_=r.data["message"].asString(r.data["error"].asString("Solicitação enviada."));friendName_.clear();refreshFriends();}else if(!incoming_.empty()){auto r=api_.postRaw("/api/friends/respond","{\"username\":"+json::quote(incoming_[0])+",\"action\":\"accept\"}",token_);status_=r.ok()?"Pedido aceito.":r.data["error"].asString("Falha");refreshFriends();}}else if(page_==Page::Network){if(selected_==1)runNetwork("scan");else if(selected_==4){runNetwork("connect",wifiSsid_,wifiPass_);wifiPass_.clear();}}}
+ if(e.action==Action::X){if(page_==Page::Chat){if(createGroupMode_){if(selected_==0)keyboard_.open(&groupNameDraft_);else if(selected_==1)keyboard_.open(&groupMembersDraft_);}else if(selectedGroupId_>0){showGroupMembers_=!showGroupMembers_;if(showGroupMembers_)refreshGroupMembers();}else if(!selectedFriend_.empty())reportLastMessage();}else if(page_==Page::Account){if(selected_==0)keyboard_.open(&displayNameEdit_);else if(selected_==1)keyboard_.open(&bioEdit_);else if(selected_==2)keyboard_.open(&profileNoteEdit_);}else if(page_==Page::Search)keyboard_.open(&search_);else if(page_==Page::Friends){
+  const int addIndex=static_cast<int>(incoming_.size()+friends_.size()+outgoing_.size());
+  if(selected_==addIndex)keyboard_.open(&friendName_);
+  else if(selected_<static_cast<int>(incoming_.size())||selected_>=static_cast<int>(incoming_.size()+friends_.size()))declineOrCancelFriend();
+  else queueSocialConfirmation("remove_friend",friends_[static_cast<std::size_t>(selected_-static_cast<int>(incoming_.size()))]);
+ }else if(page_==Page::Chat)keyboard_.open(&chatText_);else if(page_==Page::Network){if(selected_==2)keyboard_.open(&wifiSsid_);else if(selected_==3)keyboard_.open(&wifiPass_);else runNetwork("status");}}
+ else if(e.action==Action::Y){if(page_==Page::Chat){if(createGroupMode_)createGroup();else if(!selectedFriend_.empty()||selectedGroupId_>0)sendChat();else{createGroupMode_=true;selected_=0;}}else if(page_==Page::Account){static const std::vector<std::string> langs={"pt-BR","en-US","es-ES"};auto it=std::find(langs.begin(),langs.end(),accountLanguage_);int idx=it==langs.end()?0:static_cast<int>(std::distance(langs.begin(),it));accountLanguage_=langs[static_cast<std::size_t>((idx+1)%static_cast<int>(langs.size()))];accountMessage_="Idioma selecionado: "+accountLanguage_;}else if(page_==Page::Friends){
+  if(selected_==static_cast<int>(incoming_.size()+friends_.size()+outgoing_.size()))keyboard_.open(&friendName_);
+  else if(selected_<static_cast<int>(incoming_.size())){const std::string name=incoming_[static_cast<std::size_t>(selected_)];auto r=api_.postRaw("/api/friends/respond","{\"username\":"+json::quote(name)+",\"action\":\"accept\"}",token_);status_=r.ok()?"Pedido aceito.":r.data["error"].asString("Falha");refreshFriends();}
+  else status_="Use B para abrir o amigo ou pedido selecionado.";
+ }else if(page_==Page::Network){if(selected_==1)runNetwork("scan");else if(selected_==4){runNetwork("connect",wifiSsid_,wifiPass_);wifiPass_.clear();}}}
  else if(e.action==Action::Confirm)activate();
  if(page_==Page::Search)visible_=pageItems();
 }
@@ -328,6 +422,7 @@ void App::back(){
   if(modalKind_==ModalKind::RomDestination){modal_=false;modalKind_=ModalKind::ItemDetails;selected_=0;return;}
   modal_=false;modalKind_=ModalKind::ItemDetails;selected_=0;return;
  }
+ if(page_==Page::Chat&&showGroupMembers_){showGroupMembers_=false;selected_=0;return;}
  if(page_==Page::Chat){if(createGroupMode_){createGroupMode_=false;groupNameDraft_.clear();groupMembersDraft_.clear();selected_=0;return;}if(!selectedFriend_.empty()||selectedGroupId_>0){selectedFriend_.clear();selectedGroupId_=-1;chatText_.clear();messages_.clear();selected_=0;return;}setPage(Page::Home);return;}
  if(page_!=Page::Home){setPage(Page::Home);return;}running_=false;
 }
@@ -463,8 +558,50 @@ void App::drawMain(){
  if(page_==Page::Network){const std::vector<std::string> labels={"VER STATUS","PROCURAR REDES","SSID","SENHA WI-FI","CONECTAR"};for(std::size_t i=0;i<labels.size();i++){if(static_cast<int>(i)==selected_)fill(170,134+static_cast<int>(i)*33,430,28,{35,57,31,255});text(labels[i],182,142+static_cast<int>(i)*33,static_cast<int>(i)==selected_?WHITE:MUTED,small_);}text("SSID: "+wifiSsid_,330,175,MUTED,small_);text("SENHA: "+std::string(wifiPass_.size(),'*'),330,208,MUTED,small_);for(std::size_t i=0;i<wifiOutput_.size()&&i<5;i++)text(wifiOutput_[i],174,320+static_cast<int>(i)*20,MUTED,small_);}
  else if(page_==Page::Guide){const std::vector<std::string> v={"1 [PENDENTE] Ferramentas: CMake, compilador C++17 e bibliotecas SDL2.","2 [PENDENTE] Baixar fontes; preservar a Build 008 e não formatar SD.","3 [PENDENTE] Compilar: cmake -S native -B native/build; cmake --build.","4 [PENDENTE] Testar: ctest --test-dir native/build --output-on-failure.","5 [PENDENTE] Empacotar: native/scripts/package.sh.","6 [PENDENTE] Extrair ZIP em /roms/ports, manter launcher e pasta app.","7 [PENDENTE] Configurar USB Wi-Fi e conferir driver do chipset.","8 [PENDENTE] Testar LCD, controles, login, downloads e saída no R36S."};for(std::size_t i=0;i<v.size();i++)text(v[i],174,136+static_cast<int>(i)*32,i==0?GREEN:MUTED,small_);}
  else if(page_==Page::Device){for(std::size_t i=0;i<deviceInfo_.size();i++)text(deviceInfo_[i],174,143+static_cast<int>(i)*27,MUTED,small_);text("Leitura local somente; nada foi apagado ou movido.",174,355,GREEN,small_);}
- else if(page_==Page::Friends){text("AMIGOS ACEITOS",174,133,GREEN,small_);int y=157;for(std::size_t i=0;i<friends_.size()&&y<306;i++,y+=22)text((static_cast<int>(i)==selected_?"> ":"  ")+friends_[i],174,y,static_cast<int>(i)==selected_?WHITE:MUTED);text("PEDIDOS RECEBIDOS",174,320,GREEN,small_);for(std::size_t i=0;i<incoming_.size()&&i<3;i++)text(incoming_[i]+"  (Y aceita)",174,343+static_cast<int>(i)*20,MUTED,small_);text("X: digitar usuário  ·  Y: enviar pedido ou aceitar",174,420,MUTED,small_);}
- else if(page_==Page::Chat){if(createGroupMode_){text("CRIAR GRUPO PRIVADO",174,135,GREEN,small_);const std::vector<std::string> labels={"NOME: "+groupNameDraft_,"AMIGOS ACEITOS (vírgulas): "+groupMembersDraft_,"CRIAR GRUPO"};for(std::size_t i=0;i<labels.size();++i){int y=170+static_cast<int>(i)*58;if(static_cast<int>(i)==selected_)fill(170,y-5,430,42,{35,57,31,255});text(labels[i],182,y,static_cast<int>(i)==selected_?WHITE:MUTED,small_);}text("Use de 1 a 11 amigos que já aceitaram seu pedido.",174,360,MUTED,small_);text("X editar campo · B criar · A cancelar",174,408,GREEN,small_);}else if(!selectedFriend_.empty()||selectedGroupId_>0){std::string header="CONVERSA PRIVADA / @"+selectedFriend_;if(selectedGroupId_>0){auto gi=std::find(groupIds_.begin(),groupIds_.end(),selectedGroupId_);std::size_t ix=gi==groupIds_.end()?groupNames_.size():static_cast<std::size_t>(std::distance(groupIds_.begin(),gi));header="GRUPO / "+(ix<groupNames_.size()?groupNames_[ix]:"CHAT");}text(header,174,134,GREEN,small_);int y=160;for(std::size_t i=0;i<messages_.size()&&i<10;i++,y+=21)text(messages_[i],174,y,WHITE,small_);fill(174,396,430,30,{8,12,17,255});text(chatText_.empty()?"X para digitar mensagem":chatText_,184,405,MUTED,small_);text("Limites, bloqueios e filtros são aplicados pelo Worker.",174,433,MUTED,small_);}else{text("AMIGOS",174,132,GREEN,small_);int y=156;for(std::size_t i=0;i<friends_.size()&&y<300;i++,y+=21)text((static_cast<int>(i)==selected_?"> ":"  ")+friends_[i],174,y,static_cast<int>(i)==selected_?WHITE:MUTED,small_);text("GRUPOS",390,132,GREEN,small_);for(std::size_t i=0;i<groupNames_.size()&&i<10;i++)text((static_cast<int>(friends_.size()+i)==selected_?"> ":"  ")+groupNames_[i],390,156+static_cast<int>(i)*21,static_cast<int>(friends_.size()+i)==selected_?WHITE:MUTED,small_);text("B abrir conversa · Y criar grupo · A voltar",174,416,GREEN,small_);}}
+ else if(page_==Page::Friends){
+  text("PEDIDOS RECEBIDOS",174,130,GREEN,small_);
+  int row=0;auto drawRow=[&](const std::string& label,const std::string& kind){
+   const int y=154+row*27;const bool active=static_cast<int>(row)==selected_;
+   if(active)fill(170,y-3,430,24,{35,57,31,255});
+   text((active?"> ":"  ")+label,182,y,active?WHITE:MUTED,small_);++row;
+  };
+  for(const auto& name:incoming_)drawRow("ACEITAR / RECUSAR  @"+name,"incoming");
+  text("AMIGOS ACEITOS",174,154+row*27+5,GREEN,small_);row++;
+  for(const auto& name:friends_)drawRow("@"+name+"  ·  ABRIR / REMOVER","friend");
+  text("PEDIDOS ENVIADOS",174,154+row*27+5,GREEN,small_);row++;
+  for(const auto& name:outgoing_)drawRow("@"+name+"  ·  CANCELAR","outgoing");
+  drawRow("+ ADICIONAR AMIGO","add");
+  text("B ABRIR/ACEITAR  ·  X RECUSAR/CANCELAR/REMOVER",174,425,GREEN,small_);
+}
+ else if(page_==Page::Chat){
+  if(createGroupMode_){
+   text("CRIAR GRUPO PRIVADO",174,135,GREEN,small_);
+   const std::vector<std::string> labels={"NOME: "+groupNameDraft_,"AMIGOS ACEITOS (vírgulas): "+groupMembersDraft_,"CRIAR GRUPO"};
+   for(std::size_t i=0;i<labels.size();++i){int y=170+static_cast<int>(i)*58;if(static_cast<int>(i)==selected_)fill(170,y-5,430,42,{35,57,31,255});text(labels[i],182,y,static_cast<int>(i)==selected_?WHITE:MUTED,small_);}
+   text("Use de 1 a 11 amigos que já aceitaram seu pedido.",174,360,MUTED,small_);text("X EDITAR CAMPO  ·  B CRIAR  ·  A CANCELAR",174,408,GREEN,small_);
+  }else if(!selectedFriend_.empty()||selectedGroupId_>0){
+   std::string header="CONVERSA PRIVADA / @"+selectedFriend_;
+   if(selectedGroupId_>0){auto gi=std::find(groupIds_.begin(),groupIds_.end(),selectedGroupId_);std::size_t ix=gi==groupIds_.end()?groupNames_.size():static_cast<std::size_t>(std::distance(groupIds_.begin(),gi));header="GRUPO / "+(ix<groupNames_.size()?groupNames_[ix]:"CHAT");}
+   text(header,174,134,GREEN,small_);
+   if(showGroupMembers_&&selectedGroupId_>0){
+    text("MEMBROS DO GRUPO",174,162,WHITE,small_);int y=188;
+    for(std::size_t i=0;i<groupMemberNames_.size()&&i<10;++i,y+=23)text(groupMemberNames_[i],184,y,MUTED,small_);
+    text("X / L2 OCULTAR  ·  R2 SAIR DO GRUPO",174,425,RED,small_);
+   }else{
+    int y=160;const std::size_t start=messages_.size()>10?messages_.size()-10:0;
+    for(std::size_t i=start;i<messages_.size();++i,y+=21)text(messages_[i],174,y,WHITE,small_);
+    fill(174,396,430,30,{8,12,17,255});text(chatText_.empty()?"B PARA DIGITAR MENSAGEM":chatText_,184,405,MUTED,small_);
+    if(selectedGroupId_>0)text("X / L2 MEMBROS  ·  R2 SAIR  ·  Y ENVIAR",174,433,MUTED,small_);
+    else text("X DENUNCIAR  ·  L2 BLOQUEAR  ·  Y ENVIAR",174,433,MUTED,small_);
+   }
+  }else{
+   text("AMIGOS",174,132,GREEN,small_);int y=156;
+   for(std::size_t i=0;i<friends_.size()&&y<300;i++,y+=21)text((static_cast<int>(i)==selected_?"> ":"  ")+friends_[i],174,y,static_cast<int>(i)==selected_?WHITE:MUTED,small_);
+   text("GRUPOS",390,132,GREEN,small_);
+   for(std::size_t i=0;i<groupNames_.size()&&i<10;i++)text((static_cast<int>(friends_.size()+i)==selected_?"> ":"  ")+groupNames_[i],390,156+static_cast<int>(i)*21,static_cast<int>(friends_.size()+i)==selected_?WHITE:MUTED,small_);
+   text("B ABRIR  ·  Y CRIAR GRUPO  ·  A VOLTAR",174,416,GREEN,small_);
+  }
+ }
  else if(page_==Page::Account){text("PERFIL DARK LOGIN",174,135,GREEN,small_);const std::vector<std::string> labels={"NOME PÚBLICO: "+displayNameEdit_,"BIO: "+bioEdit_,"RECADO DO PERFIL: "+profileNoteEdit_,"IDIOMA: "+accountLanguage_,"SALVAR PERFIL NA NUVEM","SAIR DA CONTA"};for(std::size_t i=0;i<labels.size();i++){int y=157+static_cast<int>(i)*42;if(static_cast<int>(i)==selected_)fill(170,y-4,430,34,{35,57,31,255});text(labels[i],182,y,static_cast<int>(i)==selected_?WHITE:MUTED,small_);}text(accountMessage_,174,423,GREEN,small_);}
  else if(page_==Page::Achievements){text("DARK POINTS",174,140,GREEN,small_);text(std::to_string(static_cast<int>(profile_["dark_points"].asNumber()))+" DP",174,164,WHITE,big_);text("NÍVEL "+std::to_string(static_cast<int>(profile_["level"].asNumber(1)))+"  ·  "+std::to_string(static_cast<int>(profile_["xp"].asNumber()))+" XP",174,205,WHITE);text("Dados carregados do seu perfil DARK LOGIN.",174,246,MUTED,small_);}
  else if(page_==Page::Settings){const std::vector<std::string> v={"IDIOMA DA CONTA: use preferências do DARK LOGIN no portal.","CONTROLES: B confirma · A volta · L1/R1 muda de página.","REDE: abra REDE / USB WI-FI no menu lateral.","ROMs: salvas em /roms/gba e /roms/psx (ou DARKZ_ROM_ROOT).","SESSÃO: token protegido com permissão 0600; senha não persiste."};for(std::size_t i=0;i<v.size();i++)text((static_cast<int>(i)==selected_?"> ":"  ")+v[i],174,145+static_cast<int>(i)*43,static_cast<int>(i)==selected_?GREEN:MUTED,small_);}

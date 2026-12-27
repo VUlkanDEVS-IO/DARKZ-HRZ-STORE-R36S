@@ -70,12 +70,12 @@ jobs:
             sh -n native/scripts/usb-wifi.sh
             sh -n native/scripts/package.sh
             sh -n native/scripts/install-r36s.sh
-            (cd native/dist && sha256sum -c DARKZ-HRZ-STORE-R36S-CPP-BUILD001.sha256)
+            (cd native/dist && sha256sum -c DARKZ-HRZ-STORE-R36S-CPP-BUILD002.sha256)
       - name: Upload R36S ARM64 ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: DARKZ-HRZ-STORE-R36S-ARM64-BUILD001
+          name: DARKZ-HRZ-STORE-R36S-ARM64-BUILD002
           path: |
-            native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip
-            native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.sha256
+            native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD002.zip
+            native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD002.sha256
           if-no-files-found: error

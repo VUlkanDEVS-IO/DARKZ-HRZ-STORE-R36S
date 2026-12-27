@@ -35,7 +35,7 @@ Ao confirmar o download, o usuário escolhe o destino. A opção automática usa
 bash native/scripts/package.sh
 ```
 
-O ZIP ARM64 contém `DARKZ HRZ STORE.sh` e `darkz-hrz-store/` com binário ARM64, assets/fontes originais, imagens UI capturadas, catálogos e script de Wi-Fi. O empacotador recusa binários que não sejam aarch64. Extraia em `/roms/ports`; faça backup do diretório anterior antes de substituir arquivos. O script `install-r36s.sh` é opcional e preserva uma cópia anterior.
+O ZIP ARM64 contém `DARKZ HRZ STORE.sh` e `darkz-hrz-store/` com binário ARM64, assets/fontes originais, imagens UI capturadas, catálogos e script de Wi-Fi. O empacotador recusa binários que não sejam aarch64. Extraia o ZIP e execute `INSTALL TO PORTS.sh` para substituir apenas `/roms/ports/darkz-hrz-store` e `DARKZ HRZ STORE.sh`; o instalador não cria backups e não remove outros ports.
 
 ## Backend e segurança
 
@@ -49,4 +49,4 @@ O catálogo do portal inclui itens demonstrativos e estados de roadmap. Eles apa
 
 ## Estado do port
 
-Build 001 inclui menu/telas, DARK LOGIN, teclado virtual, perfil básico, amigos/solicitações, chat privado e grupos, catálogo ROM do Worker, downloads com seletor de pasta e checksum, favoritos/coleção local, rede USB Wi-Fi e guia PowerShell. Ainda não substitui Build 008: moderação, gestão de membros/saída de grupos, avatar/QR/device pairing, sincronização avançada da biblioteca, instalador de pacotes de ports e validação física no R36S permanecem pendentes.
+Build 002 inclui menu com hotspots capturados do portal, DARK LOGIN, teclado virtual, perfil básico, amigos/solicitações com aceitar/recusar/cancelar, remoção e bloqueio de amigos, denúncia de mensagem privada, grupos com lista de membros e saída, catálogo ROM do Worker, downloads assíncronos com seleção de pasta, checksum e `gamelist.xml`, favoritos/coleção local, rede USB Wi-Fi e instalador sem backups. A lista de ports filtra Cuphead, God of War Collection(s), Granny, NFAU2/NFSU2 e Quake. Ainda faltam avatar/QR/device pairing, sincronização avançada da biblioteca, instalador de pacotes de ports e validação física no R36S.

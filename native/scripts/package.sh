@@ -57,9 +57,27 @@ fi
 cd "$APP_DIR" || exit 1
 exec "$APP_DIR/darkz-hrz-store" >> "$LOG_DIR/runtime.log" 2>&1
 LAUNCH
-chmod +x "$STAGE/DARKZ HRZ STORE.sh" "$APP/darkz-hrz-store" "$APP/scripts/usb-wifi.sh"
+cat > "$STAGE/INSTALL TO PORTS.sh" <<'INSTALL'
+#!/bin/sh
+set -eu
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+DEST=/roms/ports
+[ -d "$HERE/darkz-hrz-store" ] || { echo "Pasta do port não encontrada."; exit 1; }
+[ -f "$HERE/DARKZ HRZ STORE.sh" ] || { echo "Launcher não encontrado."; exit 1; }
+[ -d /roms ] || { echo "Partição /roms não encontrada; nada foi alterado."; exit 1; }
+mkdir -p "$DEST"
+rm -rf "$DEST/darkz-hrz-store"
+rm -f "$DEST/DARKZ HRZ STORE.sh"
+cp -a "$HERE/darkz-hrz-store" "$DEST/"
+cp -a "$HERE/DARKZ HRZ STORE.sh" "$DEST/"
+chmod +x "$DEST/DARKZ HRZ STORE.sh" "$DEST/darkz-hrz-store/darkz-hrz-store"
+echo "DARKZ HRZ STORE substituído em $DEST. Nenhum backup foi criado; os outros ports foram preservados."
+INSTALL
+
+chmod +x "$STAGE/DARKZ HRZ STORE.sh" "$STAGE/INSTALL TO PORTS.sh" "$APP/darkz-hrz-store" "$APP/scripts/usb-wifi.sh"
+sh -n "$STAGE/DARKZ HRZ STORE.sh" "$STAGE/INSTALL TO PORTS.sh"
 cd "$DIST"
-rm -f DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip DARKZ-HRZ-STORE-R36S-CPP-BUILD001.sha256
-zip -qr DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip DARKZ-HRZ-STORE
-sha256sum DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip > DARKZ-HRZ-STORE-R36S-CPP-BUILD001.sha256
-echo "ARM64 package created: $DIST/DARKZ-HRZ-STORE-R36S-CPP-BUILD001.zip"
+rm -f DARKZ-HRZ-STORE-R36S-CPP-BUILD002.zip DARKZ-HRZ-STORE-R36S-CPP-BUILD002.sha256
+zip -qr DARKZ-HRZ-STORE-R36S-CPP-BUILD002.zip DARKZ-HRZ-STORE
+sha256sum DARKZ-HRZ-STORE-R36S-CPP-BUILD002.zip > DARKZ-HRZ-STORE-R36S-CPP-BUILD002.sha256
+echo "ARM64 package created: $DIST/DARKZ-HRZ-STORE-R36S-CPP-BUILD002.zip"
