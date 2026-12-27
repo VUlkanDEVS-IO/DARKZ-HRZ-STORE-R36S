@@ -7,10 +7,11 @@ O port nativo usa a abstração das 14 áreas do portal (HOME, PORTS, ROMS, STRE
 - DARK LOGIN: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`.
 - Perfil: `GET /api/profile`, `POST /api/profile/event`.
 - Social: `GET /api/friends`, `POST /api/friends/request`, `POST /api/friends/respond`.
-- Chat 1:1: `GET/POST /api/chat/messages`.
+- Chat privado 1:1: `GET/POST /api/chat/messages`.
+- Grupos: `GET/POST /api/groups`, `GET/POST /api/groups/{id}/messages`.
 - ROMs: `GET /api/roms/catalog`, com URL de download publicada pelo próprio Worker.
 
-Todos os requests autenticados usam Bearer token. O token é salvo localmente com modo 0600; a senha não é persistida. O servidor valida amizade aceita, limites de chat e direitos de conta.
+Todos os requests autenticados usam Bearer token. O token é salvo localmente com modo 0600; a senha não é persistida. O servidor valida amizade aceita, limites de chat e direitos de conta. A interface nativa permite listar/criar grupos e enviar/ler mensagens; gestão de membros, saída do grupo e moderação ainda não estão portadas.
 
 ## Navegação e teclado
 
@@ -26,4 +27,4 @@ Execute `native/powershell/Setup-DARKZ-HRZ-STORE.ps1`. O menu mostra status de c
 
 ## Limites da BUILD 001
 
-É uma base executável em evolução, não substitui Build 008 ainda. A paridade completa ainda exige grupos de chat, moderação, edição integral do perfil/avatares/preferências, instalador de pacotes de ports (quando o site publicar ZIPs), sincronização avançada de biblioteca e QA em hardware real. Os cards de roadmap/comunidade permanecem identificados dessa forma.
+É uma base executável em evolução, não substitui Build 008 ainda. A paridade completa ainda exige moderação, gestão de membros/saída de grupos, edição de avatares e preferências avançadas, instalador de pacotes de ports (quando o site publicar ZIPs), sincronização avançada de biblioteca e QA em hardware real. A CI atual compila/testa a versão desktop Linux x86_64; o binário ARM64 precisa de toolchain/sysroot compatível com a imagem ArkOS. Os cards de roadmap/comunidade permanecem identificados dessa forma.
