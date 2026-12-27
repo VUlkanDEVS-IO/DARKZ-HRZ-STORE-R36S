@@ -37,9 +37,9 @@ Add-Step "Executar testes" {
  $build=Join-Path $RepoRoot "native/build-powershell";ctest --test-dir $build --output-on-failure;if($LASTEXITCODE -ne 0){throw "Testes falharam."};return "Testes automatizados passaram."
 }
 Add-Step "Obter pacote ARM64" {
- $zip=Join-Path $RepoRoot "native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD002.zip"
+ $zip=Join-Path $RepoRoot "native/dist/DARKZ-HRZ-STORE-R36S-CPP-BUILD003.zip"
  if(Test-Path $zip){return "ZIP ARM64 já existe: $zip"}
- return [pscustomobject]@{Pending=$true;Detail="A compilação deste PC é x86_64. Abra Actions > ARM64 package (glibc 2.28), baixe o artefato DARKZ-HRZ-STORE-R36S-ARM64-BUILD002 e coloque o ZIP em native/dist."}
+ return [pscustomobject]@{Pending=$true;Detail="A compilação deste PC é x86_64. Abra Actions > ARM64 package (glibc 2.28), baixe o artefato DARKZ-HRZ-STORE-R36S-ARM64-BUILD003 e coloque o ZIP em native/dist."}
 }
 Add-Step "Preparar cartão SD" {return [pscustomobject]@{Pending=$true;Detail="Faça backup. Não formate. Extraia ZIP em /roms/ports preservando launcher e darkz-hrz-store/."}}
 Add-Step "Configurar USB Wi-Fi" {return [pscustomobject]@{Pending=$true;Detail="No R36S execute status e scan; conectar exige chipset/driver compatível, wpa_supplicant e root."}}

@@ -46,3 +46,12 @@ A CI mantém uma validação desktop x86_64 e uma tarefa separada `arm64-r36s` e
 ## BUILD 002 — social, ROMs e instalação
 
 O menu social inclui aceitar/recusar pedidos recebidos, cancelar pedidos enviados, abrir conversa, remover amigo e bloquear com confirmação; no chat privado, é possível denunciar a última mensagem recebida. Em grupos, o cliente consulta membros e permite sair com confirmação, respeitando a transferência de propriedade implementada pelo Worker. A lista de PORTS aplica uma política de exclusão para Cuphead, God of War Collection(s), Granny, NFAU2/NFSU2 e Quake (incluindo variantes como Quake II); o teste `port-policy-smoke` verifica essa regra. O ZIP contém `INSTALL TO PORTS.sh`, que substitui apenas `/roms/ports/darkz-hrz-store` e o launcher `DARKZ HRZ STORE.sh`, sem backups e sem remover outras pastas de ports.
+
+
+## Build 003 — interface e navegação
+
+- Shell SDL2 com cabeçalho e menu lateral persistente, alinhado à paleta carvão/vermelho do portal web.
+- Tela de login e sua paleta original preservadas.
+- Conteúdo do portal escalado para a área à direita do menu lateral; foco em ROMs/Ports acompanha a rolagem vertical.
+- Mapeamento X/Y corrigido; o mapeamento físico A/B permanece inalterado. As dicas visuais seguem A confirma / B volta.
+- Atalho Start + Select encerra o port.
