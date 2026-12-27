@@ -1124,7 +1124,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  async function event(type,ref){try{const x=await cloudApi("/api/profile/event",{method:"POST",body:JSON.stringify({type,ref})});await refresh();return x}catch(e){return null}}
  window.DARKZ_PROFILE_EVENT=event;
  function updateHeader(sess){
-  const user=sess?.user||null,g=$("#accountGlyph"),name=user?.username||user?.name||"D";
+  const user=sess?.user||null,g=$("#accountGlyph"),name=user?.display_name||user?.username||user?.name||"D";
   $("#accountName").textContent=user?name.toUpperCase():"LOGIN";
   $("#accountStatus").textContent=user?"DARK LOGIN / CONECTADO":"DARK LOGIN / ENTRAR";
   if(user?.avatar){
