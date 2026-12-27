@@ -1,0 +1,11 @@
+DARKZ HRZ STORE / SDL2 FRONTEND
+BUILD: 008
+TARGET: R36S / ArkOS / RK3326 ARM64
+DISPLAY: 640x480
+BASE: Native SDL2 frontend; captured HOME, ROMS, PORTS/RETRO and STREAMING pages preserved
+NEW LOGIN: Separate darkz_login.py state machine, bounded focus graph, integrated fixed-layout virtual keyboard, text caret editing, password visibility toggle and keyboard layers
+INPUT: SDL_TEXTINPUT-only character insertion, timestamp-exact text de-duplication, controller edge latches, correct SDL GameController D-pad indices, analog deadzone/hysteresis and L1/R1/L2/R2 shortcuts
+CONTROLS: Physical B confirms, A backs, X shows/hides password, Y switches account mode; START confirms on release; START+SELECT exits globally
+CLEAN EXIT: SDL_QUIT and START+SELECT use the same global loop exit and SDL teardown path
+REGRESSION: 18 Build 008 login/controller tests; Build 004 store/chat tests; Build 003 catalog/assets/network tests
+HARDWARE QA: Automated tests pass; physical button and LCD confirmation on the R36S remains pending.

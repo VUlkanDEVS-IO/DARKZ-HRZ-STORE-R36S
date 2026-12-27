@@ -1,0 +1,900 @@
+{
+  "width": 640,
+  "height": 480,
+  "header_height": 118,
+  "tile_height": 2048,
+  "pages": {
+    "home": {
+      "height": 1081,
+      "tiles": [
+        "home-00.jpg"
+      ],
+      "hotspots": [
+        {
+          "x": 12,
+          "y": 321.734375,
+          "w": 616,
+          "h": 220,
+          "title": "ROMS",
+          "subtitle": "YOUR GAMES · YOUR DUMPS",
+          "number": "01 / COLLECTION"
+        },
+        {
+          "x": 12,
+          "y": 550.734375,
+          "w": 616,
+          "h": 220,
+          "title": "PORTS",
+          "subtitle": "RETRO HORIZON / DARKZ",
+          "number": "02 / PORT LIBRARY"
+        },
+        {
+          "x": 12,
+          "y": 779.734375,
+          "w": 616,
+          "h": 220,
+          "title": "STREAMING",
+          "subtitle": "CLOUD & LOCAL SESSIONS",
+          "number": "03 / REMOTE PLAY"
+        }
+      ]
+    },
+    "roms": {
+      "height": 3158,
+      "tiles": [
+        "roms-00.jpg",
+        "roms-01.jpg"
+      ],
+      "hotspots": [
+        {
+          "x": 12,
+          "y": 831.609375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "007 - Everything or Nothing",
+          "meta": "GBA · 5.5 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 831.609375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "007 - Nightfire",
+          "meta": "GBA · 4.2 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 831.609375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Activision Anthology",
+          "meta": "GBA · 4.9 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 1098.125,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Advance Guardian Heroes",
+          "meta": "GBA · 4.4 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 1098.125,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Advance Wars 2 - Black Hole Rising",
+          "meta": "GBA · 4.1 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 1098.125,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Advance Wars",
+          "meta": "GBA · 2.3 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 1364.640625,
+          "w": 200,
+          "h": 253.828125,
+          "title": "Aero the Acro-Bat",
+          "meta": "GBA · 1.5 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 1364.640625,
+          "w": 200,
+          "h": 253.828125,
+          "title": "AirForce Delta Storm",
+          "meta": "GBA · 2.2 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 1364.640625,
+          "w": 200,
+          "h": 253.828125,
+          "title": "Aladdin",
+          "meta": "GBA · 2.3 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 1626.46875,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Alien Hominid",
+          "meta": "GBA · 2.5 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 1626.46875,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Altered Beast - Guardian of the Realms",
+          "meta": "GBA · 4.8 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 1626.46875,
+          "w": 200,
+          "h": 258.515625,
+          "title": "American Bass Challenge",
+          "meta": "GBA · 1.4 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 1892.984375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Astro Boy - Omega Factor",
+          "meta": "GBA · 5.0 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 1892.984375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Atari Anniversary Advance",
+          "meta": "GBA · 1012.8 KB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 1892.984375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Baldur's Gate - Dark Alliance",
+          "meta": "GBA · 5.4 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 2159.5,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Ballistic - Ecks vs. Sever",
+          "meta": "GBA · 4.1 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 2159.5,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Banjo-Kazooie - Grunty's Revenge",
+          "meta": "GBA · 4.1 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 2159.5,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Banjo-Pilot",
+          "meta": "GBA · 7.2 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 2426.015625,
+          "w": 200,
+          "h": 253.828125,
+          "title": "Baseball Advance",
+          "meta": "GBA · 3.2 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 2426.015625,
+          "w": 200,
+          "h": 253.828125,
+          "title": "Batman - Rise of Sin Tzu",
+          "meta": "GBA · 4.4 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 2426.015625,
+          "w": 200,
+          "h": 253.828125,
+          "title": "Batman - Vengeance",
+          "meta": "GBA · 5.2 MB · ZIP"
+        },
+        {
+          "x": 12,
+          "y": 2687.84375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Batman Begins",
+          "meta": "GBA · 6.8 MB · ZIP"
+        },
+        {
+          "x": 220,
+          "y": 2687.84375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Battle B-Daman - Fire Spirits!",
+          "meta": "GBA · 5.7 MB · ZIP"
+        },
+        {
+          "x": 428,
+          "y": 2687.84375,
+          "w": 200,
+          "h": 258.515625,
+          "title": "Battle B-Daman",
+          "meta": "GBA · 5.5 MB · ZIP"
+        }
+      ]
+    },
+    "retro": {
+      "height": 10755,
+      "tiles": [
+        "retro-00.jpg",
+        "retro-01.jpg",
+        "retro-02.jpg",
+        "retro-03.jpg",
+        "retro-04.jpg",
+        "retro-05.jpg"
+      ],
+      "hotspots": [
+        {
+          "x": 12,
+          "y": 806.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-1",
+          "title": "Ice Scream 1",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 806.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-2",
+          "title": "Ice Scream 2",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 1095.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-3",
+          "title": "Ice Scream 3",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 1095.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-4",
+          "title": "Ice Scream 4",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 1383.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-5",
+          "title": "Ice Scream 5",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 1383.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-6",
+          "title": "Ice Scream 6",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 1672.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-7",
+          "title": "Ice Scream 7",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 1672.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-ice-scream-8",
+          "title": "Ice Scream 8",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 1960.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-evil-nun-1",
+          "title": "Evil Nun 1",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 1960.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-evil-nun-2",
+          "title": "Evil Nun 2",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 2249.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-mr-meat-1",
+          "title": "Mr. Meat 1",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 2249.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-mr-meat-2",
+          "title": "Mr. Meat 2",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 2537.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-kamala",
+          "title": "Kamala",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 2537.671875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-soul-knight",
+          "title": "Soul Knight",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 2826.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-among-us",
+          "title": "Among Us",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 2826.171875,
+          "w": 303,
+          "h": 278.5,
+          "id": "rh-working-red-ball-4",
+          "title": "Red Ball 4",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 3114.671875,
+          "w": 303,
+          "h": 324.6875,
+          "id": "rh-working-red-ball-5",
+          "title": "Red Ball 5",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 3114.671875,
+          "w": 303,
+          "h": 324.6875,
+          "id": "rh-working-level-devil",
+          "title": "Level Devil",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 12,
+          "y": 3449.359375,
+          "w": 303,
+          "h": 298.890625,
+          "id": "rh-working-gta-iv",
+          "title": "GTA IV",
+          "status": "TEAM LISTED · WORKING",
+          "description": "Listado como working na seção de projetos da equipe Retro Horizon."
+        },
+        {
+          "x": 325,
+          "y": 3449.359375,
+          "w": 303,
+          "h": 298.890625,
+          "id": "rh-working-gta-vice-city-android",
+          "title": "GTA Vice City Android",
+          "status": "TEAM LISTED · WORKING",
+          "description": "O catálogo lista como working; o anúncio de roadmap de 21/12/2026 informa que o port já havia sido lançado."
+        },
+        {
+          "x": 12,
+          "y": 3758.25,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-announced-gta-iii-android",
+          "title": "GTA III Android",
+          "status": "UPCOMING",
+          "description": "Anunciado para o marco de 1.000 membros. É roadmap: ainda não é um download confirmado."
+        },
+        {
+          "x": 325,
+          "y": 3758.25,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-announced-goat-simulator",
+          "title": "Goat Simulator",
+          "status": "UPCOMING",
+          "description": "Anunciado para o marco de 2.000 membros. É roadmap: ainda não é um download confirmado."
+        },
+        {
+          "x": 12,
+          "y": 4027.390625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-announced-gta-vice-city-stories-psp",
+          "title": "GTA Vice City Stories PSP",
+          "status": "UPCOMING",
+          "description": "Anunciado para o marco de 2.500 membros. É roadmap: ainda não é um download confirmado."
+        },
+        {
+          "x": 325,
+          "y": 4027.390625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-upcoming-brawl-stars",
+          "title": "Brawl Stars",
+          "status": "UPCOMING",
+          "description": "Listado pelo catálogo público em Upcoming; ainda sem link de download."
+        },
+        {
+          "x": 12,
+          "y": 4296.53125,
+          "w": 303,
+          "h": 279.53125,
+          "id": "rh-upcoming-overpeek",
+          "title": "Overpeek",
+          "status": "UPCOMING",
+          "description": "Listado pelo catálogo público em Upcoming; ainda sem link de download."
+        },
+        {
+          "x": 325,
+          "y": 4296.53125,
+          "w": 303,
+          "h": 279.53125,
+          "id": "rh-upcoming-command-conquer-generals",
+          "title": "Command & Conquer: Generals",
+          "status": "UPCOMING",
+          "description": "Listado pelo catálogo público em Upcoming; ainda sem link de download."
+        },
+        {
+          "x": 12,
+          "y": 4586.0625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-upcoming-rhythm-heaven-fever",
+          "title": "Rhythm Heaven Fever",
+          "status": "UPCOMING",
+          "description": "Listado pelo catálogo público em Upcoming; ainda sem link de download."
+        },
+        {
+          "x": 325,
+          "y": 4586.0625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-upcoming-los-angeles-crimes",
+          "title": "Los Angeles Crimes",
+          "status": "UPCOMING",
+          "description": "Listado pelo catálogo público em Upcoming; ainda sem link de download."
+        },
+        {
+          "x": 12,
+          "y": 4855.203125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-upcoming-angelo-and-deemon",
+          "title": "Angelo and Deemon",
+          "status": "UPCOMING",
+          "description": "Listado pelo catálogo público em Upcoming; ainda sem link de download."
+        },
+        {
+          "x": 325,
+          "y": 4855.203125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-baldi-s-basics-2",
+          "title": "Baldi's Basics 2",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 12,
+          "y": 5124.34375,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-indian-bikes-driving-3d",
+          "title": "Indian Bikes Driving 3D",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 325,
+          "y": 5124.34375,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-minecraft-story-mode",
+          "title": "Minecraft: Story Mode",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 12,
+          "y": 5393.484375,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-talking-tom-family",
+          "title": "Talking Tom Family",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 325,
+          "y": 5393.484375,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-dead-cells",
+          "title": "Dead Cells",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 12,
+          "y": 5662.625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-hades",
+          "title": "Hades",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 325,
+          "y": 5662.625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-fruit-ninja",
+          "title": "Fruit Ninja",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 12,
+          "y": 5931.765625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-temple-run",
+          "title": "Temple Run",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 325,
+          "y": 5931.765625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-1fps-strike",
+          "title": "1FPS Strike",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 12,
+          "y": 6200.90625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-carx-street",
+          "title": "CarX Street",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 325,
+          "y": 6200.90625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-gta-5-legacy",
+          "title": "GTA 5 Legacy",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 12,
+          "y": 6470.046875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-future-gorilla-attack-park",
+          "title": "Gorilla Attack Park",
+          "status": "FUTURE IDEA",
+          "description": "Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível."
+        },
+        {
+          "x": 325,
+          "y": 6470.046875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-diablo-2",
+          "title": "Diablo 2",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 6739.1875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-shadow-fight-3",
+          "title": "Shadow Fight 3",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 6739.1875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-shadow-fight",
+          "title": "Shadow Fight",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 7008.328125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-modern-combat-2",
+          "title": "Modern Combat 2",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 7008.328125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-modern-combat-5",
+          "title": "Modern Combat 5",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 7277.46875,
+          "w": 303,
+          "h": 314.125,
+          "id": "rh-community-bottle-flip",
+          "title": "Bottle Flip",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 7277.46875,
+          "w": 303,
+          "h": 314.125,
+          "id": "rh-community-gta-iv-san-andreas-mod",
+          "title": "GTA IV: San Andreas Mod",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 7601.59375,
+          "w": 303,
+          "h": 279.53125,
+          "id": "rh-community-super-mario-sunshine",
+          "title": "Super Mario Sunshine",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 7601.59375,
+          "w": 303,
+          "h": 279.53125,
+          "id": "rh-community-super-mario-wonderland",
+          "title": "Super Mario Wonderland",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 7891.125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-gta-united",
+          "title": "GTA United",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 7891.125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-discord-client",
+          "title": "Discord Client",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 8160.265625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-leo-s-fortune",
+          "title": "Leo's Fortune",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 8160.265625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-iron-man",
+          "title": "Iron Man",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 8429.40625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-hulk",
+          "title": "Hulk",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 8429.40625,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-payback",
+          "title": "Payback",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 8698.546875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-slender",
+          "title": "Slender",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 8698.546875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-cut-the-rope",
+          "title": "Cut the Rope",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 8967.6875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-minecraft-dungeons",
+          "title": "Minecraft Dungeons",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 325,
+          "y": 8967.6875,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-spider-fighter-3",
+          "title": "Spider Fighter 3",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        },
+        {
+          "x": 12,
+          "y": 9236.828125,
+          "w": 303,
+          "h": 259.140625,
+          "id": "rh-community-real-racing-1",
+          "title": "Real Racing 1",
+          "status": "COMMUNITY LISTED",
+          "description": "Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade."
+        }
+      ]
+    },
+    "streaming": {
+      "height": 1188,
+      "tiles": [
+        "streaming-00.jpg"
+      ],
+      "hotspots": [
+        {
+          "x": 12,
+          "y": 587.75,
+          "w": 616,
+          "h": 152.078125,
+          "title": "CLOUD GAMING",
+          "description": "Área para conectar serviços de jogos em nuvem e seus fluxos de autenticação."
+        },
+        {
+          "x": 12,
+          "y": 749.828125,
+          "w": 616,
+          "h": 152.078125,
+          "title": "PC STREAMING",
+          "description": "Área para descobrir e conectar um PC na mesma rede, com pareamento e estado da sessão."
+        },
+        {
+          "x": 12,
+          "y": 911.90625,
+          "w": 616,
+          "h": 152.078125,
+          "title": "RECENT SESSIONS",
+          "description": "Histórico de sessões, dispositivo usado e tempo de jogo depois da integração do motor."
+        }
+      ]
+    }
+  },
+  "account_image": "account.png"
+}
