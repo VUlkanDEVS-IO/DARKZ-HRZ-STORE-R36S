@@ -68,7 +68,7 @@ void App::refreshProfile(){
 }
 void App::saveAccount(){
  if(token_.empty()){accountMessage_="Entre no DARK LOGIN para sincronizar sua conta.";return;}
- std::string body="{\\"display_name\\":"+json::quote(displayNameEdit_)+",\\"bio\\":"+json::quote(bioEdit_)+",\\"profile_note\\":"+json::quote(profileNoteEdit_)+",\\"preferred_language\\":"+json::quote(accountLanguage_)+"}";
+ std::string body="{\"display_name\":"+json::quote(displayNameEdit_)+",\"bio\":"+json::quote(bioEdit_)+",\"profile_note\":"+json::quote(profileNoteEdit_)+",\"preferred_language\":"+json::quote(accountLanguage_)+"}";
  auto r=api_.postRaw("/api/profile/update",body,token_);
  if(r.ok()){profile_=r.data["user"];displayName_=profile_["display_name"].asString(profile_["username"].asString());accountMessage_="Perfil sincronizado com DARK LOGIN.";}
  else accountMessage_=r.data["error"].asString(r.error.empty()?"Não foi possível salvar.":r.error);
@@ -266,7 +266,12 @@ void App::activate(){
 }
 void App::handle(const InputEvent& e){
  if(e.action==Action::Quit&&e.pressed){running_=false;return;}
- if(e.action==Action::Start)startDown_=e.pressed;if(e.action==Action::Select)selectDown_=e.pressed;if(startDown_&&selectDown_){running_=false;return;}if(!e.pressed)return;
+ const bool wasStartDown=startDown_;
+ if(e.action==Action::Start)startDown_=e.pressed;
+ if(e.action==Action::Select)selectDown_=e.pressed;
+ if(startDown_&&selectDown_){running_=false;return;}
+ if(e.action==Action::Start&&!e.pressed&&wasStartDown&&!selectDown_){if(keyboard_.isOpen())keyboard_.activate();else activate();return;}
+ if(!e.pressed)return;
  if(keyboard_.isOpen()){switch(e.action){case Action::Up:keyboard_.move(0,-1);break;case Action::Down:keyboard_.move(0,1);break;case Action::Left:keyboard_.move(-1,0);break;case Action::Right:keyboard_.move(1,0);break;case Action::Confirm:keyboard_.activate();break;case Action::Back:keyboard_.close();break;case Action::L1:keyboard_.setLayer(VirtualKeyboard::Layer::Upper);break;case Action::R1:keyboard_.setLayer(VirtualKeyboard::Layer::Symbols);break;case Action::L2:keyboard_.cursorMove(-1);break;case Action::R2:keyboard_.cursorMove(1);break;default:break;}return;}
  if(modal_){
   int count=2;
@@ -404,7 +409,7 @@ void App::drawCapturedPage(const std::string& key){
  drawCapturedNavigation();
  if(page_==Page::Roms){
   const auto items=pageItems();int count=0;for(const auto& source:items)if(source.system=="GBA"||source.system=="PS1")++count;
-  fill(430,120,198,22,{20,22,18,235});text("CATÁLOGO: "+std::to_string(count)+" JOGOS",440,125,9,{220,75,54,255},small_);
+  fill(430,120,198,22,{20,22,18,235});text("CATÁLOGO: "+std::to_string(count)+" JOGOS",440,125,{220,75,54,255},small_);
   const auto& hotspots=pageInfo["hotspots"].items();
   for(std::size_t i=hotspots.size();i<items.size();++i){const auto box=capturedRect(key,static_cast<int>(i));const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);if(y>=480)break;if(y+h<=118)continue;fill(x,y,w,h,{19,23,20,240});outline(x,y,w,h,{64,72,59,255});fill(x,y,w,5,{220,75,54,255});text(items[i].title.substr(0,30),x+9,y+18,WHITE,small_);text(items[i].category.substr(0,28),x+9,y+46,MUTED,small_);text(items[i].format+" · "+std::to_string(items[i].size/1024)+" KB",x+9,y+74,GREEN,small_);}
  }
