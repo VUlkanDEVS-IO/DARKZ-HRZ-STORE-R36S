@@ -832,15 +832,15 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  
 
 <section class="page" id="friends">
- <div class="page-head"><div><div class="eyebrow">DARKZ SOCIAL / PLAYER NETWORK</div><h1>Amigos</h1><p>Encontre jogadores, gerencie solicitações e abra conversas privadas.</p></div><button class="btn" id="friendsRefresh">ATUALIZAR</button></div>
+ <div class="page-head"><div><div class="eyebrow">DARKZ SOCIAL / PLAYER NETWORK</div><h1 data-i18n="friends.title">Amigos</h1><p data-i18n="friends.subtitle">Encontre jogadores, gerencie solicitações e abra conversas privadas.</p></div><button class="btn" id="friendsRefresh" data-i18n="friends.refresh">ATUALIZAR</button></div>
  <div class="friends-add-panel panel">
-  <div><span class="eyebrow">ADICIONAR JOGADOR</span><h2>Conecte sua comunidade.</h2><p>Digite o nome de usuário DARK LOGIN de quem você quer adicionar.</p></div>
-  <div class="friends-add-row"><input id="friendsAddInput" maxlength="20" placeholder="Nome de usuário"><button type="button" class="btn primary" id="friendsAddButton">ENVIAR PEDIDO</button></div>
-  <small id="friendsStatus" aria-live="polite">Os pedidos precisam ser aceitos antes de iniciar uma conversa privada.</small>
+  <div><span class="eyebrow" data-i18n="friends.add">ADICIONAR JOGADOR</span><h2 data-i18n="friends.connect">Conecte sua comunidade.</h2><p data-i18n="friends.username">Digite o nome de usuário DARK LOGIN de quem você quer adicionar.</p></div>
+  <div class="friends-add-row"><input id="friendsAddInput" maxlength="20" placeholder="Nome de usuário"><button type="button" class="btn primary" id="friendsAddButton" data-i18n="friends.send">ENVIAR PEDIDO</button></div>
+  <small id="friendsStatus" aria-live="polite" data-i18n="friends.pendingHint">Os pedidos precisam ser aceitos antes de iniciar uma conversa privada.</small>
  </div>
  <div class="friends-page-grid">
-  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow">SUA REDE</span><h2>Meus amigos</h2></div><b id="friendsCount">0</b></div><div id="friendsGrid" class="friends-grid"><div class="empty">Entre no DARK LOGIN para carregar seus amigos.</div></div></section>
-  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow">SOLICITAÇÕES</span><h2>Pedidos de amizade</h2></div></div><div id="friendsRequestsList" class="friends-requests-list"><div class="empty">Entre no DARK LOGIN para ver seus pedidos.</div></div></section>
+  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow" data-i18n="friends.network">SUA REDE</span><h2 data-i18n="friends.mine">Meus amigos</h2></div><b id="friendsCount">0</b></div><div id="friendsGrid" class="friends-grid"><div class="empty">Entre no DARK LOGIN para carregar seus amigos.</div></div></section>
+  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow" data-i18n="friends.requests">SOLICITAÇÕES</span><h2 data-i18n="friends.requestsTitle">Pedidos de amizade</h2></div></div><div id="friendsRequestsList" class="friends-requests-list"><div class="empty">Entre no DARK LOGIN para ver seus pedidos.</div></div></section>
  </div>
 </section>
 <section class="page" id="settings"><div class="page-head"><div><div class="eyebrow">AJUSTE SUA EXPERIÊNCIA</div><h1>Configurações</h1><p>Personalize o comportamento do dashboard.</p></div><button class="btn" id="reset">Restaurar padrões</button></div><div class="settings-layout"><div class="panel settings-tabs"><button class="active" data-tab="general">Preferências</button><button data-tab="chat">Chat</button><button data-tab="appearance">Aparência</button><button data-tab="language">Idioma</button><button data-tab="account">Conta</button><button data-tab="controls">Controles</button><button data-tab="network">Rede</button><button data-tab="storage">Armazenamento</button><button data-tab="system">Sistema</button></div><div class="panel" id="settingPanel"></div></div></section>
@@ -938,10 +938,10 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
    </form>
    <div id="accountExtras" style="display:none">
    <nav class="account-tabs" id="accountTabs" aria-label="Seções da conta">
-    <button type="button" class="active" data-account-tab="overview">VISÃO GERAL</button>
-    <button type="button" data-account-tab="profile">MEU PERFIL</button>
-    <button type="button" data-account-tab="security">SEGURANÇA</button>
-    <button type="button" data-account-tab="preferences">PREFERÊNCIAS</button>
+    <button type="button" class="active" data-account-tab="overview" data-i18n="account.overview">VISÃO GERAL</button>
+    <button type="button" data-account-tab="profile" data-i18n="account.profile">MEU PERFIL</button>
+    <button type="button" data-account-tab="security" data-i18n="account.security">SEGURANÇA</button>
+    <button type="button" data-account-tab="preferences" data-i18n="account.preferences">PREFERÊNCIAS</button>
    </nav>
    <div id="accountTabOverview" class="account-tab-pane">
    <div class="account-dashboard-shortcuts"><button type="button" data-account-scroll="accountSummarySection">VISÃO GERAL <span>↗</span></button><button type="button" data-account-scroll="accountFriendsSection">MEUS AMIGOS <b id="accountFriendsQuickCount">0</b></button><button type="button" id="accountEditAvatar">PERSONALIZAR PERFIL <span>✎</span></button></div>
@@ -1007,8 +1007,9 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <div class="public-profile-cover"><span>DARKZ PLAYER PROFILE</span></div>
   <div class="public-profile-identity">
    <img id="publicProfileAvatar" src="assets/darkz-mark.png" alt="Foto do jogador">
-   <div><span class="public-profile-kicker">DARK LOGIN / JOGADOR</span><h2 id="publicProfileName">DARK PLAYER</h2><p id="publicProfileStatus">Offline</p></div>
+   <div><span class="public-profile-kicker">DARK LOGIN / JOGADOR</span><h2 id="publicProfileName">DARK PLAYER</h2><small id="publicProfileHandle" class="public-profile-handle">@darkplayer</small><p id="publicProfileStatus">Offline</p></div>
   </div>
+  <div class="public-profile-bio" id="publicProfileBio" hidden><p id="publicProfileBioText"></p><p id="publicProfileNoteText" class="public-profile-status-note" hidden></p></div>
   <div class="public-profile-stats">
    <div><small>DARK POINTS</small><b id="publicProfilePoints">—</b></div>
    <div><small>STATUS</small><b id="publicProfilePresence">OFFLINE</b></div>
@@ -1019,7 +1020,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
    <strong class="public-profile-coming">COMING SOON</strong>
    <p>As conquistas públicas ainda estão em desenvolvimento. Elas aparecerão aqui quando o sistema for lançado.</p>
   </div>
-  <div class="public-profile-actions"><button type="button" class="btn primary" id="publicProfileMessage">ENVIAR MENSAGEM</button><button type="button" class="btn" id="publicProfileClose2">FECHAR</button></div>
+  <div class="public-profile-actions"><button type="button" class="btn primary" id="publicProfileMessage">ENVIAR MENSAGEM</button><button type="button" class="btn" id="publicProfileAddFriend">ADICIONAR AMIGO</button><button type="button" class="btn" id="publicProfileClose2">FECHAR</button></div>
  </section>
 </div>
 <div class="auth-overlay" id="deviceOverlay" aria-hidden="true"><div class="auth-sheet" role="dialog" aria-modal="true">
