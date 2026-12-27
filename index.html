@@ -1322,7 +1322,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if(peer){const user=friendsCache.find(f=>f.username.toLowerCase()===peer.dataset.accountPeer.toLowerCase());if(user)openPublicProfile(user)}
   if(chat){close();go("community");openDirect(chat.dataset.accountChat)}
  });
- $(".account-dashboard-shortcuts [data-account-scroll]").forEach(button=>button.addEventListener("click",()=>{
+ $$(".account-dashboard-shortcuts [data-account-scroll]").forEach(button=>button.addEventListener("click",()=>{
   const target=$("#"+button.dataset.accountScroll);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
  }));
  $("#accountEditAvatar")?.addEventListener("click",()=>$("#globalAvatarFile")?.click());
