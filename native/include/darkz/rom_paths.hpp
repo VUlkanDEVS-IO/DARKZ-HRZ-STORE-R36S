@@ -5,7 +5,7 @@
 namespace darkz::rompaths {
 namespace fs=std::filesystem;
 inline std::string safeFilename(const std::string& value){
- if(value.empty()||value=="."||value==".."||value.size()>240)throw std::runtime_error("Nome de ROM inválido.");
+ if(value.empty()||value=="."||value==".."||value.size()>220)throw std::runtime_error("Nome de ROM inválido.");
  for(unsigned char c:value)if(c<32||c==127||c=='/'||c=='\\')throw std::runtime_error("Nome de ROM contém caminho ou caractere de controle.");
  return value;
 }

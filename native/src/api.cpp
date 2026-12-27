@@ -47,8 +47,9 @@ bool ApiClient::download(const std::string& p,const std::string& bearer,const st
                          std::uint64_t expectedSize,const std::string& sha1,const std::string& md5,
                          const DownloadProgress& progress,std::string& error)const{
  const std::string url=p.rfind("http",0)==0?p:baseUrl_+p;
- const std::string tmp=dest+".darkz-part";
- FILE* f=std::fopen(tmp.c_str(),"wb");if(!f){error="Não foi possível criar o arquivo temporário.";return false;}
+ std::string tmp=dest+".darkz-part.XXXXXX";
+ int tempFd=::mkstemp(&tmp[0]);if(tempFd<0){error="Não foi possível criar arquivo temporário seguro.";return false;}
+ FILE* f=::fdopen(tempFd,"wb");if(!f){::close(tempFd);std::remove(tmp.c_str());error="Não foi possível abrir arquivo temporário seguro.";return false;}
  EVP_MD_CTX* digest=nullptr;const EVP_MD* algorithm=nullptr;
  if(!sha1.empty())algorithm=EVP_sha1();else if(!md5.empty())algorithm=EVP_md5();
  if(algorithm){digest=EVP_MD_CTX_new();if(!digest||EVP_DigestInit_ex(digest,algorithm,nullptr)!=1){if(digest)EVP_MD_CTX_free(digest);std::fclose(f);std::remove(tmp.c_str());error="Não foi possível iniciar a validação de checksum.";return false;}}

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <cstdio>
 #include <cstdint>
 #include <iomanip>
 #include <filesystem>
@@ -102,7 +103,7 @@ void App::refreshChat(){
  for(const auto& m:r.data["messages"].items())messages_.push_back(m["sender"].asString()+": "+m["body"].asString());
 }
 void App::refreshPage(){
- if(page_==Page::Roms){
+ if(page_==Page::Roms||page_==Page::Search){
   roms_.clear();auto r=api_.get("/api/roms/catalog");
   if(r.ok()){
    for(const auto& source:r.data["sources"].items())for(const auto& f:source["files"].items()){
@@ -131,7 +132,24 @@ std::vector<Item> App::pageItems()const{
  if(page_==Page::Home)return {};
  if(page_==Page::Store)return store_;
  if(page_==Page::Ports)return ports_;
- if(page_==Page::Roms)return roms_;
+ if(page_==Page::Roms){
+  std::vector<Item> ordered;std::vector<std::string> used;
+  const auto& hotspots=manifest_["pages"]["roms"]["hotspots"].items();
+  for(const auto& hotspot:hotspots){
+   const std::string title=lower(hotspot["title"].asString());
+   const std::string meta=hotspot["meta"].asString();
+   std::istringstream in(meta);std::string system;in>>system;system=lower(system);
+   auto it=std::find_if(roms_.begin(),roms_.end(),[&](const Item& item){
+    const std::string itemSystem=lower(item.system);
+    const std::string itemTitle=lower(item.title.empty()?fs::path(item.fileName).stem().string():item.title);
+    return itemSystem==system&&itemTitle==title&&std::find(used.begin(),used.end(),item.id)==used.end();
+   });
+   if(it!=roms_.end()){ordered.push_back(*it);used.push_back(it->id);}
+   else{Item missing;missing.id="__missing__:"+title;missing.title=hotspot["title"].asString();missing.category=system=="gba"?"Game Boy Advance":"PlayStation";missing.system=system=="gba"?"GBA":system=="ps1"?"PS1":system;missing.status="NOT AVAILABLE IN LIVE CATALOG";missing.description="Este cartão existe no layout capturado, mas o arquivo não está publicado no catálogo atual.";ordered.push_back(std::move(missing));}
+  }
+  for(const auto& item:roms_)if(std::find(used.begin(),used.end(),item.id)==used.end())ordered.push_back(item);
+  return ordered;
+ }
  if(page_==Page::Search){
   std::vector<Item> v;for(const auto& i:store_)if(search_.empty()||lower(i.title+" "+i.category).find(lower(search_))!=std::string::npos)v.push_back(i);
   for(const auto& i:roms_)if(!search_.empty()&&lower(i.title+" "+i.fileName).find(lower(search_))!=std::string::npos)v.push_back(i);
@@ -139,10 +157,7 @@ std::vector<Item> App::pageItems()const{
   return v;
  }
  if(page_==Page::Library){std::vector<Item> v;for(const auto& i:store_)if(std::find(library_.begin(),library_.end(),i.id)!=library_.end())v.push_back(i);for(const auto& i:roms_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);return v;}
- if(page_==Page::Downloads){
-  std::vector<Item> v;for(const auto& i:roms_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);
-  for(const auto& i:store_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);return v;
- }
+ if(page_==Page::Downloads){std::vector<Item> v;for(const auto& i:roms_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);for(const auto& i:store_)if(std::find(downloads_.begin(),downloads_.end(),i.id)!=downloads_.end())v.push_back(i);return v;}
  return {};
 }
 void App::submitLogin(){
@@ -229,9 +244,13 @@ void App::updateGamelist(const std::string& folder,const std::string& filename,c
    throw std::runtime_error("gamelist.xml existente parece malformado; ele foi preservado sem alterações.");
   content.insert(close,node);
  }
- const fs::path tmp=path.string()+".darkz-part";
- {std::ofstream out(tmp,std::ios::binary|std::ios::trunc);if(!out)throw std::runtime_error("Não foi possível atualizar gamelist.xml.");out<<content;out.flush();if(!out)throw std::runtime_error("Falha ao gravar gamelist.xml.");}
- if(std::rename(tmp.string().c_str(),path.string().c_str())!=0){std::remove(tmp.string().c_str());throw std::runtime_error("Não foi possível finalizar gamelist.xml.");}
+ std::string tmp=path.string()+".darkz-part.XXXXXX";
+ int fd=::mkstemp(&tmp[0]);if(fd<0)throw std::runtime_error("Não foi possível criar temporário seguro para gamelist.xml.");
+ FILE* out=::fdopen(fd,"wb");if(!out){::close(fd);std::remove(tmp.c_str());throw std::runtime_error("Não foi possível abrir temporário de gamelist.xml.");}
+ const bool written=std::fwrite(content.data(),1,content.size(),out)==content.size()&&std::fflush(out)==0&&::fsync(::fileno(out))==0;
+ const int closeResult=std::fclose(out);
+ if(!written||closeResult!=0){std::remove(tmp.c_str());throw std::runtime_error("Falha ao gravar gamelist.xml; arquivo original preservado.");}
+ if(std::rename(tmp.c_str(),path.string().c_str())!=0){std::remove(tmp.c_str());throw std::runtime_error("Não foi possível finalizar gamelist.xml.");}
 }
 void App::activate(){
  if(page_==Page::Login){switch(selected_){case 0:keyboard_.open(&user_);break;case 1:keyboard_.open(&password_);break;case 2:showPassword_=!showPassword_;break;case 3:submitLogin();break;case 4:offline_=true;token_.clear();setPage(Page::Home);break;case 5:registerMode_=!registerMode_;break;default:break;}return;}
@@ -252,7 +271,7 @@ void App::activate(){
   if(modalKind_==ModalKind::Downloading){downloadCancel_=true;status_="Cancelando download...";return;}
   auto items=pageItems();auto it=std::find_if(items.begin(),items.end(),[&](const Item& x){return x.id==selectedItemId_;});if(it==items.end()){modal_=false;return;}
   if(selected_==0){auto f=std::find(favorites_.begin(),favorites_.end(),selectedItemId_);if(f==favorites_.end()){favorites_.push_back(selectedItemId_);if(!token_.empty())api_.postRaw("/api/profile/event","{\"type\":\"favorite_added\",\"ref\":"+json::quote(selectedItemId_)+"}",token_);}else favorites_.erase(f);saveLocal();status_="Favoritos atualizados.";}
-  else if(selected_==1){if(page_==Page::Roms)downloadSelected();else{if(std::find(library_.begin(),library_.end(),it->id)==library_.end()){library_.push_back(it->id);saveLocal();if(!token_.empty())api_.postRaw("/api/profile/event","{\"type\":\"game_added\",\"ref\":"+json::quote(it->id)+"}",token_);}status_="Adicionado à coleção local; nenhum pacote foi baixado.";modal_=false;}}
+  else if(selected_==1){const bool isRom=std::find_if(roms_.begin(),roms_.end(),[&](const Item& item){return item.id==it->id;})!=roms_.end();if(isRom)downloadSelected();else{if(std::find(library_.begin(),library_.end(),it->id)==library_.end()){library_.push_back(it->id);saveLocal();if(!token_.empty())api_.postRaw("/api/profile/event","{\"type\":\"game_added\",\"ref\":"+json::quote(it->id)+"}",token_);}status_="Adicionado à coleção local; nenhum pacote foi baixado.";modal_=false;}}
   return;
  }
  if(page_==Page::Home){if(selected_==0)setPage(Page::Roms);else if(selected_==1)setPage(Page::Ports);else setPage(Page::Streaming);return;}
@@ -508,7 +527,7 @@ void App::drawModal(){
  auto items=pageItems();auto it=std::find_if(items.begin(),items.end(),[&](const Item& x){return x.id==selectedItemId_;});if(it==items.end())return;
  if(!it->image.empty())image(it->image,66,78,150,115);text(it->title,238,76,WHITE,big_);text(it->category,238,111,GREEN,small_);text(it->status,238,134,MUTED,small_);text(it->description.substr(0,90),68,214,WHITE,small_);
  text("AÇÕES",68,274,GREEN,small_);text((selected_==0?"> ":"  ")+(std::find(favorites_.begin(),favorites_.end(),it->id)!=favorites_.end()?std::string("REMOVER FAVORITO"):std::string("ADICIONAR AOS FAVORITOS")),68,303,selected_==0?WHITE:MUTED);
- text((selected_==1?"> ":"  ")+(page_==Page::Roms?std::string("ESCOLHER DESTINO / BAIXAR ROM"):std::string("ADICIONAR À COLEÇÃO LOCAL")),68,336,selected_==1?WHITE:MUTED);
+ const bool isRom=std::find_if(roms_.begin(),roms_.end(),[&](const Item& item){return item.id==it->id;})!=roms_.end();text((selected_==1?"> ":"  ")+(isRom?std::string("ESCOLHER DESTINO / BAIXAR ROM"):std::string("ADICIONAR À COLEÇÃO LOCAL")),68,336,selected_==1?WHITE:MUTED);
  text("A FECHA  ·  B SELECIONA",68,420,MUTED,small_);
 }
 void App::draw(){SDL_SetRenderDrawColor(renderer_,BG.r,BG.g,BG.b,255);SDL_RenderClear(renderer_);if(page_==Page::Login)drawLogin();else drawMain();drawModal();SDL_RenderPresent(renderer_);}
