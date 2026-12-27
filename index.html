@@ -959,41 +959,41 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
    <div id="friendList" class="account-local-note">Entre no DARK LOGIN para ver seus amigos.</div>
    </div>
    <section id="accountTabProfile" class="account-tab-pane" hidden>
-    <div class="account-section-title"><span>01</span><div><b>Personalizar perfil</b><small>Seu cartão público de jogador DARKZ.</small></div></div>
-    <div class="account-profile-photo-row"><img id="accountProfileAvatar" src="assets/darkz-mark.png" alt="Sua foto de perfil"><div><b id="accountProfileHandle">@DARK USER</b><small>Seu nome de login não muda. O nome público pode ser personalizado.</small><button type="button" class="account-copy" id="accountProfilePhoto">ALTERAR FOTO</button></div></div>
-    <label class="account-field-label" for="accountDisplayName">Nome de exibição</label>
-    <input class="account-field-input" id="accountDisplayName" maxlength="24" placeholder="Escolha um nome público único">
-    <small class="account-field-hint">2 a 24 caracteres. Precisa estar disponível; deixe em branco para usar seu nome de usuário.</small>
-    <label class="account-field-label" for="accountBio">Descrição / Sobre mim</label>
-    <textarea class="account-field-input account-field-area" id="accountBio" maxlength="180" rows="3" placeholder="Conte um pouco sobre você..."></textarea>
-    <div class="account-field-counter"><span>Descrição pública</span><small id="accountBioCount">0 / 180</small></div>
-    <label class="account-field-label" for="accountProfileNote">Recado do perfil</label>
-    <input class="account-field-input" id="accountProfileNote" maxlength="80" placeholder="Uma frase curta que aparece no seu perfil">
-    <div class="account-field-counter"><span>Visível para outros jogadores</span><small id="accountProfileNoteCount">0 / 80</small></div>
-    <label class="account-field-label" for="accountPrivateNote">Notas pessoais</label>
-    <textarea class="account-field-input account-field-area" id="accountPrivateNote" maxlength="1000" rows="4" placeholder="Suas notas privadas, lembretes e ideias..."></textarea>
-    <div class="account-field-counter"><span>Somente você pode ver estas notas</span><small id="accountPrivateNoteCount">0 / 1000</small></div>
-    <div class="account-form-actions"><button type="button" class="account-create" id="accountSaveProfile">SALVAR PERFIL</button><span id="accountProfileStatus" class="account-inline-status" aria-live="polite"></span></div>
+    <div class="account-section-title"><span>01</span><div><b data-i18n="account.profileHeading">Personalizar perfil</b><small data-i18n="account.profileSubtitle">Seu cartão público de jogador DARKZ.</small></div></div>
+    <div class="account-profile-photo-row"><img id="accountProfileAvatar" src="assets/darkz-mark.png" alt="Sua foto de perfil"><div><b id="accountProfileHandle">@DARK USER</b><small data-i18n="account.profileHint">Seu nome de login não muda. O nome público pode ser personalizado.</small><button type="button" class="account-copy" id="accountProfilePhoto" data-i18n="account.changePhoto">ALTERAR FOTO</button></div></div>
+    <label class="account-field-label" for="accountDisplayName" data-i18n="account.displayName">Nome de exibição</label>
+    <input class="account-field-input" id="accountDisplayName" maxlength="24" placeholder="Escolha um nome público único" data-i18n-placeholder="account.displayNamePlaceholder">
+    <small class="account-field-hint" data-i18n="account.displayNameHint">2 a 24 caracteres. Precisa estar disponível; deixe em branco para usar seu nome de usuário.</small>
+    <label class="account-field-label" for="accountBio" data-i18n="account.bio">Descrição / Sobre mim</label>
+    <textarea class="account-field-input account-field-area" id="accountBio" maxlength="180" rows="3" placeholder="Conte um pouco sobre você..." data-i18n-placeholder="account.bioPlaceholder"></textarea>
+    <div class="account-field-counter"><span data-i18n="account.publicBio">Descrição pública</span><small id="accountBioCount">0 / 180</small></div>
+    <label class="account-field-label" for="accountProfileNote" data-i18n="account.profileNote">Recado do perfil</label>
+    <input class="account-field-input" id="accountProfileNote" maxlength="80" placeholder="Uma frase curta que aparece no seu perfil" data-i18n-placeholder="account.profileNotePlaceholder">
+    <div class="account-field-counter"><span data-i18n="account.profileNotePublic">Visível para outros jogadores</span><small id="accountProfileNoteCount">0 / 80</small></div>
+    <label class="account-field-label" for="accountPrivateNote" data-i18n="account.privateNote">Notas pessoais</label>
+    <textarea class="account-field-input account-field-area" id="accountPrivateNote" maxlength="1000" rows="4" placeholder="Suas notas privadas, lembretes e ideias..." data-i18n-placeholder="account.privateNotePlaceholder"></textarea>
+    <div class="account-field-counter"><span data-i18n="account.privateNotePrivate">Somente você pode ver estas notas</span><small id="accountPrivateNoteCount">0 / 1000</small></div>
+    <div class="account-form-actions"><button type="button" class="account-create" id="accountSaveProfile" data-i18n="account.saveProfile">SALVAR PERFIL</button><span id="accountProfileStatus" class="account-inline-status" aria-live="polite"></span></div>
    </section>
    <section id="accountTabSecurity" class="account-tab-pane" hidden>
-    <div class="account-section-title"><span>02</span><div><b>Segurança da conta</b><small>Altere sua senha e proteja seu DARK LOGIN.</small></div></div>
-    <div class="account-security-note"><b>Senha e sessões</b><p>Ao trocar sua senha, os outros dispositivos conectados serão desconectados. Este dispositivo continuará conectado.</p></div>
-    <label class="account-field-label" for="accountCurrentPassword">Senha atual</label>
-    <input class="account-field-input" id="accountCurrentPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Digite sua senha atual">
-    <label class="account-field-label" for="accountNewPassword">Nova senha</label>
-    <input class="account-field-input" id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Mínimo de 8 caracteres">
-    <label class="account-field-label" for="accountConfirmNewPassword">Confirmar nova senha</label>
-    <input class="account-field-input" id="accountConfirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Digite novamente">
-    <div class="account-form-actions"><button type="button" class="account-create" id="accountChangePassword">ALTERAR SENHA</button><span id="accountSecurityStatus" class="account-inline-status" aria-live="polite"></span></div>
+    <div class="account-section-title"><span>02</span><div><b data-i18n="account.securityHeading">Segurança da conta</b><small data-i18n="account.securitySubtitle">Altere sua senha e proteja seu DARK LOGIN.</small></div></div>
+    <div class="account-security-note"><b data-i18n="account.passwordTitle">Senha e sessões</b><p data-i18n="account.passwordDescription">Ao trocar sua senha, os outros dispositivos conectados serão desconectados. Este dispositivo continuará conectado.</p></div>
+    <label class="account-field-label" for="accountCurrentPassword" data-i18n="account.currentPassword">Senha atual</label>
+    <input class="account-field-input" id="accountCurrentPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Digite sua senha atual" data-i18n-placeholder="account.currentPasswordPlaceholder">
+    <label class="account-field-label" for="accountNewPassword" data-i18n="account.newPassword">Nova senha</label>
+    <input class="account-field-input" id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Mínimo de 8 caracteres" data-i18n-placeholder="account.newPasswordPlaceholder">
+    <label class="account-field-label" for="accountConfirmNewPassword" data-i18n="account.confirmPassword">Confirmar nova senha</label>
+    <input class="account-field-input" id="accountConfirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Digite novamente" data-i18n-placeholder="account.confirmPasswordPlaceholder">
+    <div class="account-form-actions"><button type="button" class="account-create" id="accountChangePassword" data-i18n="account.changePassword">ALTERAR SENHA</button><span id="accountSecurityStatus" class="account-inline-status" aria-live="polite"></span></div>
    </section>
    <section id="accountTabPreferences" class="account-tab-pane" hidden>
-    <div class="account-section-title"><span>03</span><div><b>Preferências da conta</b><small>Idioma sincronizado com seu DARK LOGIN.</small></div></div>
-    <label class="account-field-label" for="accountLanguage">Idioma</label>
+    <div class="account-section-title"><span>03</span><div><b data-i18n="account.prefHeading">Preferências da conta</b><small data-i18n="account.prefSubtitle">Idioma sincronizado com seu DARK LOGIN.</small></div></div>
+    <label class="account-field-label" for="accountLanguage" data-i18n="account.language">Idioma</label>
     <select class="account-field-input" id="accountLanguage">
      <option value="pt-BR">Português (Brasil)</option><option value="en-US">English (United States)</option><option value="es-ES">Español</option>
     </select>
-    <p class="account-field-hint">O idioma escolhido será salvo na sua conta e aplicado nas áreas principais do site.</p>
-    <div class="account-form-actions"><button type="button" class="account-create" id="accountSaveLanguage">SALVAR PREFERÊNCIAS</button><span id="accountPreferencesStatus" class="account-inline-status" aria-live="polite"></span></div>
+    <p class="account-field-hint" data-i18n="account.languageHint">O idioma escolhido será salvo na sua conta e aplicado nas áreas principais do site.</p>
+    <div class="account-form-actions"><button type="button" class="account-create" id="accountSaveLanguage" data-i18n="account.savePreferences">SALVAR PREFERÊNCIAS</button><span id="accountPreferencesStatus" class="account-inline-status" aria-live="polite"></span></div>
    </section>
    </div>
    <div class="account-bottom"><span id="authStatus" aria-live="polite">Faça login ou crie seu perfil DARKZ.</span><button class="account-logout" id="authLogout" style="display:none">SAIR DA CONTA</button><button class="account-done" id="authClose2">CONCLUÍDO</button></div>
