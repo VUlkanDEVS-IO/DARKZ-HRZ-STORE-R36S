@@ -2,8 +2,8 @@ const C={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Autho
 const J=(x,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...C,"Content-Type":"application/json"}});
 const E=new TextEncoder(),B=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"),U=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)),R=n=>{let b=new Uint8Array(n);crypto.getRandomValues(b);return b};
 const H=async s=>B(await crypto.subtle.digest("SHA-256",E.encode(s))),P=async(p,s)=>{let k=await crypto.subtle.importKey("raw",E.encode(p),"PBKDF2",false,["deriveBits"]);return B(await crypto.subtle.deriveBits({name:"PBKDF2",salt:s,iterations:100000,hash:"SHA-256"},k,256))};
-const PUB=u=>({id:u.id,username:u.username,dark_points:u.dark_points,xp:u.xp,level:u.level,created_at:u.created_at,role:u.role||"user"});
-async function auth(r,e){let t=(r.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!t)return null;let th=await H(t),u=await e.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(th,Math.floor(Date.now()/1000)).first();return u?{u,th}:null}
+const PUB=u=>({id:u.id,username:u.username,dark_points:u.dark_points,xp:u.xp,level:u.level,created_at:u.created_at,role:u.role||"user",avatar:u.avatar||"",last_seen_at:u.last_seen_at||0});
+async function auth(r,e){let t=(r.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!t)return null;let th=await H(t),u=await e.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(th,Math.floor(Date.now()/1000)).first();if(u){const now=Math.floor(Date.now()/1000);if(Number(u.last_seen_at||0)<now-30){await e.DB.prepare("UPDATE users SET last_seen_at=? WHERE id=? AND last_seen_at<?").bind(now,u.id,now-30).run();u.last_seen_at=now;}}return u?{u,th}:null}
 async function issue(e,id){let t=B(R(32)),n=Math.floor(Date.now()/1000);await e.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await H(t),id,n+2592000,n).run();return t}
 
 const DARKZ_PUBLIC_ROM_CATALOG_V1 = true;
@@ -57,7 +57,7 @@ async function darkzRomCatalog(){
 const CHAT_DEFAULTS={paused:0,slow_mode_seconds:2,links_blocked:1,max_message_length:300,min_account_age_seconds:300};
 const DARKZ_BLOCKED_TERMS=["filho da puta","vai se foder","foda-se","arrombado","retardado"];
 function cleanMessage(value){
-  return String(value||"").normalize("NFC").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]/g," ").replace(/\\s+/g," ").trim();
+  return String(value||"").normalize("NFC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g," ").replace(/\s+/g," ").trim();
 }
 function hasBlockedTerm(value){
   const normalized=String(value||"").normalize("NFKC").toLocaleLowerCase("pt-BR");
@@ -83,7 +83,7 @@ async function acceptedFriend(env,userId,username){
   ).bind(userId,userId,name,userId,userId).first();
 }
 async function chatMessages(env,userId,friendId,after,latest){
-  const sql="SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at "+
+  const sql="SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at,m.message_type,m.media_url "+
     "FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id "+
     "WHERE ((m.sender_id=? AND m.receiver_id=?) OR (m.sender_id=? AND m.receiver_id=?)) AND m.is_deleted=0 "+
     (latest?"ORDER BY m.id DESC LIMIT 50":"AND m.id>? ORDER BY m.id ASC LIMIT 50");
@@ -154,16 +154,27 @@ if(darkzRomMatch&&r.method==="GET")return await darkzRomDownload(darkzRomMatch[1
 
 if(p==="/"||p==="/health"||p==="/api/health")return J({ok:true,service:"DARKZ HRZ STORE AUTH",database:"connected"});
 if(p==="/api/auth/register"&&r.method==="POST"){let b=await r.json(),n=String(b.username||"").trim(),pw=String(b.password||"");if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return J({error:"Nome: 3–20 caracteres, letras, números ou _."},400);if(pw.length<8||pw.length>128)return J({error:"A senha precisa ter pelo menos 8 caracteres."},400);let s=R(16),id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);try{await e.DB.prepare("INSERT INTO users(id,username,password_salt,password_hash,created_at,updated_at,dark_points,xp,level) VALUES(?,?,?,?,?,?,0,0,1)").bind(id,n,B(s),await P(pw,s),now,now).run()}catch(x){if(String(x).includes("UNIQUE"))return J({error:"Nome de usuário já existe."},409);throw x}let token=await issue(e,id),u={id,username:n,dark_points:0,xp:0,level:1,created_at:now};return J({ok:true,token,user:PUB(u)},201)}
-if(p==="/api/auth/login"&&r.method==="POST"){let b=await r.json(),u=await e.DB.prepare("SELECT * FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();if(!u||await P(String(b.password||""),U(u.password_salt))!==u.password_hash)return J({error:"Usuário ou senha incorretos."},401);return J({ok:true,token:await issue(e,u.id),user:PUB(u)})}
+if(p==="/api/auth/login"&&r.method==="POST"){let b=await r.json(),u=await e.DB.prepare("SELECT * FROM users WHERE username=? COLLATE NOCASE").bind(String(b.username||"").trim()).first();if(!u||await P(String(b.password||""),U(u.password_salt))!==u.password_hash)return J({error:"Usuário ou senha incorretos."},401);if(u.is_banned)return J({error:"Esta conta está banida."},403);const now=Math.floor(Date.now()/1000);await e.DB.prepare("UPDATE users SET last_seen_at=? WHERE id=?").bind(now,u.id).run();u.last_seen_at=now;return J({ok:true,token:await issue(e,u.id),user:PUB(u)})}
 let a=await auth(r,e);
 if(p==="/api/auth/me"&&r.method==="GET")return a?J({authenticated:true,user:PUB(a.u)}):J({authenticated:false},401);
 if(p==="/api/auth/logout"&&r.method==="POST"){if(a)await e.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(a.th).run();return J({ok:true})}
 if(p==="/api/profile"&&r.method==="GET"){if(!a)return J({error:"Faça login."},401);let x=await e.DB.prepare("SELECT event_type,COUNT(*) total FROM events WHERE user_id=? GROUP BY event_type").bind(a.u.id).all();return J({user:PUB(a.u),events:x.results||[]})}
+if(p==="/api/profile/avatar"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),avatar=String(b.avatar||"");
+  if(avatar && (!/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(avatar)||avatar.length>90000))return J({error:"A foto precisa ser WEBP e ter até 64 KB."},400);
+  if(avatar){
+    try{const raw=atob(avatar.slice(avatar.indexOf(",")+1));if(raw.length<16||raw.slice(0,4)!=="RIFF"||raw.slice(8,12)!=="WEBP")return J({error:"Arquivo WEBP inválido."},400);}catch{return J({error:"Arquivo de foto inválido."},400);}
+  }
+  await e.DB.prepare("UPDATE users SET avatar=?,updated_at=? WHERE id=?").bind(avatar,Math.floor(Date.now()/1000),a.u.id).run();
+  const updated=await e.DB.prepare("SELECT * FROM users WHERE id=?").bind(a.u.id).first();
+  return J({ok:true,user:PUB(updated)});
+}
 if(p==="/api/profile/event"&&r.method==="POST"){if(!a)return J({error:"Faça login."},401);let b=await r.json(),v={favorite_added:5,game_added:10,rom_downloaded:15,rom_installed:20,device_connected:50,port_opened:2},t=String(b.type||""),ref=String(b.ref||t).slice(0,120);if(!(t in v))return J({error:"Evento inválido."},400);let now=Math.floor(Date.now()/1000),x=v[t],ins=await e.DB.prepare("INSERT OR IGNORE INTO events(user_id,event_type,event_ref,created_at) VALUES(?,?,?,?)").bind(a.u.id,t,ref,now).run();if(ins.meta?.changes)await e.DB.prepare("UPDATE users SET xp=xp+?,dark_points=dark_points+?,level=1+CAST((xp+?)/250 AS INTEGER),updated_at=? WHERE id=?").bind(x,Math.max(1,Math.floor(x/5)),x,now,a.u.id).run();let u=await e.DB.prepare("SELECT * FROM users WHERE id=?").bind(a.u.id).first();return J({ok:true,user:PUB(u)})}
 if(p==="/api/friends"&&r.method==="GET"){
   if(!a)return J({error:"Faça login."},401);
   const [f,i,o]=await Promise.all([
-    e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='accepted' AND EXISTS(SELECT 1 FROM friends r WHERE r.user_id=u.id AND r.friend_id=f.user_id AND r.status='accepted') AND NOT EXISTS(SELECT 1 FROM friend_blocks b WHERE (b.blocker_id=f.user_id AND b.blocked_id=f.friend_id) OR (b.blocker_id=f.friend_id AND b.blocked_id=f.user_id)) ORDER BY u.username COLLATE NOCASE").bind(a.u.id).all(),
+    e.DB.prepare("SELECT u.username,u.avatar,u.dark_points,u.last_seen_at,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='accepted' AND EXISTS(SELECT 1 FROM friends r WHERE r.user_id=u.id AND r.friend_id=f.user_id AND r.status='accepted') AND NOT EXISTS(SELECT 1 FROM friend_blocks b WHERE (b.blocker_id=f.user_id AND b.blocked_id=f.friend_id) OR (b.blocker_id=f.friend_id AND b.blocked_id=f.user_id)) ORDER BY u.username COLLATE NOCASE").bind(a.u.id).all(),
     e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.user_id WHERE f.friend_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all(),
     e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all()
   ]);
@@ -222,7 +233,8 @@ if(p==="/api/chat/messages"&&r.method==="GET"){
   const friend=await acceptedFriend(e,a.u.id,username);
   if(!friend)return J({error:"Chat disponível apenas entre amigos aceitos e não bloqueados."},403);
   const messages=await chatMessages(e,a.u.id,friend.id,after,after===0);
-  return J({messages,cursor:messages.length?messages[messages.length-1].id:after,friend:{username:friend.username}});
+  const friendProfile=await e.DB.prepare("SELECT username,avatar,dark_points,last_seen_at FROM users WHERE id=?").bind(friend.id).first();
+  return J({messages,cursor:messages.length?messages[messages.length-1].id:after,friend:{username:friendProfile.username,avatar:friendProfile.avatar||"",dark_points:friendProfile.dark_points||0,last_seen_at:friendProfile.last_seen_at||0}});
 }
 if(p==="/api/chat/messages"&&r.method==="POST"){
   if(!a)return J({error:"Faça login."},401);
@@ -231,8 +243,13 @@ if(p==="/api/chat/messages"&&r.method==="POST"){
   if(settings.paused)return J({error:"O chat está temporariamente pausado pela moderação."},503);
   if(Number(a.u.muted_until||0)>now)return J({error:"Sua conta está silenciada até "+new Date(Number(a.u.muted_until)*1000).toISOString()+"."},403);
   if(now-Number(a.u.created_at||now)<Number(settings.min_account_age_seconds||300))return J({error:"Para enviar mensagens, aguarde cinco minutos após criar sua conta."},403);
-  const body=cleanMessage(b.message);
+  const messageType=String(b.message_type||"text"),mediaUrl=String(b.media_url||"");
+  let body=cleanMessage(b.message);
   const maxLength=Math.min(500,Math.max(100,Number(settings.max_message_length)||300));
+  if(messageType==="gif"){
+    if(!/^https:\/\/media\.gifsnap\.com\/gifs\/[A-Za-z0-9_-]+\.(?:gif|webp)$/i.test(mediaUrl))return J({error:"GIF não permitido. Escolha um GIF do catálogo."},400);
+    body=cleanMessage(b.caption||"GIF").slice(0,80)||"GIF";
+  }else if(messageType!=="text")return J({error:"Tipo de mensagem inválido."},400);
   if(!body||body.length>maxLength)return J({error:"A mensagem deve ter entre 1 e "+maxLength+" caracteres."},400);
   if(settings.links_blocked&&/(https?:\/\/|www\.[^\s]+|discord\.gg\/|t\.me\/)/i.test(body))return J({error:"Links externos estão bloqueados no chat para proteger a comunidade."},400);
   if(hasBlockedTerm(body))return J({error:"A mensagem foi bloqueada pelo filtro de linguagem da comunidade."},400);
@@ -242,12 +259,90 @@ if(p==="/api/chat/messages"&&r.method==="POST"){
   const gate=await e.DB.prepare("UPDATE users SET last_msg_at=? WHERE id=? AND last_msg_at<=? AND muted_until<=? AND is_banned=0")
     .bind(now,a.u.id,now-interval,now).run();
   if(!gate.meta?.changes)return J({error:"Aguarde "+interval+" segundos antes de enviar outra mensagem."},429);
-  const inserted=await e.DB.prepare("INSERT INTO messages(sender_id,receiver_id,body,created_at) VALUES(?,?,?,?)")
-    .bind(a.u.id,friend.id,body,now).run();
+  const inserted=await e.DB.prepare("INSERT INTO messages(sender_id,receiver_id,body,created_at,message_type,media_url) VALUES(?,?,?,?,?,?)")
+    .bind(a.u.id,friend.id,body,now,messageType,mediaUrl||null).run();
   const id=inserted.meta?.last_row_id;
-  const message=await e.DB.prepare("SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id WHERE m.id=?")
+  const message=await e.DB.prepare("SELECT m.id,s.username sender,r.username receiver,m.body,m.created_at,m.message_type,m.media_url FROM messages m JOIN users s ON s.id=m.sender_id JOIN users r ON r.id=m.receiver_id WHERE m.id=?")
     .bind(id).first();
   return J({ok:true,message},201);
+}
+if(p==="/api/groups"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  const x=await e.DB.prepare("SELECT g.id,g.name,g.owner_id,g.created_at,g.updated_at,m.member_role,(SELECT COUNT(*) FROM chat_group_members cm WHERE cm.group_id=g.id) member_count,(SELECT body FROM chat_group_messages gm WHERE gm.group_id=g.id AND gm.is_deleted=0 ORDER BY gm.id DESC LIMIT 1) last_message,(SELECT message_type FROM chat_group_messages gm WHERE gm.group_id=g.id AND gm.is_deleted=0 ORDER BY gm.id DESC LIMIT 1) last_message_type,(SELECT created_at FROM chat_group_messages gm WHERE gm.group_id=g.id AND gm.is_deleted=0 ORDER BY gm.id DESC LIMIT 1) last_message_at FROM chat_groups g JOIN chat_group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY COALESCE((SELECT MAX(id) FROM chat_group_messages gm WHERE gm.group_id=g.id),g.id) DESC LIMIT 50").bind(a.u.id).all();
+  return J({groups:x.results||[]});
+}
+if(p==="/api/groups"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),name=cleanMessage(b.name).slice(0,32),names=Array.isArray(b.members)?b.members:[];
+  if(name.length<3||names.length<1||names.length>11)return J({error:"Escolha um nome de 3 a 32 caracteres e de 1 a 11 amigos."},400);
+  const unique=[...new Set(names.map(x=>String(x||"").trim().toLowerCase()))];
+  if(unique.length!==names.length)return J({error:"Há nomes repetidos na seleção."},400);
+  const memberRows=[];
+  for(const username of unique){
+    const friend=await acceptedFriend(e,a.u.id,username);
+    if(!friend)return J({error:"Todos os participantes precisam ser amigos aceitos: "+username},403);
+    memberRows.push(friend);
+  }
+  const now=Math.floor(Date.now()/1000);
+  const created=await e.DB.prepare("INSERT INTO chat_groups(owner_id,name,created_at,updated_at) VALUES(?,?,?,?)").bind(a.u.id,name,now,now).run();
+  const groupId=Number(created.meta?.last_row_id);
+  const stmts=[e.DB.prepare("INSERT INTO chat_group_members(group_id,user_id,member_role,joined_at) VALUES(?,?,'owner',?)").bind(groupId,a.u.id,now),...memberRows.map(u=>e.DB.prepare("INSERT INTO chat_group_members(group_id,user_id,member_role,joined_at) VALUES(?,?,'member',?)").bind(groupId,u.id,now))];
+  await e.DB.batch(stmts);
+  return J({ok:true,group:{id:groupId,name,member_count:memberRows.length+1}},201);
+}
+const groupMatch=p.match(/^\/api\/groups\/(\d+)\/(messages|members|leave)$/);
+if(groupMatch){
+  if(!a)return J({error:"Faça login."},401);
+  const groupId=Number(groupMatch[1]),action=groupMatch[2];
+  const membership=await e.DB.prepare("SELECT member_role FROM chat_group_members WHERE group_id=? AND user_id=?").bind(groupId,a.u.id).first();
+  if(!membership)return J({error:"Você não participa deste grupo."},403);
+  if(action==="members"&&r.method==="GET"){
+    const x=await e.DB.prepare("SELECT u.username,u.avatar,u.dark_points,u.last_seen_at,m.member_role FROM chat_group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id=? ORDER BY CASE m.member_role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END,u.username COLLATE NOCASE LIMIT 50").bind(groupId).all();
+    return J({members:x.results||[]});
+  }
+  if(action==="messages"&&r.method==="GET"){
+    const url=new URL(r.url),after=Number(url.searchParams.get("after")||"0");
+    if(!Number.isSafeInteger(after)||after<0)return J({error:"Cursor inválido."},400);
+    const latest=after===0,sql="SELECT m.id,u.username sender,u.avatar sender_avatar,m.body,m.message_type,m.media_url,m.created_at FROM chat_group_messages m JOIN users u ON u.id=m.sender_id WHERE m.group_id=? AND m.is_deleted=0 "+(latest?"ORDER BY m.id DESC LIMIT 50":"AND m.id>? ORDER BY m.id ASC LIMIT 50");
+    const q=latest?await e.DB.prepare(sql).bind(groupId).all():await e.DB.prepare(sql).bind(groupId,after).all();
+    const messages=q.results||[];if(latest)messages.reverse();
+    return J({messages,cursor:messages.length?messages[messages.length-1].id:after});
+  }
+  if(action==="messages"&&r.method==="POST"){
+    const now=Math.floor(Date.now()/1000),b=await r.json(),settings=await chatSettings(e);
+    if(a.u.is_banned)return J({error:"Sua conta está suspensa do DARKZ Social."},403);
+    if(settings.paused)return J({error:"O chat está temporariamente pausado pela moderação."},503);
+    if(Number(a.u.muted_until||0)>now)return J({error:"Sua conta está silenciada."},403);
+    if(now-Number(a.u.created_at||now)<Number(settings.min_account_age_seconds||300))return J({error:"Aguarde cinco minutos após criar sua conta."},403);
+    const messageType=String(b.message_type||"text"),mediaUrl=String(b.media_url||"");let body=cleanMessage(b.message);
+    const maxLength=Math.min(500,Math.max(100,Number(settings.max_message_length)||300));
+    if(messageType==="gif"){
+      if(!/^https:\/\/media\.gifsnap\.com\/gifs\/[A-Za-z0-9_-]+\.(?:gif|webp)$/i.test(mediaUrl))return J({error:"GIF não permitido."},400);
+      body=cleanMessage(b.caption||"GIF").slice(0,80)||"GIF";
+    }else if(messageType!=="text")return J({error:"Tipo de mensagem inválido."},400);
+    if(!body||body.length>maxLength)return J({error:"A mensagem deve ter entre 1 e "+maxLength+" caracteres."},400);
+    if(messageType==="text"&&settings.links_blocked&&/(https?:\/\/|www\.[^\s]+|discord\.gg\/|t\.me\/)/i.test(body))return J({error:"Links externos estão bloqueados."},400);
+    if(hasBlockedTerm(body))return J({error:"A mensagem foi bloqueada pelo filtro de linguagem."},400);
+    const interval=Math.max(2,Number(settings.slow_mode_seconds)||2);
+    const gate=await e.DB.prepare("UPDATE users SET last_msg_at=? WHERE id=? AND last_msg_at<=? AND muted_until<=? AND is_banned=0").bind(now,a.u.id,now-interval,now).run();
+    if(!gate.meta?.changes)return J({error:"Aguarde "+interval+" segundos antes de enviar outra mensagem."},429);
+    const ins=await e.DB.prepare("INSERT INTO chat_group_messages(group_id,sender_id,body,message_type,media_url,created_at) VALUES(?,?,?,?,?,?)").bind(groupId,a.u.id,body,messageType,mediaUrl||null,now).run();
+    const msg=await e.DB.prepare("SELECT m.id,u.username sender,u.avatar sender_avatar,m.body,m.message_type,m.media_url,m.created_at FROM chat_group_messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?").bind(ins.meta?.last_row_id).first();
+    await e.DB.prepare("UPDATE chat_groups SET updated_at=? WHERE id=?").bind(now,groupId).run();
+    return J({ok:true,message:msg},201);
+  }
+  if(action==="leave"&&r.method==="POST"){
+    if(membership.member_role==="owner"){
+      const next=await e.DB.prepare("SELECT user_id FROM chat_group_members WHERE group_id=? AND user_id<>? ORDER BY joined_at, user_id LIMIT 1").bind(groupId,a.u.id).first();
+      if(!next){await e.DB.prepare("DELETE FROM chat_groups WHERE id=?").bind(groupId).run();return J({ok:true,deleted:true});}
+      await e.DB.batch([
+        e.DB.prepare("UPDATE chat_groups SET owner_id=?,updated_at=? WHERE id=?").bind(next.user_id,Math.floor(Date.now()/1000),groupId),
+        e.DB.prepare("UPDATE chat_group_members SET member_role='owner' WHERE group_id=? AND user_id=?").bind(groupId,next.user_id),
+        e.DB.prepare("DELETE FROM chat_group_members WHERE group_id=? AND user_id=?").bind(groupId,a.u.id)
+      ]);
+    }else await e.DB.prepare("DELETE FROM chat_group_members WHERE group_id=? AND user_id=?").bind(groupId,a.u.id).run();
+    return J({ok:true});
+  }
 }
 if(p==="/api/chat/report"&&r.method==="POST"){
   if(!a)return J({error:"Faça login."},401);
