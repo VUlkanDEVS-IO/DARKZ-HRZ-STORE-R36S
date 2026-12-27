@@ -2,7 +2,7 @@ const C={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Autho
 const J=(x,s=200)=>new Response(JSON.stringify(x),{status:s,headers:{...C,"Content-Type":"application/json"}});
 const E=new TextEncoder(),B=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"),U=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)),R=n=>{let b=new Uint8Array(n);crypto.getRandomValues(b);return b};
 const H=async s=>B(await crypto.subtle.digest("SHA-256",E.encode(s))),P=async(p,s)=>{let k=await crypto.subtle.importKey("raw",E.encode(p),"PBKDF2",false,["deriveBits"]);return B(await crypto.subtle.deriveBits({name:"PBKDF2",salt:s,iterations:100000,hash:"SHA-256"},k,256))};
-const PUB=u=>({id:u.id,username:u.username,dark_points:u.dark_points,xp:u.xp,level:u.level,created_at:u.created_at,role:u.role||"user",avatar:u.avatar||"",last_seen_at:u.last_seen_at||0});
+const PUB=u=>({id:u.id,username:u.username,display_name:u.display_name||"",bio:u.bio||"",profile_note:u.profile_note||"",preferred_language:u.preferred_language||"pt-BR",dark_points:u.dark_points,xp:u.xp,level:u.level,created_at:u.created_at,role:u.role||"user",avatar:u.avatar||"",last_seen_at:u.last_seen_at||0});
 async function auth(r,e){let t=(r.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!t)return null;let th=await H(t),u=await e.DB.prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(th,Math.floor(Date.now()/1000)).first();if(u){const now=Math.floor(Date.now()/1000);if(Number(u.last_seen_at||0)<now-30){await e.DB.prepare("UPDATE users SET last_seen_at=? WHERE id=? AND last_seen_at<?").bind(now,u.id,now-30).run();u.last_seen_at=now;}}return u?{u,th}:null}
 async function issue(e,id){let t=B(R(32)),n=Math.floor(Date.now()/1000);await e.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await H(t),id,n+2592000,n).run();return t}
 
@@ -158,7 +158,50 @@ if(p==="/api/auth/login"&&r.method==="POST"){let b=await r.json(),u=await e.DB.p
 let a=await auth(r,e);
 if(p==="/api/auth/me"&&r.method==="GET")return a?J({authenticated:true,user:PUB(a.u)}):J({authenticated:false},401);
 if(p==="/api/auth/logout"&&r.method==="POST"){if(a)await e.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(a.th).run();return J({ok:true})}
-if(p==="/api/profile"&&r.method==="GET"){if(!a)return J({error:"Faça login."},401);let x=await e.DB.prepare("SELECT event_type,COUNT(*) total FROM events WHERE user_id=? GROUP BY event_type").bind(a.u.id).all();return J({user:PUB(a.u),events:x.results||[]})}
+if(p==="/api/auth/password"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json(),current=String(b.current_password||""),next=String(b.new_password||"");
+  if(next.length<8||next.length>128)return J({error:"A nova senha precisa ter entre 8 e 128 caracteres."},400);
+  if(next===current)return J({error:"A nova senha precisa ser diferente da atual."},400);
+  if(await P(current,U(a.u.password_salt))!==a.u.password_hash)return J({error:"A senha atual está incorreta."},403);
+  const salt=R(16),saltText=B(salt),hash=await P(next,salt),now=Math.floor(Date.now()/1000);
+  await e.DB.prepare("UPDATE users SET password_salt=?,password_hash=?,updated_at=? WHERE id=?").bind(saltText,hash,now,a.u.id).run();
+  await e.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(a.u.id,a.th).run();
+  const updated=await e.DB.prepare("SELECT * FROM users WHERE id=?").bind(a.u.id).first();
+  return J({ok:true,user:PUB(updated),other_sessions_revoked:true});
+}
+if(p==="/api/profile"&&r.method==="GET"){if(!a)return J({error:"Faça login."},401);let x=await e.DB.prepare("SELECT event_type,COUNT(*) total FROM events WHERE user_id=? GROUP BY event_type").bind(a.u.id).all();return J({user:PUB(a.u),private_note:a.u.private_note||"",events:x.results||[]})}
+if(p==="/api/profile/update"&&r.method==="POST"){
+  if(!a)return J({error:"Faça login."},401);
+  const b=await r.json();
+  const clean=(v,max)=>Array.from(String(v||"").normalize("NFC").replace(/[\u0000-\u001F\u007F-\u009F]/g," ").replace(/\s+/g," ").trim()).slice(0,max).join("");
+  const display=clean(b.display_name,24),bio=clean(b.bio,180),note=clean(b.profile_note,80),privateNote=clean(b.private_note,1000);
+  const language=String(b.preferred_language||"pt-BR");
+  if(display&&!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,23}$/u.test(display))return J({error:"Nome de exibição: use 2 a 24 letras, números, espaços, ponto, hífen ou _."},400);
+  if(!["pt-BR","en-US","es-ES"].includes(language))return J({error:"Idioma inválido."},400);
+  if(display){
+    const taken=await e.DB.prepare("SELECT id FROM users WHERE id<>? AND (username=? COLLATE NOCASE OR display_name=? COLLATE NOCASE) LIMIT 1").bind(a.u.id,display,display).first();
+    if(taken)return J({error:"Esse nome já está sendo usado por outra conta."},409);
+  }
+  const now=Math.floor(Date.now()/1000);
+  try{
+    await e.DB.prepare("UPDATE users SET display_name=?,bio=?,profile_note=?,private_note=?,preferred_language=?,updated_at=? WHERE id=?")
+      .bind(display,bio,note,privateNote,language,now,a.u.id).run();
+  }catch(err){
+    if(String(err).includes("DISPLAY_NAME_TAKEN")||String(err).includes("UNIQUE"))return J({error:"Esse nome já está sendo usado por outra conta."},409);
+    throw err;
+  }
+  const updated=await e.DB.prepare("SELECT * FROM users WHERE id=?").bind(a.u.id).first();
+  return J({ok:true,user:PUB(updated),private_note:updated.private_note||""});
+}
+if(p==="/api/profile/public"&&r.method==="GET"){
+  if(!a)return J({error:"Faça login."},401);
+  const name=String(new URL(r.url).searchParams.get("username")||"").trim();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(name))return J({error:"Nome de usuário inválido."},400);
+  const player=await e.DB.prepare("SELECT id,username,display_name,bio,profile_note,avatar,dark_points,xp,level,created_at,last_seen_at FROM users WHERE username=? COLLATE NOCASE").bind(name).first();
+  if(!player)return J({error:"Jogador não encontrado."},404);
+  return J({user:PUB(player)});
+}
 if(p==="/api/profile/avatar"&&r.method==="POST"){
   if(!a)return J({error:"Faça login."},401);
   const b=await r.json(),avatar=String(b.avatar||"");
@@ -174,9 +217,9 @@ if(p==="/api/profile/event"&&r.method==="POST"){if(!a)return J({error:"Faça log
 if(p==="/api/friends"&&r.method==="GET"){
   if(!a)return J({error:"Faça login."},401);
   const [f,i,o]=await Promise.all([
-    e.DB.prepare("SELECT u.username,u.avatar,u.dark_points,u.last_seen_at,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='accepted' AND EXISTS(SELECT 1 FROM friends r WHERE r.user_id=u.id AND r.friend_id=f.user_id AND r.status='accepted') AND NOT EXISTS(SELECT 1 FROM friend_blocks b WHERE (b.blocker_id=f.user_id AND b.blocked_id=f.friend_id) OR (b.blocker_id=f.friend_id AND b.blocked_id=f.user_id)) ORDER BY u.username COLLATE NOCASE").bind(a.u.id).all(),
-    e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.user_id WHERE f.friend_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all(),
-    e.DB.prepare("SELECT u.username,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all()
+    e.DB.prepare("SELECT u.username,u.display_name,u.bio,u.profile_note,u.avatar,u.dark_points,u.last_seen_at,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='accepted' AND EXISTS(SELECT 1 FROM friends r WHERE r.user_id=u.id AND r.friend_id=f.user_id AND r.status='accepted') AND NOT EXISTS(SELECT 1 FROM friend_blocks b WHERE (b.blocker_id=f.user_id AND b.blocked_id=f.friend_id) OR (b.blocker_id=f.friend_id AND b.blocked_id=f.user_id)) ORDER BY u.username COLLATE NOCASE").bind(a.u.id).all(),
+    e.DB.prepare("SELECT u.username,u.display_name,f.created_at FROM friends f JOIN users u ON u.id=f.user_id WHERE f.friend_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all(),
+    e.DB.prepare("SELECT u.username,u.display_name,f.created_at FROM friends f JOIN users u ON u.id=f.friend_id WHERE f.user_id=? AND f.status='pending' ORDER BY f.created_at DESC LIMIT 50").bind(a.u.id).all()
   ]);
   return J({friends:f.results||[],incoming_requests:i.results||[],outgoing_requests:o.results||[]});
 }
