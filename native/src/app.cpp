@@ -406,7 +406,7 @@ void App::drawCapturedPage(const std::string& key){
   const auto items=pageItems();int count=0;for(const auto& source:items)if(source.system=="GBA"||source.system=="PS1")++count;
   fill(430,120,198,22,{20,22,18,235});text("CATÁLOGO: "+std::to_string(count)+" JOGOS",440,125,9,{220,75,54,255},small_);
   const auto& hotspots=pageInfo["hotspots"].items();
-  for(std::size_t i=hotspots.size();i<items.size();++i){const auto box=capturedRect(key,static_cast<int>(i));const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);if(y>=454)break;if(y+h<=118)continue;fill(x,y,w,h,{19,23,20,240});outline(x,y,w,h,{64,72,59,255});fill(x,y,w,5,{220,75,54,255});text(items[i].title.substr(0,30),x+9,y+18,WHITE,small_);text(items[i].category.substr(0,28),x+9,y+46,MUTED,small_);text(items[i].format+" · "+std::to_string(items[i].size/1024)+" KB",x+9,y+74,GREEN,small_);}
+  for(std::size_t i=hotspots.size();i<items.size();++i){const auto box=capturedRect(key,static_cast<int>(i));const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);if(y>=480)break;if(y+h<=118)continue;fill(x,y,w,h,{19,23,20,240});outline(x,y,w,h,{64,72,59,255});fill(x,y,w,5,{220,75,54,255});text(items[i].title.substr(0,30),x+9,y+18,WHITE,small_);text(items[i].category.substr(0,28),x+9,y+46,MUTED,small_);text(items[i].format+" · "+std::to_string(items[i].size/1024)+" KB",x+9,y+74,GREEN,small_);}
  }
  if(page_==Page::Ports){
   const auto items=pageItems();const auto& hotspots=pageInfo["hotspots"].items();
@@ -415,7 +415,7 @@ void App::drawCapturedPage(const std::string& key){
  const auto& hotspots=pageInfo["hotspots"].items();const int itemCount=static_cast<int>(pageItems().size());const int count=(key=="home"||key=="streaming")?static_cast<int>(hotspots.size()):itemCount;
  if(selected_>=0&&selected_<count){
   const auto box=capturedRect(key,selected_);const int x=static_cast<int>(box[0]),y=static_cast<int>(box[1]-backgroundScroll_+118),w=static_cast<int>(box[2]),h=static_cast<int>(box[3]);
-  SDL_Rect clip{0,118,640,336};SDL_RenderSetClipRect(renderer_,&clip);outline(x,y,w,h,{220,75,54,255});SDL_Rect inner{x+2,y+2,w-4,h-4};outline(inner.x,inner.y,inner.w,inner.h,{245,241,230,210});SDL_RenderSetClipRect(renderer_,nullptr);
+  SDL_Rect clip{0,118,640,362};SDL_RenderSetClipRect(renderer_,&clip);outline(x,y,w,h,{220,75,54,255});SDL_Rect inner{x+2,y+2,w-4,h-4};outline(inner.x,inner.y,inner.w,inner.h,{245,241,230,210});SDL_RenderSetClipRect(renderer_,nullptr);
  }
 }
 void App::drawLogin(){
@@ -431,10 +431,6 @@ void App::drawMain(){
  if(page_==Page::Home||page_==Page::Roms||page_==Page::Ports||page_==Page::Streaming){
   const std::string key=page_==Page::Home?"home":page_==Page::Roms?"roms":page_==Page::Ports?"retro":"streaming";
   drawCapturedPage(key);
-  fill(0,454,640,26,{8,10,12,235});
-  text("B CONFIRMAR   A VOLTAR   L1/R1 NAVEGAR   START+SELECT SAIR",10,461,{208,216,203,255},small_);
-  text(status_.substr(0,34),432,461,{220,75,54,255},small_);
-  if(keyboard_.isOpen())keyboard_.render(renderer_,small_);
   return;
  }
  fill(0,0,640,480,BG);fill(0,0,640,54,{9,13,18,255});text("DARKZ",17,9,GREEN,big_);text("HRZ STORE",100,16,WHITE,small_);text(displayName_.empty()?(offline_?"OFFLINE":"VISITANTE"):displayName_,425,18,WHITE,small_);fill(0,54,146,400,{10,14,19,255});fill(145,54,1,400,LINE);

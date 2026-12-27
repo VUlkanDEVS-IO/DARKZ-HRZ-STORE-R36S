@@ -5,7 +5,8 @@
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
-#include <array>\n#include <atomic>
+#include <array>
+#include <atomic>
 #include <cstdint>
 #include <map>
 #include <mutex>
@@ -32,6 +33,7 @@ private:
  void openDestinationChooser();void chooseDestination();void prepareRomDownload();void startRomDownload();void finishRomDownload();void updateGamelist(const std::string& folder,const std::string& filename,const std::string& title);bool isInsideRomRoot(const std::string& path)const;
  void handle(const InputEvent&);void activate();void back();void setPage(Page);std::string pageTitle(Page)const;std::string pageHint(Page)const;std::vector<Item> pageItems()const;
  void runNetwork(const std::string&,const std::string& ssid={},const std::string& pass={});std::string runScript(const std::string&,const std::vector<std::string>&,const std::string&);
- void draw();void drawLogin();void drawMain();void drawModal();void drawCapturedPage(const std::string& key);void drawCapturedNavigation();\n std::array<double,4> capturedRect(const std::string& key,int index)const;void keepCapturedVisible();void moveCaptured(Action action);SDL_Texture* texture(const std::string& path);void imageRegion(const std::string& path,const SDL_Rect& source,const SDL_Rect& destination);void text(const std::string&,int,int,SDL_Color,TTF_Font* f=nullptr);void fill(int,int,int,int,SDL_Color);void outline(int,int,int,int,SDL_Color);void image(const std::string&,int,int,int,int);
+ void draw();void drawLogin();void drawMain();void drawModal();void drawCapturedPage(const std::string& key);void drawCapturedNavigation();
+ std::array<double,4> capturedRect(const std::string& key,int index)const;void keepCapturedVisible();void moveCaptured(Action action);SDL_Texture* texture(const std::string& path);void imageRegion(const std::string& path,const SDL_Rect& source,const SDL_Rect& destination);void text(const std::string&,int,int,SDL_Color,TTF_Font* f=nullptr);void fill(int,int,int,int,SDL_Color);void outline(int,int,int,int,SDL_Color);void image(const std::string&,int,int,int,int);
 };
 }
