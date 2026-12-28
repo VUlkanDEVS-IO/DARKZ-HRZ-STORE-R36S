@@ -675,7 +675,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  <div class="hub-nav" aria-hidden="true"></div>
  <div class="hub-actions">
   <div class="hub-device"><i></i><span>R36S / WEB</span></div>
-  <button class="hub-search" data-page="retro" aria-label="Pesquisar ports">⌕</button>
+  <button class="hub-search" data-page="retro" aria-label="Search ports">⌕</button>
   <button class="profile account-trigger" id="accountButton" type="button">
    <span class="account-glyph" id="accountGlyph">D</span>
    <span class="hub-account-copy"><strong id="accountName">LOGIN</strong><small id="accountStatus">DARK LOGIN / SIGN IN</small></span>
@@ -739,7 +739,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  <div class="page-head"><div><div class="eyebrow">01 / ROM COLLECTION</div><h1>Retro-Game Library</h1><p>Download your collection on PC or send games directly to your R36S.</p></div><span class="device-pill">PC DOWNLOAD / R36S INSTALL</span></div>
  <div class="rom-archive-hero"><div class="rom-archive-copy"><span class="rh-kicker">DARKZ / PERSONAL ROM COLLECTION</span><h2>YOUR GAMES.<br><em>READY TO PLAY.</em></h2><p>Download games to your computer or install them directly on a connected R36S. Game artwork is applied automatically during installation.</p></div><div class="rom-archive-state"><span class="rom-live-dot"></span><b id="romArchiveState">CONSULTANDO FONTES</b><strong id="romTotalCount">—</strong><small>ARQUIVOS CATALOGADOS</small></div></div>
  <div class="rom-source-grid" id="romSourceCards"><div class="rom-source-card">Loading GBA catalog…</div><div class="rom-source-card">Loading PS1 catalog…</div></div>
- <div class="rom-toolbar"><div><span class="rh-kicker">GAMES / DOWNLOAD</span><h2>Game Library</h2></div><div class="rom-controls"><input id="romSearch" type="search" placeholder="Pesquisar jogo…"><div id="romFilters" class="rom-filter-group"><button class="active" data-rom-filter="all">ALL</button><button data-rom-filter="GBA">GBA</button><button data-rom-filter="PS1">PS1</button></div></div></div>
+ <div class="rom-toolbar"><div><span class="rh-kicker">GAMES / DOWNLOAD</span><h2>Game Library</h2></div><div class="rom-controls"><input id="romSearch" type="search" placeholder="Search games…"><div id="romFilters" class="rom-filter-group"><button class="active" data-rom-filter="all">ALL</button><button data-rom-filter="GBA">GBA</button><button data-rom-filter="PS1">PS1</button></div></div></div>
  <div class="rom-result-line"><span id="romResults">LOADING CATALOG…</span><span>DOWNLOAD TO PC / INSTALL ON R36S</span></div>
  <div class="rom-game-grid" id="romGameGrid"><div class="rom-empty-state">Consultando metadados do Internet Archive…</div></div>
  <div class="rom-load-more-wrap"><button class="btn" id="romLoadMore" hidden>CARREGAR MAIS</button></div>
@@ -749,7 +749,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
 <section class="page" id="device-center">
  <div class="page-head"><div><div class="eyebrow">DARKZ DEVICE CENTER / BUILD 017</div><h1>R36S SD Manager</h1><p>Scan your SD card structure and review games and ports before installing.</p></div><span class="device-pill">READ-ONLY SCAN</span></div>
  <div class="device-center-hero">
-  <article class="dc-panel"><span class="dc-kicker">01 / CONECTE SEU CARTÃO</span><h2>YOUR R36S.<br>Your card. Your controls.</h2><p>Insert your SD card into the computer and select the drive's root folder. Your browser will inspect file names, folders, and sizes only. Nothing is uploaded or modified.</p><div class="dc-actions"><button class="btn primary" id="dcChooseFolder">SELECT SD CARD</button><button class="btn" id="dcClear">CLEAR SCAN</button><input id="dcFolderInput" type="file" webkitdirectory directory multiple></div><div class="dc-status" id="dcStatus" style="margin-top:18px"><i></i> WAITING FOR SELECTION</div></article>
+  <article class="dc-panel"><span class="dc-kicker">01 / CONNECT YOUR SD CARD</span><h2>YOUR R36S.<br>Your card. Your controls.</h2><p>Insert your SD card into the computer and select the drive's root folder. Your browser will inspect file names, folders, and sizes only. Nothing is uploaded or modified.</p><div class="dc-actions"><button class="btn primary" id="dcChooseFolder">SELECT SD CARD</button><button class="btn" id="dcClear">CLEAR SCAN</button><input id="dcFolderInput" type="file" webkitdirectory directory multiple></div><div class="dc-status" id="dcStatus" style="margin-top:18px"><i></i> WAITING FOR SELECTION</div></article>
   <article class="dc-panel"><span class="dc-kicker">DEVICE IDENTITY</span><h2 id="dcRootName">No card selected</h2><p id="dcScanSummary">Your browser only reads the folder you explicitly select.</p><div class="dc-progress"><i id="dcReadProgress"></i></div><small style="color:#91a18f">LOCAL SCAN / NO UPLOAD</small></article>
  </div>
  <div class="dc-stat-grid">
@@ -768,28 +768,28 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  </div>
  <div class="rh-notice"><b>Integration pending:</b> the services and streaming engine are not connected in this build yet. This page is a product framework; it does not display fake sessions or claim that a provider is working.</div>
 </section>
-<section class="page" id="store"><div class="page-head"><div><div class="eyebrow">DARKZ MARKETPLACE</div><h1>Marketplace</h1><p>A growing collection.</p></div><span class="device-pill">DEMO CATALOG</span></div><div class="rh-source-links"><a href="https://jashyoyo94-del.github.io/retro-horizon-ports-/" target="_blank" rel="noopener noreferrer">ORIGINAL CATALOG ↗</a><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener noreferrer">PORTS CHANNEL ↗</a><a class="rh-discord-join" href="https://discord.gg/sFnVPsZaAM" target="_blank" rel="noopener noreferrer" aria-label="Join the Retro Horizon Discord community">JOIN RETRO HORIZON DISCORD ↗</a></div><div class="catalog-tools"><input class="searchbox" id="storeSearch" placeholder="Pesquisar jogos e ports..."><select class="filter" id="category"><option value="all">Todas as categorias</option><option>Party</option><option>Aventura</option><option>Ação</option></select></div><div class="games-grid" id="storeGames"></div></section>
-<section class="page" id="search"><div class="page-head"><div><div class="eyebrow">FIND YOUR NEXT EXPERIENCE</div><h1>Pesquisar</h1><p>Busque pelo nome ou categoria.</p></div></div><input class="searchbox" style="width:100%;margin-bottom:18px" id="globalSearch" placeholder="O que vamos jogar?"><div class="games-grid" id="searchGames"></div></section>
+<section class="page" id="store"><div class="page-head"><div><div class="eyebrow">DARKZ MARKETPLACE</div><h1>Marketplace</h1><p>A growing collection.</p></div><span class="device-pill">DEMO CATALOG</span></div><div class="rh-source-links"><a href="https://jashyoyo94-del.github.io/retro-horizon-ports-/" target="_blank" rel="noopener noreferrer">ORIGINAL CATALOG ↗</a><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener noreferrer">PORTS CHANNEL ↗</a><a class="rh-discord-join" href="https://discord.gg/sFnVPsZaAM" target="_blank" rel="noopener noreferrer" aria-label="Join the Retro Horizon Discord community">JOIN RETRO HORIZON DISCORD ↗</a></div><div class="catalog-tools"><input class="searchbox" id="storeSearch" placeholder="Search games and ports..."><select class="filter" id="category"><option value="all">Todas as categorias</option><option>Party</option><option>Aventura</option><option>Action</option></select></div><div class="games-grid" id="storeGames"></div></section>
+<section class="page" id="search"><div class="page-head"><div><div class="eyebrow">FIND YOUR NEXT EXPERIENCE</div><h1>Search</h1><p>Busque pelo nome ou categoria.</p></div></div><input class="searchbox" style="width:100%;margin-bottom:18px" id="globalSearch" placeholder="O que vamos jogar?"><div class="games-grid" id="searchGames"></div></section>
 <section class="page" id="library"><div class="page-head"><div><div class="eyebrow">YOUR PERSONAL COLLECTION</div><h1>My Collection</h1><p>Your favorite ports in one place.</p></div><span class="device-pill" id="libCount">0 ITENS</span></div><div class="games-grid" id="libraryGames"></div></section>
 <section class="page" id="downloads"><div class="page-head"><div><div class="eyebrow">DOWNLOAD CENTER</div><h1>Downloads</h1><p>Official handheld package and items added to your queue.</p></div><button class="btn" id="clearDownloads">Clear queue</button></div><div class="download-release"><div><h3>DARKZ HRZ STORE / DARK LOGIN / R36S</h3><p>DARK LOGIN · Pacote ZIP servido pelo servidor DARKZ · Build 017</p></div><a class="btn primary" href="/downloads/DARKZ-HRZ-STORE-R36S.zip" download>DOWNLOAD ZIP</a></div><div class="panel" id="downloadList"></div></section>
 <section class="page" id="community">
  <div class="chat-app-shell">
   <aside class="chat-inbox">
-   <div class="chat-inbox-heading"><div><span class="chat-overline">DARKZ SOCIAL NETWORK</span><h1>Messages</h1><p>Converse. Jogue. Conecte.</p></div><button class="chat-icon-btn" id="communityRefresh" title="Atualizar">↻</button></div>
+   <div class="chat-inbox-heading"><div><span class="chat-overline">DARKZ SOCIAL NETWORK</span><h1>Messages</h1><p>Converse. Jogue. Conecte.</p></div><button class="chat-icon-btn" id="communityRefresh" title="Refresh">↻</button></div>
    <div class="chat-self-card">
-    <img id="chatSelfAvatar" src="assets/darkz-mark.png" alt="Sua foto">
-    <div class="chat-self-copy"><b id="chatSelfName">DARK USER</b><small><i class="chat-online-dot"></i> Sua conta DARK LOGIN</small></div>
+    <img id="chatSelfAvatar" src="assets/darkz-mark.png" alt="Your photo">
+    <div class="chat-self-copy"><b id="chatSelfName">DARK USER</b><small><i class="chat-online-dot"></i> Your DARK LOGIN account</small></div>
     <div class="chat-self-points"><b id="chatDarkPoints">0</b><small>DARK POINTS</small></div>
    </div>
    <div class="chat-profile-tools"><button type="button" id="chatAvatarPick">＋ Profile photo</button></div>
-   <label class="chat-search"><span>⌕</span><input id="chatSearchInput" type="search" placeholder="Search conversa..." autocomplete="off"></label>
+   <label class="chat-search"><span>⌕</span><input id="chatSearchInput" type="search" placeholder="Search conversations..." autocomplete="off"></label>
    <div class="chat-list-heading"><span>CONVERSAS</span><small id="chatDirectCount">0</small></div>
    <div id="chatDirectList" class="chat-contact-list"><div class="chat-list-empty">Sign in to DARK LOGIN to load your conversations.</div></div>
    <div class="chat-list-heading chat-groups-heading"><span>GRUPOS</span><button type="button" id="createGroupOpen">＋ NOVO</button></div>
    <div id="chatGroupList" class="chat-contact-list chat-group-list"><div class="chat-list-empty">Your groups will appear here.</div></div>
-   <button type="button" id="chatBlockedOpen" class="chat-blocked-open">⊘ CONTAS BLOQUEADAS <span id="blockedCount">0</span></button>
+   <button type="button" id="chatBlockedOpen" class="chat-blocked-open">⊘ BLOCKED ACCOUNTS <span id="blockedCount">0</span></button>
    <details class="chat-social-tools">
-    <summary>Friends, pedidos e privacidade</summary>
+    <summary>Friends, requests, and privacy</summary>
     <div class="chat-add-friend"><input id="communityFriendUsername" maxlength="20" placeholder="Username"><button class="btn primary" id="communityAddFriend" type="button">SEND REQUEST</button></div>
     <div id="communityFriendRequests" class="social-requests"><div class="empty">Sign in to DARK LOGIN to view your requests.</div></div>
     <div class="chat-accepted-friends" id="communityFriendList"></div>
@@ -798,22 +798,22 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   </aside>
   <main class="chat-room">
    <header class="chat-room-header">
-    <button type="button" class="chat-room-person" id="chatPeerProfile" title="Abrir perfil do jogador" aria-haspopup="dialog">
+    <button type="button" class="chat-room-person" id="chatPeerProfile" title="Open player profile" aria-haspopup="dialog">
      <img id="chatPeerAvatar" src="assets/darkz-mark.png" alt="">
      <span><b id="chatPeerName">Select a conversation</b><small id="chatPeerPresence">Your private messages will appear here</small></span><i class="chat-profile-chevron">↗</i>
     </button>
     <div class="chat-room-actions">
      <button class="chat-icon-btn" id="blockChatFriend" type="button" title="Bloquear" disabled>⊘</button>
-     <button class="chat-icon-btn" id="removeChatFriend" type="button" title="Remover amigo" disabled>−</button>
+     <button class="chat-icon-btn" id="removeChatFriend" type="button" title="Remove friend" disabled>−</button>
      <button class="chat-icon-btn" id="chatInfoToggle" type="button" title="Detalhes">ⓘ</button>
     </div>
-    <select id="chatFriend" class="filter" aria-label="Escolher amigo" hidden><option value="">Select a friend</option></select>
+    <select id="chatFriend" class="filter" aria-label="Choose a friend" hidden><option value="">Select a friend</option></select>
    </header>
    <div class="chat-security-strip"><span>◈</span> Private conversations • DARKZ protection enabled <small id="chatStatus">Sign in to DARK LOGIN to get started.</small></div>
    <div id="chatMessages" class="chat-messages chat-message-feed" role="log" aria-live="polite" aria-relevant="additions"><div class="chat-welcome"><div class="chat-welcome-icon">D</div><h2>Your space. Your community.</h2><p>Choose a conversation or create a group to get started.</p></div></div>
    <div id="reportComposer" class="report-composer" hidden><label for="reportReason">Report reason</label><select id="reportReason" class="filter"><option value="spam">Spam ou flood</option><option value="harassment">Harassment or threat</option><option value="inappropriate">Inappropriate content</option><option value="suspicious_link">Link suspeito</option><option value="other">Outro motivo</option></select><div class="chat-actions"><button class="btn primary" id="reportSubmit" type="button">SUBMIT REPORT</button><button class="btn" id="reportCancel" type="button">CANCELAR</button></div></div>
    <form id="chatForm" class="chat-compose chat-composer-modern">
-    <div class="chat-compose-tools"><button type="button" id="emojiToggle" title="Inserir emoji">☺ EMOJI</button><button type="button" id="gifToggle" title="Enviar GIF">GIF</button><span>Enter envia · Shift + Enter quebra linha</span></div>
+    <div class="chat-compose-tools"><button type="button" id="emojiToggle" title="Inserir emoji">☺ EMOJI</button><button type="button" id="gifToggle" title="Send GIF">GIF</button><span>Enter envia · Shift + Enter quebra linha</span></div>
     <div class="chat-compose-input"><textarea id="chatInput" maxlength="300" rows="1" autocomplete="off" placeholder="Write a message..." aria-label="Message" disabled></textarea><button class="chat-send-btn" type="submit" aria-label="Send message" disabled>➤</button></div>
    </form>
    <div id="emojiPicker" class="emoji-picker" hidden><div class="emoji-picker-head"><b>EMOJIS</b><button type="button" id="emojiClose" class="chat-icon-btn">×</button></div><div id="emojiGrid" class="emoji-grid"></div></div>
@@ -821,7 +821,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   </main>
   <aside class="chat-details-panel" id="chatInfoPanel">
    <div class="chat-details-heading"><span>DETALHES</span><span class="chat-details-live">DARKZ / LIVE</span></div>
-   <div class="chat-info-person"><img id="chatInfoAvatar" src="assets/darkz-mark.png" alt=""><h3 id="chatInfoName">DARKZ SOCIAL</h3><p id="chatInfoStatus">Selecione uma pessoa ou grupo.</p></div>
+   <div class="chat-info-person"><img id="chatInfoAvatar" src="assets/darkz-mark.png" alt=""><h3 id="chatInfoName">DARKZ SOCIAL</h3><p id="chatInfoStatus">Select a person or group.</p></div>
    <div class="chat-info-stat"><span>DARK POINTS</span><b id="chatInfoPoints">—</b></div>
    <div class="chat-info-stat"><span>STATUS</span><b id="chatInfoOnline">—</b></div>
    <div class="chat-info-section"><b id="chatInfoMembersTitle">About this conversation</b><div id="chatInfoMembers" class="chat-member-list"><p>Private messages are available between accepted friends.</p></div></div>
@@ -829,7 +829,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   </aside>
  </div>
  <div id="chatBlockedDialog" class="chat-dialog-backdrop" hidden><div class="chat-dialog-card chat-blocked-dialog"><button type="button" id="chatBlockedClose" class="chat-dialog-close">×</button><span class="chat-overline">DARKZ SOCIAL / PRIVACY</span><h2>Blocked accounts</h2><p>These accounts cannot message you. Unblock an account to allow new friend requests.</p><div id="blockedUsers" class="blocked-account-list"><small>Loading blocked accounts…</small></div><div class="chat-dialog-actions"><button type="button" id="chatBlockedDone" class="primary">DONE</button></div></div></div>
- <div id="chatGroupDialog" class="chat-dialog-backdrop" hidden><div class="chat-dialog-card"><button type="button" id="chatGroupClose" class="chat-dialog-close">×</button><span class="chat-overline">DARKZ SOCIAL / GROUPS</span><h2>Create group</h2><p>Choose a name and invite friends who have already accepted your request.</p><label for="chatGroupName">Group name</label><input id="chatGroupName" maxlength="32" placeholder="Ex.: Squad de sexta"><div class="chat-group-friends-title">ESCOLHER PARTICIPANTES</div><div id="chatGroupFriendChoices" class="chat-group-friend-choices"><small>Loading friends…</small></div><div class="chat-dialog-actions"><button type="button" id="chatGroupCancel">CANCELAR</button><button type="button" id="chatCreateGroup" class="primary">CRIAR GRUPO</button></div><small class="chat-dialog-footnote">You will own this group. Maximum 12 participants.</small></div></div>
+ <div id="chatGroupDialog" class="chat-dialog-backdrop" hidden><div class="chat-dialog-card"><button type="button" id="chatGroupClose" class="chat-dialog-close">×</button><span class="chat-overline">DARKZ SOCIAL / GROUPS</span><h2>Create group</h2><p>Choose a name and invite friends who have already accepted your request.</p><label for="chatGroupName">Group name</label><input id="chatGroupName" maxlength="32" placeholder="Ex.: Squad de sexta"><div class="chat-group-friends-title">ESCOLHER PARTICIPANTES</div><div id="chatGroupFriendChoices" class="chat-group-friend-choices"><small>Loading friends…</small></div><div class="chat-dialog-actions"><button type="button" id="chatGroupCancel">CANCELAR</button><button type="button" id="chatCreateGroup" class="primary">CREATE GROUP</button></div><small class="chat-dialog-footnote">You will own this group. Maximum 12 participants.</small></div></div>
  
 
 </section>
@@ -841,16 +841,16 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <small id="friendsStatus" aria-live="polite" data-i18n="friends.pendingHint">Requests must be accepted before starting a private conversation.</small>
  </div>
  <div class="friends-page-grid">
-  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow" data-i18n="friends.network">YOUR NETWORK</span><h2 data-i18n="friends.mine">My friends</h2></div><b id="friendsCount">0</b></div><div id="friendsGrid" class="friends-grid"><div class="empty">Entre no DARK LOGIN para carregar seus amigos.</div></div></section>
-  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow" data-i18n="friends.requests">REQUESTS</span><h2 data-i18n="friends.requestsTitle">Friend requests</h2></div></div><div id="friendsRequestsList" class="friends-requests-list"><div class="empty">Entre no DARK LOGIN para ver seus pedidos.</div></div></section>
+  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow" data-i18n="friends.network">YOUR NETWORK</span><h2 data-i18n="friends.mine">My friends</h2></div><b id="friendsCount">0</b></div><div id="friendsGrid" class="friends-grid"><div class="empty">Sign in to DARK LOGIN to load your friends.</div></div></section>
+  <section class="panel"><div class="friends-section-head"><div><span class="eyebrow" data-i18n="friends.requests">REQUESTS</span><h2 data-i18n="friends.requestsTitle">Friend requests</h2></div></div><div id="friendsRequestsList" class="friends-requests-list"><div class="empty">Sign in to DARK LOGIN to view your requests.</div></div></section>
  </div>
 </section>
-<section class="page" id="settings"><div class="page-head"><div><div class="eyebrow">CUSTOMIZE YOUR EXPERIENCE</div><h1>Settings</h1><p>Customize your dashboard experience.</p></div><button class="btn" id="reset">Restore defaults</button></div><div class="settings-layout"><div class="panel settings-tabs"><button class="active" data-tab="general">Preferências</button><button data-tab="chat">Chat</button><button data-tab="appearance">Aparência</button><button data-tab="language">Language</button><button data-tab="account">Account</button><button data-tab="controls">Controls</button><button data-tab="network">Network</button><button data-tab="storage">Storage</button><button data-tab="system">System</button></div><div class="panel" id="settingPanel"></div></div></section>
+<section class="page" id="settings"><div class="page-head"><div><div class="eyebrow">CUSTOMIZE YOUR EXPERIENCE</div><h1>Settings</h1><p>Customize your dashboard experience.</p></div><button class="btn" id="reset">Restore defaults</button></div><div class="settings-layout"><div class="panel settings-tabs"><button class="active" data-tab="general">Preferences</button><button data-tab="chat">Chat</button><button data-tab="appearance">Appearance</button><button data-tab="language">Language</button><button data-tab="account">Account</button><button data-tab="controls">Controls</button><button data-tab="network">Network</button><button data-tab="storage">Storage</button><button data-tab="system">System</button></div><div class="panel" id="settingPanel"></div></div></section>
 <section class="page" id="about"><div class="page-head"><div><div class="eyebrow">ABOUT THE PLATFORM</div><h1>DARKZ HRZ STORE</h1><p>A port hub for R36S and the web.</p></div></div><div class="panel" style="text-align:center;padding:45px"><img class="team-emblem" src="assets/darkz-logo.png" alt="DARKZ"><h1 style="letter-spacing:4px">DARKZ <span style="color:#aeb4c0">XX</span> HRZ</h1><p class="muted">PLAY YOUR OWN WAY.</p><p class="muted">Build 017 · DARK LOGIN with user accounts, DARK POINTS, friends, and synced achievements. Full R36S integration is still evolving.</p></div></section>
 <section class="page" id="achievements">
- <div class="page-head"><div><div class="eyebrow">DARKZ REWARDS / PLAYER PROGRESSION</div><h1>Achievements</h1><p>Marcos desbloqueados pelas suas atividades reais na biblioteca.</p></div><button class="btn" id="achievementRefresh">REFRESH PROGRESS</button></div>
+ <div class="page-head"><div><div class="eyebrow">DARKZ REWARDS / PLAYER PROGRESSION</div><h1>Achievements</h1><p>Milestones unlocked by your real activity in the library.</p></div><button class="btn" id="achievementRefresh">REFRESH PROGRESS</button></div>
  <div class="achievement-overview"><div class="achievement-level"><span class="achievement-kicker">DARKZ PLAYER LEVEL</span><strong id="achievementLevel">LVL 01</strong><small id="achievementXP">100 XP · PRIMEIRO PASSO</small><div class="achievement-xp"><i id="achievementXPBar"></i></div><span id="achievementXPNext">Next level: 250 XP</span></div><div class="achievement-stat"><span>▣</span><b id="statUnlocked">0 / 8</b><small>ACHIEVEMENTS</small></div><div class="achievement-stat"><span>⌁</span><b id="statDownloads">0</b><small>ROM DOWNLOADS</small></div><div class="achievement-stat"><span>♧</span><b id="statDevices">0</b><small>R36S CONECTADO</small></div></div>
- <div class="achievement-section-head"><div><span class="eyebrow">YOUR TROPHY CASE</span><h2>Galeria de conquistas</h2></div><span class="device-pill" id="achievementProgress">0% COMPLETE</span></div>
+ <div class="achievement-section-head"><div><span class="eyebrow">YOUR TROPHY CASE</span><h2>Achievement Gallery</h2></div><span class="device-pill" id="achievementProgress">0% COMPLETE</span></div>
  <div class="achievement-grid" id="achievementGrid"><div class="empty">Loading your progress…</div></div>
  <div class="achievement-footnote">Achievements are recorded on your DARKZ profile and synced with your browser session. Activities you have not completed are not counted.</div>
 </section>
@@ -867,8 +867,8 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
    <div class="rh-count"><strong id="rh-count-total">61</strong><small>Total entries</small></div>
   </div>
  </div>
- <div class="ports-archive-panel" id="portsArchivePanel"><div><span class="rh-kicker">DARKZ / USER-OWNED ZIP SOURCE</span><b>DARKZ PORTS ARCHIVE</b><small id="portsArchiveMessage">Aguardando o link do diretório ZIP que você vai criar.</small></div><span class="ports-archive-state">NOT CONNECTED</span></div>
- <div class="rh-searchrow"><input id="rh-search" class="rh-search" placeholder="Search jogo, gênero ou plataforma..." autocomplete="off"><span class="device-pill" id="rh-results">61 ENTRADAS</span></div>
+ <div class="ports-archive-panel" id="portsArchivePanel"><div><span class="rh-kicker">DARKZ / USER-OWNED ZIP SOURCE</span><b>DARKZ PORTS ARCHIVE</b><small id="portsArchiveMessage">Waiting for the ZIP directory link you plan to provide.</small></div><span class="ports-archive-state">NOT CONNECTED</span></div>
+ <div class="rh-searchrow"><input id="rh-search" class="rh-search" placeholder="Search by game, genre, or platform..." autocomplete="off"><span class="device-pill" id="rh-results">61 ENTRADAS</span></div>
  <div class="rh-filters">
   <button class="rh-filter active" data-rh-filter="all">ALL</button>
   <button class="rh-filter" data-rh-filter="working">WORKING / LISTADOS</button>
@@ -878,22 +878,22 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  </div>
  <div class="rh-results">ENTRIES FROM THE HRZ LIST AND SHARED ROADMAP</div>
  <div class="rh-grid" id="rh-grid"></div>
- <div class="rh-notice"><b>Important:</b> o catálogo público não fornece downloads diretos para as entradas acima (“NO DOWNLOAD” no cartão original). Os links desta seção levam à fonte ou ao canal de anúncios, nunca a um arquivo inventado. “Community listed” não é confirmação de suporte, autoria ou compatibilidade do HRZ.</div>
+ <div class="rh-notice"><b>Important:</b> The public catalog does not provide direct downloads for the entries above (“NO DOWNLOAD” on the original cards). Links in this section lead to the source or announcement channel, never to an invented file. “Community listed” does not confirm HRZ support, authorship, or compatibility.</div>
  <section class="rh-section">
   <div class="rh-section-head"><div><h2>Announced Roadmap</h2><p>Member milestones — announced projects, not released builds.</p></div></div>
   <div class="rh-roadmap">
-   <article class="rh-milestone"><small>1.000 MEMBROS</small><b>GTA III Android</b><p>Next major project announced in the December 21, 2026 roadmap.</p></article>
-   <article class="rh-milestone"><small>1.500 MEMBROS</small><b>Community Port Request</b><p>The community chooses the next request. The announcement did not name a specific game.</p></article>
-   <article class="rh-milestone"><small>2.000 MEMBROS</small><b>Goat Simulator</b><p>Project announced for Linux handhelds.</p></article>
-   <article class="rh-milestone"><small>2.500 MEMBROS</small><b>GTA: Vice City Stories</b><p>Project announced for R36S and other Linux handhelds.</p></article>
+   <article class="rh-milestone"><small>1,000 MEMBERS</small><b>GTA III Android</b><p>Next major project announced in the December 21, 2026 roadmap.</p></article>
+   <article class="rh-milestone"><small>1,500 MEMBERS</small><b>Community Port Request</b><p>The community chooses the next request. The announcement did not name a specific game.</p></article>
+   <article class="rh-milestone"><small>2,000 MEMBERS</small><b>Goat Simulator</b><p>Project announced for Linux handhelds.</p></article>
+   <article class="rh-milestone"><small>2,500 MEMBERS</small><b>GTA: Vice City Stories</b><p>Project announced for R36S and other Linux handhelds.</p></article>
   </div>
  </section>
  <section class="rh-section">
   <div class="rh-section-head"><div><h2>Announcements & Updates</h2><p>News relevant to ports and the catalog.</p></div></div>
   <div class="rh-news">
    <article class="rh-news-item"><small>DEC 20, 2026 · CATALOG</small><h3>Retro Horizon Ports Catalog launched</h3><p>The announcement introduced the public catalog for discovering projects, artwork, and updates. The page notes that projects may be at different stages.</p><a href="https://jashyoyo94-del.github.io/retro-horizon-ports-/" target="_blank" rel="noopener">OPEN CATALOG ↗</a></article>
-   <article class="rh-news-item"><small>21/12/2026 · RELEASE / ROADMAP</small><h3>GTA Vice City released</h3><p>In the roadmap update, HRZ reported that GTA Vice City had already been released. The catalog also lists GTA Vice City Android as working, but does not publish a direct download link.</p><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener">VIEW CHANNEL ANNOUNCEMENT ↗</a></article>
-   <article class="rh-news-item"><small>21/12/2026 · ROADMAP</small><h3>Road to 2500 members</h3><p>GTA III Android, a community-selected port request, Goat Simulator, and GTA Vice City Stories were tied to the 1,000, 1,500, 2,000, and 2,500 member milestones.</p><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener">VER ROADMAP ↗</a></article>
+   <article class="rh-news-item"><small>DEC 21, 2026 · RELEASE / ROADMAP</small><h3>GTA Vice City released</h3><p>In the roadmap update, HRZ reported that GTA Vice City had already been released. The catalog also lists GTA Vice City Android as working, but does not publish a direct download link.</p><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener">VIEW CHANNEL ANNOUNCEMENT ↗</a></article>
+   <article class="rh-news-item"><small>DEC 21, 2026 · ROADMAP</small><h3>Road to 2500 members</h3><p>GTA III Android, a community-selected port request, Goat Simulator, and GTA Vice City Stories were tied to the 1,000, 1,500, 2,000, and 2,500 member milestones.</p><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener">VIEW ROADMAP ↗</a></article>
    <article class="rh-news-item"><small>22/12/2026 · PEDIDO DA COMUNIDADE</small><h3>GTA San Andreas — not confirmed yet</h3><p>It was mentioned as a request because the PortMaster version was reportedly closed and R36SWiki was unavailable. It does not appear as an accepted port in the roadmap announcement you shared.</p><a href="https://discord.com/channels/1509835343493333082/1561998307000193146" target="_blank" rel="noopener">FOLLOW CONFIRMATIONS ↗</a></article>
   </div>
   <div class="rh-request-format"><b>Official port request format:</b> Game Name · Platform / Original Version · Preferred Device · Why would you like this game? · Existing Port or Similar Project · Extra Information. Submitting a request does not guarantee development; only accepted ports appear in <b>#confirmed-ports</b>.</div>
@@ -927,8 +927,8 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
     <div class="auth-form-heading"><h4 id="darkAuthHeading">Create your free account</h4><p id="darkAuthIntro">Choose a username and password. Your profile will be saved in the cloud.</p></div>
     <label for="darkUsername">Username</label>
     <div class="account-name-row"><input id="darkUsername" name="username" maxlength="20" minlength="3" placeholder="Ex.: Player_01" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
-    <label for="darkPassword">Senha</label>
-    <div class="account-name-row auth-password-row"><input id="darkPassword" name="password" type="password" minlength="8" maxlength="128" placeholder="Pelo menos 8 caracteres" autocomplete="new-password" required><button type="button" class="auth-show-password" id="darkShowPassword" aria-label="Mostrar senha">MOSTRAR</button></div>
+    <label for="darkPassword">Password</label>
+    <div class="account-name-row auth-password-row"><input id="darkPassword" name="password" type="password" minlength="8" maxlength="128" placeholder="Pelo menos 8 caracteres" autocomplete="new-password" required><button type="button" class="auth-show-password" id="darkShowPassword" aria-label="Show password">MOSTRAR</button></div>
     <div id="darkConfirmRow">
      <label for="darkConfirmPassword">Confirm your password</label>
      <div class="account-name-row"><input id="darkConfirmPassword" type="password" minlength="8" maxlength="128" placeholder="Enter your password again" autocomplete="new-password"></div>
@@ -953,14 +953,14 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
     <div class="account-device-copy"><span class="account-kicker">DARKZ DEVICE LINK</span><h4 id="accountQRTitle">Your handheld, your library.</h4><p id="accountQRText">Generate the QR code, open the link on a PC or phone, and authorize your R36S. The code is temporary and can only be used once.</p><div class="account-pair-code" id="accountPairCode">------</div><div class="account-device-actions"><button class="account-create" id="createDeviceQR">GERAR QR CODE <span>⌁</span></button><button class="account-copy" id="copyPairLink" disabled>COPIAR LINK</button></div></div>
    </div>
    <div id="accountSummarySection" class="account-summary-row" style="grid-template-columns:repeat(5,minmax(0,1fr))">
-    <div><span>DARK POINTS</span><b id="accountDarkPoints">0 DP</b></div><div><span>FAVORITOS</span><b id="accountFavorites">0</b></div><div><span>DOWNLOADS</span><b id="accountDownloads">0</b></div><div><span>ACHIEVEMENTS</span><b id="accountTrophies">0 / 8</b></div><div><span>AMIGOS</span><b id="accountFriendsCount">0</b></div>
+    <div><span>DARK POINTS</span><b id="accountDarkPoints">0 DP</b></div><div><span>FAVORITOS</span><b id="accountFavorites">0</b></div><div><span>DOWNLOADS</span><b id="accountDownloads">0</b></div><div><span>ACHIEVEMENTS</span><b id="accountTrophies">0 / 8</b></div><div><span>FRIENDS</span><b id="accountFriendsCount">0</b></div>
    </div>
    <div class="account-section-title" id="accountFriendsSection"><span>03</span><div><b>Friends DARKZ</b><small>View friends, open profiles, and continue a conversation.</small></div></div>
    <div class="account-name-row"><input id="friendUsername" maxlength="20" placeholder="Friend's name"><button class="account-create" id="addFriendButton">ADD <span>+</span></button></div>
    <div id="friendList" class="account-local-note">Sign in to DARK LOGIN to view your friends.</div>
    </div>
    <section id="accountTabProfile" class="account-tab-pane" hidden>
-    <div class="account-section-title"><span>01</span><div><b data-i18n="account.profileHeading">Personalizar perfil</b><small data-i18n="account.profileSubtitle">Your public DARKZ player card.</small></div></div>
+    <div class="account-section-title"><span>01</span><div><b data-i18n="account.profileHeading">Customize profile</b><small data-i18n="account.profileSubtitle">Your public DARKZ player card.</small></div></div>
     <div class="account-profile-photo-row"><img id="accountProfileAvatar" src="assets/darkz-mark.png" alt="Your profile photo"><div><b id="accountProfileHandle">@DARK USER</b><small data-i18n="account.profileHint">Your login username never changes. Your public name can be customized.</small><button type="button" class="account-copy" id="accountProfilePhoto" data-i18n="account.changePhoto">CHANGE PHOTO</button></div></div>
     <label class="account-field-label" for="accountDisplayName" data-i18n="account.displayName">Display name</label>
     <input class="account-field-input" id="accountDisplayName" maxlength="24" placeholder="Choose a unique public name" data-i18n-placeholder="account.displayNamePlaceholder">
@@ -985,13 +985,13 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
     <input class="account-field-input" id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" data-i18n-placeholder="account.newPasswordPlaceholder">
     <label class="account-field-label" for="accountConfirmNewPassword" data-i18n="account.confirmPassword">Confirm new password</label>
     <input class="account-field-input" id="accountConfirmNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Digite novamente" data-i18n-placeholder="account.confirmPasswordPlaceholder">
-    <div class="account-form-actions"><button type="button" class="account-create" id="accountChangePassword" data-i18n="account.changePassword">ALTERAR SENHA</button><span id="accountSecurityStatus" class="account-inline-status" aria-live="polite"></span></div>
+    <div class="account-form-actions"><button type="button" class="account-create" id="accountChangePassword" data-i18n="account.changePassword">CHANGE PASSWORD</button><span id="accountSecurityStatus" class="account-inline-status" aria-live="polite"></span></div>
    </section>
    <section id="accountTabPreferences" class="account-tab-pane" hidden>
     <div class="account-section-title"><span>03</span><div><b data-i18n="account.prefHeading">Account preferences</b><small data-i18n="account.prefSubtitle">Language synced with your DARK LOGIN.</small></div></div>
     <label class="account-field-label" for="accountLanguage" data-i18n="account.language">Language</label>
     <select class="account-field-input" id="accountLanguage">
-     <option value="pt-BR">Portuguese (Brazil)</option><option value="en-US">English (United States)</option>
+     <option value="en-US">English (United States)</option>
     </select>
     <p class="account-field-hint" data-i18n="account.languageHint">Your language choice is saved to your account and applied to the main areas of the site.</p>
     <div class="account-form-actions"><button type="button" class="account-create" id="accountSaveLanguage" data-i18n="account.savePreferences">SAVE PREFERENCES</button><span id="accountPreferencesStatus" class="account-inline-status" aria-live="polite"></span></div>
@@ -1015,30 +1015,30 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <div class="public-profile-stats">
    <div><small>DARK POINTS</small><b id="publicProfilePoints">—</b></div>
    <div><small>STATUS</small><b id="publicProfilePresence">OFFLINE</b></div>
-   <div><small>CONTA</small><b>MEMBRO DARKZ</b></div>
+   <div><small>ACCOUNT</small><b>MEMBRO DARKZ</b></div>
   </div>
   <div class="public-profile-achievements">
    <div><span>PLAYER REWARDS</span><b>ACHIEVEMENTS</b></div>
    <strong class="public-profile-coming">COMING SOON</strong>
-   <p>As conquistas públicas ainda estão em desenvolvimento. Elas aparecerão aqui quando o sistema for lançado.</p>
+   <p>Public achievements are still in development. They will appear here when the system launches.</p>
   </div>
   <div class="public-profile-actions"><button type="button" class="btn primary" id="publicProfileMessage">SEND MESSAGE</button><button type="button" class="btn" id="publicProfileAddFriend">ADD FRIEND</button><button type="button" class="btn" id="publicProfileClose2">FECHAR</button></div>
  </section>
 </div>
 <div class="auth-overlay" id="deviceOverlay" aria-hidden="true"><div class="auth-sheet" role="dialog" aria-modal="true">
 <button class="auth-close" id="deviceClose">×</button><div class="auth-kicker">DARKZ HRZ STORE / DEVICE PAIRING</div><h2>Autorizar R36S</h2>
-<p class="auth-copy">Confirme o vínculo somente se você iniciou esta solicitação no seu próprio portátil.</p>
+<p class="auth-copy">Confirm the link only if you started this request on your own handheld.</p>
 <div class="auth-status" id="deviceStatus">Verifying code…</div><div class="auth-actions" id="deviceApprovalActions"></div></div></div>
 <div class="modal" id="modal"><div class="dialog" id="dialog"></div></div><div class="toast" id="toast"></div>
 <script>
 const games=[
 {id:"stumble",name:"Stumble Guys",genre:"Party · Multiplayer",icon:"SG",image:"assets/stumble-guys.png",cover:"",status:"Disponível",desc:"Partidas caóticas e divertidas em pistas cheias de obstáculos."},
 {id:"minecraft",name:"Minecraft",genre:"Aventura · Sandbox",icon:"MC",image:"assets/minecraft.jpg",cover:"blue",status:"Compatibilidade a verificar",desc:"Explore, construa e sobreviva em mundos gerados proceduralmente."},
-{id:"fortnite",name:"Fortnite",genre:"Ação · Battle Royale",icon:"FN",image:"assets/fortnite.jpg",cover:"purple",status:"Em avaliação",desc:"Experiência competitiva cuja disponibilidade depende do port."},
+{id:"fortnite",name:"Fortnite",genre:"Action · Battle Royale",icon:"FN",image:"assets/fortnite.jpg",cover:"purple",status:"Em avaliação",desc:"Experiência competitiva cuja disponibilidade depende do port."},
 {id:"farcry",name:"Far Cry 3",genre:"Aventura · Mundo aberto",icon:"FC",image:"assets/far-cry-3.jpg",cover:"gold",status:"Planejado",desc:"Uma ilha tropical perigosa, exploração e sobrevivência."},
-{id:"gta",name:"Grand Theft Auto V",genre:"Ação · Mundo aberto",icon:"V",image:"assets/gta-v.jpg",cover:"red",status:"Planejado",desc:"Uma experiência de mundo aberto em uma cidade vibrante."},
+{id:"gta",name:"Grand Theft Auto V",genre:"Action · Mundo aberto",icon:"V",image:"assets/gta-v.jpg",cover:"red",status:"Planejado",desc:"Uma experiência de mundo aberto em uma cidade vibrante."},
 {id:"roblox",name:"Roblox",genre:"Aventura · Plataforma",icon:"R",image:"assets/roblox.png",cover:"blue",status:"Planejado",desc:"Uma plataforma de experiências criadas pela comunidade."},
-{id:"resident",name:"Resident Evil 4",genre:"Ação · Terror",icon:"RE",image:"assets/resident-evil-4.png",cover:"red",status:"Planejado",desc:"Ação e suspense em uma jornada de sobrevivência."}
+{id:"resident",name:"Resident Evil 4",genre:"Action · Terror",icon:"RE",image:"assets/resident-evil-4.png",cover:"red",status:"Planejado",desc:"Action e suspense em uma jornada de sobrevivência."}
 ];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let installed=JSON.parse(localStorage.getItem("dz_installed")||"[]"),queue=JSON.parse(localStorage.getItem("dz_queue")||"[]"),favs=JSON.parse(localStorage.getItem("dz_favs")||"[]"),prefs=JSON.parse(localStorage.getItem("dz_prefs")||'{"compact":false,"motion":true,"sounds":true}');
@@ -1061,20 +1061,20 @@ function details(id){let g=games.find(x=>x.id===id),has=installed.includes(id),f
 function close(){$("#modal").classList.remove("show")}$("#modal").onclick=e=>{if(e.target.id==="modal")close()};document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 function drawDownloads(){let el=$("#downloadList");if(!el)return;el.innerHTML=queue.length?queue.map(d=>{let g=games.find(x=>x.id===d.id);return '<div class="list-row"><div class="list-icon">'+g.icon+'</div><div class="grow"><b>'+g.name+'</b><small>Na fila · transferência demonstrativa</small><div class="progress"><i style="width:'+d.progress+'%"></i></div></div><b>'+d.progress+'%</b><button class="btn" data-remove="'+d.id+'">Remover</button></div>'}).join(""):'<div class="empty">Sua fila está vazia.<br><br><button class="btn primary" data-page="store">Explorar marketplace</button></div>';el.querySelector("[data-page]")?.addEventListener("click",()=>go("store"));el.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.id!==b.dataset.remove);save();drawDownloads()})}
 document.querySelectorAll(".category-card").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page){go(b.dataset.page);return}go("store");let q=b.dataset.cat||"";$("#storeSearch").value=q==="Popular"||q==="Featured"?"":q;draw("#storeGames",filtered())}));$("#heroInstall")?.addEventListener("click",()=>details("fortnite"));$("#heroDetails")?.addEventListener("click",()=>details("fortnite"));function tickClock(){let c=$("#clock"),date=document.querySelector(".clock small");if(!c||!date)return;let d=new Date();c.textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});date.textContent=d.toLocaleDateString("pt-BR")}tickClock();setInterval(tickClock,30000);$("#storeSearch").oninput=()=>draw("#storeGames",filtered());$("#category").onchange=()=>draw("#storeGames",filtered());$("#globalSearch").oninput=()=>draw("#searchGames",searched());$("#clearDownloads").onclick=()=>{queue=[];save();drawDownloads();toast("Fila limpa")};
-const settings={general:[["Iniciar no dashboard","Abrir na tela inicial","launch"],["Sons da interface","Sons sutis de navegação","sounds"]],chat:[["Enter para enviar","Enter envia; Shift + Enter cria uma nova linha","chatEnterSend"],["Sons de mensagens","Tocar um aviso ao receber uma mensagem","chatSounds"],["Horário nas mensagens","Exibir o horário ao lado de cada mensagem","chatTimestamps"],["Seletor de emojis","Mostrar o botão de emojis no chat","chatEmojis"]],appearance:[["Interface compacta","Reduzir espaços e altura dos cards","compact"],["Animações","Transições suaves entre telas","motion"]],controls:[["Navegação por controle","D-pad / setas para mover o foco","info"],["Confirmar","A / Enter para selecionar","info"],["Voltar","B / Esc para retornar","info"]],network:[["Estado da conexão","Servidor ainda não configurado nesta build","info"],["Downloads","Motor de downloads será integrado depois","info"]],storage:[["Destino de instalação","Será detectado no cliente R36S","info"],["Dados locais","Preferências salvas neste navegador","info"]],system:[["Versão","DARKZ HRZ STORE · Build 017","info"],["Plataformas","R36S 640×480 e Web responsiva","info"]]};
+const settings={general:[["Iniciar no dashboard","Abrir na tela inicial","launch"],["Sons da interface","Sons sutis de navegação","sounds"]],chat:[["Enter para enviar","Enter envia; Shift + Enter cria uma nova linha","chatEnterSend"],["Sons de mensagens","Tocar um aviso ao receber uma mensagem","chatSounds"],["Horário nas mensagens","Exibir o horário ao lado de cada mensagem","chatTimestamps"],["Seletor de emojis","Mostrar o botão de emojis no chat","chatEmojis"]],appearance:[["Interface compacta","Reduzir espaços e altura dos cards","compact"],["Animações","Transições suaves entre telas","motion"]],controls:[["Navegação por controle","D-pad / setas para mover o foco","info"],["Confirmar","A / Enter para selecionar","info"],["Voltar","B / Esc para retornar","info"]],network:[["Estado da conexão","Servidor ainda não configurado nesta build","info"],["Downloads","Motor de downloads será integrado depois","info"]],storage:[["Destino de instalação","Será detectado no cliente R36S","info"],["Dados locais","Preferences salvas neste navegador","info"]],system:[["Versão","DARKZ HRZ STORE · Build 017","info"],["Plataformas","R36S 640×480 e Web responsiva","info"]]};
 function tab(name){
  $$(".settings-tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
- let labels={general:"Preferências",chat:"Chat",appearance:"Aparência",language:"Language",account:"Account",controls:"Controls",network:"Network",storage:"Storage",system:"System"};
+ let labels={general:"Preferences",chat:"Chat",appearance:"Appearance",language:"Language",account:"Account",controls:"Controls",network:"Network",storage:"Storage",system:"System"};
  if(name==="language"){
   const current=localStorage.getItem("dz_language")||"en-US";
-  $("#settingPanel").innerHTML='<div class="eyebrow" data-i18n="settings.languageEyebrow">PREFERENCES / IDIOMA</div><h3 data-i18n="settings.languageTitle">Language do DARKZ</h3><p class="muted" data-i18n="settings.languageDescription">Choose the interface language. Your preference will sync with your DARK LOGIN account.</p><div class="setting-row"><div><b data-i18n="settings.languageLabel">Language da interface</b><small data-i18n="settings.languageDetail">The language is also available in your account settings.</small></div><select class="filter" id="settingsLanguageSelect"><option value="pt-BR">Portuguese (Brazil)</option><option value="en-US">English (United States)</option></select></div><div class="setting-row"><div><b data-i18n="settings.syncLabel">Sincronização</b><small data-i18n="settings.syncDetail">When signed in, this choice is saved to your account.</small></div><span class="pill">'+(localStorage.getItem("darkz_auth_token")?"DARK LOGIN":"NESTE DISPOSITIVO")+'</span></div>';
+  $("#settingPanel").innerHTML='<div class="eyebrow" data-i18n="settings.languageEyebrow">PREFERENCES / IDIOMA</div><h3 data-i18n="settings.languageTitle">Language do DARKZ</h3><p class="muted" data-i18n="settings.languageDescription">Choose the interface language. Your preference will sync with your DARK LOGIN account.</p><div class="setting-row"><div><b data-i18n="settings.languageLabel">Language da interface</b><small data-i18n="settings.languageDetail">The language is also available in your account settings.</small></div><select class="filter" id="settingsLanguageSelect"><option value="en-US">English (United States)</option></select></div><div class="setting-row"><div><b data-i18n="settings.syncLabel">Sincronização</b><small data-i18n="settings.syncDetail">When signed in, this choice is saved to your account.</small></div><span class="pill">'+(localStorage.getItem("darkz_auth_token")?"DARK LOGIN":"NESTE DISPOSITIVO")+'</span></div>';
   $("#settingsLanguageSelect").value=current;
   window.DARKZ_APPLY_LANGUAGE?.(current);
   $("#settingsLanguageSelect").addEventListener("change",e=>window.DARKZ_SET_LANGUAGE?.(e.target.value));
   return;
  }
  if(name==="account"){
-  $("#settingPanel").innerHTML='<div class="eyebrow">DARK LOGIN / CONTA</div><h3>Account Center</h3><p class="muted">Edite seu perfil, altere sua senha, consulte seus amigos e gerencie suas preferências.</p><div class="setting-row"><div><b>Minha conta DARKZ</b><small>Perfil público, segurança, idioma e notas pessoais.</small></div><button class="btn primary" id="openAccountSettings">ABRIR CONTA ↗</button></div>';
+  $("#settingPanel").innerHTML='<div class="eyebrow">DARK LOGIN / ACCOUNT</div><h3>Account Center</h3><p class="muted">Edite seu perfil, altere sua senha, consulte seus amigos e gerencie suas preferências.</p><div class="setting-row"><div><b>Minha conta DARKZ</b><small>Perfil público, segurança, idioma e notas pessoais.</small></div><button class="btn primary" id="openAccountSettings">ABRIR ACCOUNT ↗</button></div>';
   $("#openAccountSettings").addEventListener("click",()=>{$("#accountButton")?.click();document.querySelector('[data-account-tab="profile"]')?.click()});
   return;
  }
@@ -1209,7 +1209,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    "nav.home":"Home","nav.ports":"Ports","nav.roms":"ROMs","nav.streaming":"Streaming","nav.store":"Store","nav.search":"Search","nav.library":"My Games","nav.downloads":"Downloads","nav.chat":"Chat","nav.friends":"Friends","nav.achievements":"Achievements","nav.settings":"Settings","nav.about":"About","nav.device":"R36S Device",
    "friends.title":"Friends","friends.subtitle":"Find players, manage requests, and open private conversations.","friends.refresh":"REFRESH","friends.add":"ADD PLAYER","friends.connect":"Connect your community.","friends.username":"Enter the DARK LOGIN username of the person you want to add.","friends.send":"SEND REQUEST","friends.pendingHint":"Requests must be accepted before starting a private conversation.","friends.network":"YOUR NETWORK","friends.mine":"My friends","friends.requests":"REQUESTS","friends.requestsTitle":"Friend requests",
    "account.overview":"OVERVIEW","account.profile":"MY PROFILE","account.security":"SECURITY","account.preferences":"PREFERENCES",
-   "account.profileHeading":"Personalizar perfil","account.profileSubtitle":"Your public DARKZ player card.","account.profileHint":"Your login username never changes. Your public name can be customized.","account.changePhoto":"CHANGE PHOTO","account.displayName":"Display name","account.displayNamePlaceholder":"Choose a unique public name","account.displayNameHint":"2–24 characters. Must be available; leave blank to use your username.","account.bio":"Description / About me","account.bioPlaceholder":"Tell us a little about yourself...","account.publicBio":"Public description","account.profileNote":"Profile status","account.profileNotePlaceholder":"A short message shown on your profile","account.profileNotePublic":"Visible to other players","account.privateNote":"Notas pessoais","account.privateNotePlaceholder":"Suas notas privadas, lembretes e ideias...","account.privateNotePrivate":"Only you can see these notes","account.saveProfile":"SAVE PROFILE","account.securityHeading":"Account security","account.securitySubtitle":"Change your password and protect your DARK LOGIN.","account.passwordTitle":"Password and sessions","account.passwordDescription":"Changing your password signs out your other devices. This device will stay connected.","account.currentPassword":"Current password","account.currentPasswordPlaceholder":"Enter your current password","account.newPassword":"New password","account.newPasswordPlaceholder":"At least 8 characters","account.confirmPassword":"Confirm new password","account.confirmPasswordPlaceholder":"Digite novamente","account.changePassword":"ALTERAR SENHA","account.prefHeading":"Account preferences","account.prefSubtitle":"Language synced with your DARK LOGIN.","account.language":"Language","account.languageHint":"Your language choice is saved to your account and applied to the main areas of the site.","account.savePreferences":"SAVE PREFERENCES",
+   "account.profileHeading":"Customize profile","account.profileSubtitle":"Your public DARKZ player card.","account.profileHint":"Your login username never changes. Your public name can be customized.","account.changePhoto":"CHANGE PHOTO","account.displayName":"Display name","account.displayNamePlaceholder":"Choose a unique public name","account.displayNameHint":"2–24 characters. Must be available; leave blank to use your username.","account.bio":"Description / About me","account.bioPlaceholder":"Tell us a little about yourself...","account.publicBio":"Public description","account.profileNote":"Profile status","account.profileNotePlaceholder":"A short message shown on your profile","account.profileNotePublic":"Visible to other players","account.privateNote":"Notas pessoais","account.privateNotePlaceholder":"Suas notas privadas, lembretes e ideias...","account.privateNotePrivate":"Only you can see these notes","account.saveProfile":"SAVE PROFILE","account.securityHeading":"Account security","account.securitySubtitle":"Change your password and protect your DARK LOGIN.","account.passwordTitle":"Password and sessions","account.passwordDescription":"Changing your password signs out your other devices. This device will stay connected.","account.currentPassword":"Current password","account.currentPasswordPlaceholder":"Enter your current password","account.newPassword":"New password","account.newPasswordPlaceholder":"At least 8 characters","account.confirmPassword":"Confirm new password","account.confirmPasswordPlaceholder":"Digite novamente","account.changePassword":"CHANGE PASSWORD","account.prefHeading":"Account preferences","account.prefSubtitle":"Language synced with your DARK LOGIN.","account.language":"Language","account.languageHint":"Your language choice is saved to your account and applied to the main areas of the site.","account.savePreferences":"SAVE PREFERENCES",
    "settings.languageEyebrow":"PREFERENCES / IDIOMA","settings.languageTitle":"Language do DARKZ","settings.languageDescription":"Choose the interface language. Your preference will sync with your DARK LOGIN account.","settings.languageLabel":"Language da interface","settings.languageDetail":"The language is also available in your account settings.","settings.syncLabel":"Sincronização","settings.syncDetail":"When signed in, this choice is saved to your account."
   },
   "en-US":{
@@ -1223,7 +1223,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    "nav.home":"Inicio","nav.ports":"Ports","nav.roms":"ROMs","nav.streaming":"Streaming","nav.store":"Tienda","nav.search":"Search","nav.library":"Mis juegos","nav.downloads":"Descargas","nav.chat":"Chat","nav.friends":"Friends","nav.achievements":"Logros","nav.settings":"Ajustes","nav.about":"Acerca de","nav.device":"Dispositivo R36S",
    "friends.title":"Friends","friends.subtitle":"Encuentra jugadores, gestiona solicitudes y abre conversaciones privadas.","friends.refresh":"ACTUALIZAR","friends.add":"AÑADIR JUGADOR","friends.connect":"Conecta tu comunidad.","friends.username":"Introduce el usuario DARK LOGIN de la persona que quieres añadir.","friends.send":"ENVIAR SOLICITUD","friends.pendingHint":"Las solicitudes deben aceptarse antes de iniciar una conversación privada.","friends.network":"TU RED","friends.mine":"Mis amigos","friends.requests":"SOLICITUDES","friends.requestsTitle":"Solicitudes de amistad",
    "account.overview":"RESUMEN","account.profile":"MI PERFIL","account.security":"SEGURIDAD","account.preferences":"PREFERENCIAS",
-   "account.profileHeading":"Personalizar perfil","account.profileSubtitle":"Tu tarjeta pública de jugador DARKZ.","account.profileHint":"Tu usuario de acceso no cambia. Puedes personalizar tu nombre público.","account.changePhoto":"CAMBIAR FOTO","account.displayName":"Nombre para mostrar","account.displayNamePlaceholder":"Elige un nombre público único","account.displayNameHint":"De 2 a 24 caracteres. Debe estar disponible; déjalo vacío para usar tu usuario.","account.bio":"Descripción / About mí","account.bioPlaceholder":"Cuéntales un poco sobre ti...","account.publicBio":"Descripción pública","account.profileNote":"Estado del perfil","account.profileNotePlaceholder":"Una frase breve que aparece en tu perfil","account.profileNotePublic":"Visible para otros jugadores","account.privateNote":"Notas personales","account.privateNotePlaceholder":"Tus notas privadas, recordatorios e ideas...","account.privateNotePrivate":"Solo tú puedes ver estas notas","account.saveProfile":"GUARDAR PERFIL","account.securityHeading":"Seguridad de la cuenta","account.securitySubtitle":"Cambia tu contraseña y protege tu DARK LOGIN.","account.passwordTitle":"Contraseña y sesiones","account.passwordDescription":"Al cambiar tu contraseña, se cerrarán las sesiones de tus otros dispositivos. Este dispositivo seguirá conectado.","account.currentPassword":"Contraseña actual","account.currentPasswordPlaceholder":"Introduce tu contraseña actual","account.newPassword":"Nueva contraseña","account.newPasswordPlaceholder":"Mínimo 8 caracteres","account.confirmPassword":"Confirmar nueva contraseña","account.confirmPasswordPlaceholder":"Escríbela de nuevo","account.changePassword":"CAMBIAR CONTRASEÑA","account.prefHeading":"Preferencias de la cuenta","account.prefSubtitle":"Language sincronizado con tu DARK LOGIN.","account.language":"Language","account.languageHint":"El idioma se guardará en tu cuenta y se aplicará a las áreas principales del sitio.","account.savePreferences":"GUARDAR PREFERENCIAS",
+   "account.profileHeading":"Customize profile","account.profileSubtitle":"Tu tarjeta pública de jugador DARKZ.","account.profileHint":"Tu usuario de acceso no cambia. Puedes personalizar tu nombre público.","account.changePhoto":"CAMBIAR FOTO","account.displayName":"Nombre para mostrar","account.displayNamePlaceholder":"Elige un nombre público único","account.displayNameHint":"De 2 a 24 caracteres. Debe estar disponible; déjalo vacío para usar tu usuario.","account.bio":"Descripción / About mí","account.bioPlaceholder":"Cuéntales un poco sobre ti...","account.publicBio":"Descripción pública","account.profileNote":"Estado del perfil","account.profileNotePlaceholder":"Una frase breve que aparece en tu perfil","account.profileNotePublic":"Visible para otros jugadores","account.privateNote":"Notas personales","account.privateNotePlaceholder":"Tus notas privadas, recordatorios e ideas...","account.privateNotePrivate":"Solo tú puedes ver estas notas","account.saveProfile":"GUARDAR PERFIL","account.securityHeading":"Seguridad de la cuenta","account.securitySubtitle":"Cambia tu contraseña y protege tu DARK LOGIN.","account.passwordTitle":"Contraseña y sesiones","account.passwordDescription":"Al cambiar tu contraseña, se cerrarán las sesiones de tus otros dispositivos. Este dispositivo seguirá conectado.","account.currentPassword":"Contraseña actual","account.currentPasswordPlaceholder":"Introduce tu contraseña actual","account.newPassword":"Nueva contraseña","account.newPasswordPlaceholder":"Mínimo 8 caracteres","account.confirmPassword":"Confirmar nueva contraseña","account.confirmPasswordPlaceholder":"Escríbela de nuevo","account.changePassword":"CAMBIAR CONTRASEÑA","account.prefHeading":"Preferencias de la cuenta","account.prefSubtitle":"Language sincronizado con tu DARK LOGIN.","account.language":"Language","account.languageHint":"El idioma se guardará en tu cuenta y se aplicará a las áreas principales del sitio.","account.savePreferences":"GUARDAR PREFERENCIAS",
    "settings.languageEyebrow":"PREFERENCIAS / IDIOMA","settings.languageTitle":"Language de DARKZ","settings.languageDescription":"Elige el idioma de la interfaz. La preferencia se sincronizará con tu cuenta DARK LOGIN.","settings.languageLabel":"Language de la interfaz","settings.languageDetail":"El idioma también está disponible en los ajustes de tu cuenta.","settings.syncLabel":"Sincronización","settings.syncDetail":"Al iniciar sesión, esta opción se guarda en tu cuenta."
   }
  };
@@ -1311,8 +1311,8 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   try{
    await cloudApi("/api/auth/password",{method:"POST",body:JSON.stringify({current_password:current,new_password:next})});
    $("#accountCurrentPassword").value="";$("#accountNewPassword").value="";$("#accountConfirmNewPassword").value="";
-   status.textContent="Senha alterada. As outras sessões foram encerradas.";
-   toast("Senha do DARK LOGIN alterada.");
+   status.textContent="Password alterada. As outras sessões foram encerradas.";
+   toast("Password do DARK LOGIN alterada.");
   }catch(e){status.textContent=e.message}
   finally{button.disabled=false}
  });
@@ -1336,8 +1336,8 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   const accountFriendList=$("#friendList"),pageGrid=$("#friendsGrid"),pageRequests=$("#friendsRequestsList");
   const signedIn=!!localStorage.getItem("darkz_auth_token");
   if(!signedIn){
-   if(community)community.textContent="Entre no DARK LOGIN para carregar seus amigos.";
-   if(requests)requests.innerHTML='<div class="empty">Entre no DARK LOGIN para ver seus pedidos.</div>';
+   if(community)community.textContent="Sign in to DARK LOGIN to load your friends.";
+   if(requests)requests.innerHTML='<div class="empty">Sign in to DARK LOGIN to view your requests.</div>';
    if(accountFriendList)accountFriendList.innerHTML='<div class="account-friends-empty">Entre no DARK LOGIN para ver sua rede.</div>';
    if(pageGrid)pageGrid.innerHTML='<div class="friends-empty">Entre no DARK LOGIN para visualizar seus amigos.</div>';
    if(pageRequests)pageRequests.innerHTML='<div class="friends-empty">Entre no DARK LOGIN para ver solicitações.</div>';
@@ -1585,7 +1585,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   $("#darkConfirmPassword").required=create;
   $("#darkPassword").autocomplete=create?"new-password":"current-password";
   $("#darkPassword").placeholder=create?"Pelo menos 8 caracteres":"Digite sua senha";
-  $("#darkAuthSubmit").innerHTML=create?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA CONTA <span>→</span>";
+  $("#darkAuthSubmit").innerHTML=create?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA ACCOUNT <span>→</span>";
   $("#darkAuthHint").textContent=create?"Username: 3–20 characters (letters, numbers, and _). Password: at least 8 characters.":"Ainda não tem conta? Selecione “Create account” para fazer seu cadastro gratuito.";
   showAuthError("");
  }
@@ -1595,7 +1595,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){showAuthError("Digite um nome de usuário com 3 a 20 caracteres. Use apenas letras, números e _.");$("#darkUsername").focus();return}
   if(password.length<8||password.length>128){showAuthError("A senha precisa ter pelo menos 8 caracteres.");$("#darkPassword").focus();return}
   if(authMode==="register"&&password!==confirm){showAuthError("As duas senhas estão diferentes. Confira e tente novamente.");$("#darkConfirmPassword").focus();return}
-  const submit=$("#darkAuthSubmit");submit.disabled=true;submit.textContent=authMode==="register"?"CRIANDO SUA CONTA...":"ENTRANDO...";
+  const submit=$("#darkAuthSubmit");submit.disabled=true;submit.textContent=authMode==="register"?"CRIANDO SUA ACCOUNT...":"ENTRANDO...";
   try{
    const x=await cloudApi("/api/auth/"+authMode,{method:"POST",body:JSON.stringify({username,password})});
    localStorage.setItem("darkz_auth_token",x.token);$("#darkPassword").value="";$("#darkConfirmPassword").value="";
@@ -1608,13 +1608,13 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    if(!e.status&&/failed to fetch|networkerror/i.test(message))message="Não foi possível conectar ao servidor. Confira sua internet e tente novamente.";
    showAuthError(message);
   }finally{
-   submit.disabled=false;submit.innerHTML=authMode==="register"?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA CONTA <span>→</span>";
+   submit.disabled=false;submit.innerHTML=authMode==="register"?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA ACCOUNT <span>→</span>";
   }
  }
  $("#darkModeCreate")?.addEventListener("click",()=>setAuthMode("register"));
  $("#darkModeLogin")?.addEventListener("click",()=>setAuthMode("login"));
  $("#darkLoginPanel")?.addEventListener("submit",e=>{e.preventDefault();doDarkLogin()});
- $("#darkShowPassword")?.addEventListener("click",()=>{const input=$("#darkPassword"),visible=input.type==="password";input.type=visible?"text":"password";$("#darkShowPassword").textContent=visible?"OCULTAR":"MOSTRAR";$("#darkShowPassword").setAttribute("aria-label",visible?"Ocultar senha":"Mostrar senha")});
+ $("#darkShowPassword")?.addEventListener("click",()=>{const input=$("#darkPassword"),visible=input.type==="password";input.type=visible?"text":"password";$("#darkShowPassword").textContent=visible?"OCULTAR":"MOSTRAR";$("#darkShowPassword").setAttribute("aria-label",visible?"Ocultar senha":"Show password")});
  $("#darkUsername")?.addEventListener("input",()=>showAuthError(""));
  $("#darkPassword")?.addEventListener("input",()=>showAuthError(""));
  $("#darkConfirmPassword")?.addEventListener("input",()=>showAuthError(""));
@@ -1729,7 +1729,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if(!name||members.length<1){toast("Digite um nome e escolha pelo menos um amigo.");return}
   const button=$("#chatCreateGroup");button.disabled=true;button.textContent="CRIANDO...";
   try{const result=await cloudApi("/api/groups",{method:"POST",body:JSON.stringify({name,members})});closeGroupDialog();await loadGroups();openGroup(result.group.id);toast("Grupo criado com sucesso.")}
-  catch(e){toast(e.message)}finally{button.disabled=false;button.textContent="CRIAR GRUPO"}
+  catch(e){toast(e.message)}finally{button.disabled=false;button.textContent="CREATE GROUP"}
  });
  $("#chatSearchInput")?.addEventListener("input",()=>{
   const q=$("#chatSearchInput").value.trim().toLowerCase();
@@ -1800,7 +1800,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  }
  $("#moderationRefresh")?.addEventListener("click",loadModerationPanel);
  $("#moderationSave")?.addEventListener("click",async()=>{try{const result=await cloudApi("/api/moderation/settings",{method:"POST",body:JSON.stringify({paused:$("#moderationPaused").checked,slow_mode_seconds:Number($("#moderationSlowMode").value),links_blocked:$("#moderationLinksBlocked").checked,max_message_length:Number($("#moderationMaxLength").value)})});toast("Settings de segurança atualizadas.");await loadModerationPanel()}catch(e){toast(e.message)}});
- $("#moderationQueue")?.addEventListener("click",async e=>{const b=e.target.closest("[data-mod-action]");if(!b)return;const action=b.dataset.modAction;try{if(action==="delete")await cloudApi("/api/moderation/message/delete",{method:"POST",body:JSON.stringify({message_id:Number(b.dataset.messageId)})});else if(action==="mute")await cloudApi("/api/moderation/user/mute",{method:"POST",body:JSON.stringify({username:b.dataset.targetUser,duration_seconds:600})});else await cloudApi("/api/moderation/report/resolve",{method:"POST",body:JSON.stringify({report_id:Number(b.dataset.reportId),status:action==="ignore"?"ignored":"resolved"})});toast("Ação de moderação registrada.");await loadModerationPanel()}catch(err){toast(err.message)}});
+ $("#moderationQueue")?.addEventListener("click",async e=>{const b=e.target.closest("[data-mod-action]");if(!b)return;const action=b.dataset.modAction;try{if(action==="delete")await cloudApi("/api/moderation/message/delete",{method:"POST",body:JSON.stringify({message_id:Number(b.dataset.messageId)})});else if(action==="mute")await cloudApi("/api/moderation/user/mute",{method:"POST",body:JSON.stringify({username:b.dataset.targetUser,duration_seconds:600})});else await cloudApi("/api/moderation/report/resolve",{method:"POST",body:JSON.stringify({report_id:Number(b.dataset.reportId),status:action==="ignore"?"ignored":"resolved"})});toast("Action de moderação registrada.");await loadModerationPanel()}catch(err){toast(err.message)}});
  async function moderationUserAction(path,extra={}){const username=$("#moderationUsername").value.trim();if(!username)throw new Error("Digite o usuário alvo.");return await cloudApi(path,{method:"POST",body:JSON.stringify({username,...extra})})}
  $("#moderationMute")?.addEventListener("click",async()=>{try{await moderationUserAction("/api/moderation/user/mute",{duration_seconds:Number($("#moderationDuration").value)});toast("Usuário silenciado.");await loadModerationPanel()}catch(e){toast(e.message)}});
  $("#moderationUnmute")?.addEventListener("click",async()=>{try{await moderationUserAction("/api/moderation/user/unmute");toast("Silenciamento removido.");await loadModerationPanel()}catch(e){toast(e.message)}});
