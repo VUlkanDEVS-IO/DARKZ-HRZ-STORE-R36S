@@ -1015,7 +1015,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <div class="public-profile-stats">
    <div><small>DARK POINTS</small><b id="publicProfilePoints">—</b></div>
    <div><small>STATUS</small><b id="publicProfilePresence">OFFLINE</b></div>
-   <div><small>ACCOUNT</small><b>MEMBRO DARKZ</b></div>
+   <div><small>ACCOUNT</small><b>DARKZ MEMBER</b></div>
   </div>
   <div class="public-profile-achievements">
    <div><span>PLAYER REWARDS</span><b>ACHIEVEMENTS</b></div>
@@ -1057,17 +1057,17 @@ function renderCarousel(){let el=$("#carousel");if(!el)return;el.innerHTML=games
 function updateSlide(){let el=$("#carousel");if(!el)return;let card=el.querySelector(".feature-card");if(!card)return;let step=card.getBoundingClientRect().width+15;let max=Math.max(0,el.scrollWidth-$("#carousel").parentElement.clientWidth);el.style.transform="translateX(-"+Math.min(slide*step,max)+"px)"}
 if($("#prev"))$("#prev").onclick=()=>{slide=Math.max(0,slide-1);updateSlide()};
 if($("#next"))$("#next").onclick=()=>{let max=games.length-1;slide=slide>=max?0:slide+1;updateSlide()};
-function details(id){let g=games.find(x=>x.id===id),has=installed.includes(id),fav=favs.includes(id);$("#dialog").innerHTML='<div class="eyebrow">DARKZ MARKETPLACE / PORT DETAILS</div><img class="dialog-art" src="'+g.image+'" alt="'+g.name+'"><h2>'+g.name+'</h2><p>'+g.desc+'</p><div class="list-row"><div class="grow"><b>Categoria</b><small>'+g.genre+'</small></div><div class="grow"><b>Estado</b><small>'+g.status+'</small></div></div><p style="font-size:12px">Item demonstrativo. Esta build ainda não baixa ou instala arquivos reais.</p><div class="dialog-actions"><button class="btn" id="fav">'+(fav?"★ Salvo":"☆ Favoritar")+'</button><button class="btn" id="close">Close</button><button class="btn primary" id="add">'+(has?"Remover da coleção":"Adicionar à fila")+'</button></div>';$("#modal").classList.add("show");$("#close").onclick=close;$("#fav").onclick=()=>{favs=fav?favs.filter(x=>x!==id):[...favs,id];save();if(!fav)window.DARKZ_PROFILE_EVENT?.("favorite_added",id);close();render();toast(fav?"Favorito removido":"Adicionado aos favoritos")};$("#add").onclick=()=>{if(has)installed=installed.filter(x=>x!==id);else if(!queue.some(x=>x.id===id))queue.push({id,progress:0});save();if(!has)window.DARKZ_PROFILE_EVENT?.("game_added",id);close();render();if(!has)go("downloads");toast(has?"Removido da coleção":"Adicionado à fila")}}
+function details(id){let g=games.find(x=>x.id===id),has=installed.includes(id),fav=favs.includes(id);$("#dialog").innerHTML='<div class="eyebrow">DARKZ MARKETPLACE / PORT DETAILS</div><img class="dialog-art" src="'+g.image+'" alt="'+g.name+'"><h2>'+g.name+'</h2><p>'+g.desc+'</p><div class="list-row"><div class="grow"><b>Categoria</b><small>'+g.genre+'</small></div><div class="grow"><b>Estado</b><small>'+g.status+'</small></div></div><p style="font-size:12px">Demo item. This build does not download or install real files yet.</p><div class="dialog-actions"><button class="btn" id="fav">'+(fav?"★ Salvo":"☆ Favoritar")+'</button><button class="btn" id="close">Close</button><button class="btn primary" id="add">'+(has?"Remove from collection":"Add to queue")+'</button></div>';$("#modal").classList.add("show");$("#close").onclick=close;$("#fav").onclick=()=>{favs=fav?favs.filter(x=>x!==id):[...favs,id];save();if(!fav)window.DARKZ_PROFILE_EVENT?.("favorite_added",id);close();render();toast(fav?"Favorito removido":"Adicionado aos favoritos")};$("#add").onclick=()=>{if(has)installed=installed.filter(x=>x!==id);else if(!queue.some(x=>x.id===id))queue.push({id,progress:0});save();if(!has)window.DARKZ_PROFILE_EVENT?.("game_added",id);close();render();if(!has)go("downloads");toast(has?"Removed from collection":"Added to queue")}}
 function close(){$("#modal").classList.remove("show")}$("#modal").onclick=e=>{if(e.target.id==="modal")close()};document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-function drawDownloads(){let el=$("#downloadList");if(!el)return;el.innerHTML=queue.length?queue.map(d=>{let g=games.find(x=>x.id===d.id);return '<div class="list-row"><div class="list-icon">'+g.icon+'</div><div class="grow"><b>'+g.name+'</b><small>Na fila · transferência demonstrativa</small><div class="progress"><i style="width:'+d.progress+'%"></i></div></div><b>'+d.progress+'%</b><button class="btn" data-remove="'+d.id+'">Remover</button></div>'}).join(""):'<div class="empty">Sua fila está vazia.<br><br><button class="btn primary" data-page="store">Explorar marketplace</button></div>';el.querySelector("[data-page]")?.addEventListener("click",()=>go("store"));el.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.id!==b.dataset.remove);save();drawDownloads()})}
+function drawDownloads(){let el=$("#downloadList");if(!el)return;el.innerHTML=queue.length?queue.map(d=>{let g=games.find(x=>x.id===d.id);return '<div class="list-row"><div class="list-icon">'+g.icon+'</div><div class="grow"><b>'+g.name+'</b><small>Queued · demo transfer</small><div class="progress"><i style="width:'+d.progress+'%"></i></div></div><b>'+d.progress+'%</b><button class="btn" data-remove="'+d.id+'">Remover</button></div>'}).join(""):'<div class="empty">Your queue is empty.<br><br><button class="btn primary" data-page="store">Explorar marketplace</button></div>';el.querySelector("[data-page]")?.addEventListener("click",()=>go("store"));el.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{queue=queue.filter(x=>x.id!==b.dataset.remove);save();drawDownloads()})}
 document.querySelectorAll(".category-card").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page){go(b.dataset.page);return}go("store");let q=b.dataset.cat||"";$("#storeSearch").value=q==="Popular"||q==="Featured"?"":q;draw("#storeGames",filtered())}));$("#heroInstall")?.addEventListener("click",()=>details("fortnite"));$("#heroDetails")?.addEventListener("click",()=>details("fortnite"));function tickClock(){let c=$("#clock"),date=document.querySelector(".clock small");if(!c||!date)return;let d=new Date();c.textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});date.textContent=d.toLocaleDateString("pt-BR")}tickClock();setInterval(tickClock,30000);$("#storeSearch").oninput=()=>draw("#storeGames",filtered());$("#category").onchange=()=>draw("#storeGames",filtered());$("#globalSearch").oninput=()=>draw("#searchGames",searched());$("#clearDownloads").onclick=()=>{queue=[];save();drawDownloads();toast("Fila limpa")};
-const settings={general:[["Iniciar no dashboard","Abrir na tela inicial","launch"],["Sons da interface","Sons sutis de navegação","sounds"]],chat:[["Enter para enviar","Enter envia; Shift + Enter cria uma nova linha","chatEnterSend"],["Sons de mensagens","Tocar um aviso ao receber uma mensagem","chatSounds"],["Horário nas mensagens","Exibir o horário ao lado de cada mensagem","chatTimestamps"],["Seletor de emojis","Mostrar o botão de emojis no chat","chatEmojis"]],appearance:[["Interface compacta","Reduzir espaços e altura dos cards","compact"],["Animações","Transições suaves entre telas","motion"]],controls:[["Navegação por controle","D-pad / setas para mover o foco","info"],["Confirmar","A / Enter para selecionar","info"],["Voltar","B / Esc para retornar","info"]],network:[["Estado da conexão","Servidor ainda não configurado nesta build","info"],["Downloads","Motor de downloads será integrado depois","info"]],storage:[["Destino de instalação","Será detectado no cliente R36S","info"],["Dados locais","Preferences salvas neste navegador","info"]],system:[["Versão","DARKZ HRZ STORE · Build 017","info"],["Plataformas","R36S 640×480 e Web responsiva","info"]]};
+const settings={general:[["Iniciar no dashboard","Abrir na tela inicial","launch"],["Sons da interface","Subtle navigation sounds","sounds"]],chat:[["Press Enter to send","Enter envia; Shift + Enter cria uma nova linha","chatEnterSend"],["Message sounds","Play a notification when a message arrives","chatSounds"],["Message timestamps","Show the time next to each message","chatTimestamps"],["Seletor de emojis","Show the emoji button in chat","chatEmojis"]],appearance:[["Interface compacta","Reduce spacing and card height","compact"],["Animations","Smooth transitions between screens","motion"]],controls:[["Controller navigation","D-pad / arrow keys to move focus","info"],["Confirmar","A / Enter to select","info"],["Voltar","B / Esc to go back","info"]],network:[["Connection status","Server not configured in this build yet","info"],["Downloads","Download engine will be integrated later","info"]],storage:[["Installation destination","Will be detected by the R36S client","info"],["Dados locais","Preferences salvas neste navegador","info"]],system:[["Version","DARKZ HRZ STORE · Build 017","info"],["Plataformas","R36S 640×480 e Web responsiva","info"]]};
 function tab(name){
  $$(".settings-tabs [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
  let labels={general:"Preferences",chat:"Chat",appearance:"Appearance",language:"Language",account:"Account",controls:"Controls",network:"Network",storage:"Storage",system:"System"};
  if(name==="language"){
   const current=localStorage.getItem("dz_language")||"en-US";
-  $("#settingPanel").innerHTML='<div class="eyebrow" data-i18n="settings.languageEyebrow">PREFERENCES / IDIOMA</div><h3 data-i18n="settings.languageTitle">Language do DARKZ</h3><p class="muted" data-i18n="settings.languageDescription">Choose the interface language. Your preference will sync with your DARK LOGIN account.</p><div class="setting-row"><div><b data-i18n="settings.languageLabel">Language da interface</b><small data-i18n="settings.languageDetail">The language is also available in your account settings.</small></div><select class="filter" id="settingsLanguageSelect"><option value="en-US">English (United States)</option></select></div><div class="setting-row"><div><b data-i18n="settings.syncLabel">Sincronização</b><small data-i18n="settings.syncDetail">When signed in, this choice is saved to your account.</small></div><span class="pill">'+(localStorage.getItem("darkz_auth_token")?"DARK LOGIN":"NESTE DISPOSITIVO")+'</span></div>';
+  $("#settingPanel").innerHTML='<div class="eyebrow" data-i18n="settings.languageEyebrow">PREFERENCES / LANGUAGE</div><h3 data-i18n="settings.languageTitle">Language do DARKZ</h3><p class="muted" data-i18n="settings.languageDescription">Choose the interface language. Your preference will sync with your DARK LOGIN account.</p><div class="setting-row"><div><b data-i18n="settings.languageLabel">Language da interface</b><small data-i18n="settings.languageDetail">The language is also available in your account settings.</small></div><select class="filter" id="settingsLanguageSelect"><option value="en-US">English (United States)</option></select></div><div class="setting-row"><div><b data-i18n="settings.syncLabel">Sincronização</b><small data-i18n="settings.syncDetail">When signed in, this choice is saved to your account.</small></div><span class="pill">'+(localStorage.getItem("darkz_auth_token")?"DARK LOGIN":"NESTE DISPOSITIVO")+'</span></div>';
   $("#settingsLanguageSelect").value=current;
   window.DARKZ_APPLY_LANGUAGE?.(current);
   $("#settingsLanguageSelect").addEventListener("change",e=>window.DARKZ_SET_LANGUAGE?.(e.target.value));
@@ -1174,7 +1174,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
     if($("#chatSelfName"))$("#chatSelfName").textContent=user.display_name||user.username;
     if($("#chatDarkPoints"))$("#chatDarkPoints").textContent=Number(user.dark_points||0).toLocaleString("pt-BR");
     $("#accountOnlineDot").classList.add("online");$("#accountTitle").textContent=shownName;
-    $("#accountRailStatus").textContent="Sua conta está salva no servidor DARKZ HRZ STORE. Entre em outro dispositivo para recuperar seus dados.";
+    $("#accountRailStatus").textContent="Your account is saved on the DARKZ HRZ STORE server. Sign in on another device to restore your data.";
     const ev=Object.fromEntries((profile.events||[]).map(x=>[x.event_type,Number(x.total)]));
     $("#authStatus").textContent="DARK LOGIN ativo · "+user.dark_points+" DARK POINTS";
     $("#accountLevel").textContent="LVL "+String(user.level).padStart(2,"0");$("#accountXp").textContent=user.xp+" XP";
@@ -1188,18 +1188,18 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
     if($("#chatSelfName"))$("#chatSelfName").textContent="DARK USER";
     if($("#chatDarkPoints"))$("#chatDarkPoints").textContent="0";
     $("#accountOnlineDot").classList.remove("online");
-    $("#accountTitle").textContent="Entre no DARKZ";$("#accountRailStatus").textContent="Crie sua conta permanente e leve seu progresso para qualquer dispositivo.";
+    $("#accountTitle").textContent="Entre no DARKZ";$("#accountRailStatus").textContent="Create a permanent account and take your progress to any device.";
     $("#accountProfileHandle").textContent="@DARK USER";$("#accountProfileAvatar").src="assets/darkz-mark.png";
     $("#accountDisplayName").value="";$("#accountBio").value="";$("#accountProfileNote").value="";$("#accountPrivateNote").value="";
     $("#accountLanguage").value=localStorage.getItem("dz_language")||"en-US";
-    $("#authStatus").textContent="Crie sua conta ou entre com DARK LOGIN.";
+    $("#authStatus").textContent="Create an account or sign in with DARK LOGIN.";
     $("#accountLevel").textContent="LVL 01";$("#accountXp").textContent="0 XP";$("#accountDarkPoints").textContent="0 DP";
     $("#accountFavorites").textContent="0";$("#accountDownloads").textContent="0";$("#accountTrophies").textContent="0 / 8";$("#accountFriendsCount").textContent="0";$("#accountFriendsQuickCount").textContent="0";
    }
    applyLanguage(user?.preferred_language||localStorage.getItem("dz_language")||"en-US");
    await refreshDeviceStatus();await loadAchievements();await loadFriends();await loadGroups();
   }catch(e){
-   if(e.status===401){localStorage.removeItem("darkz_auth_token");profile=null;updateHeader({user:null});$("#authUserBlock").style.display="none";$("#authLogout").style.display="none";$("#darkLoginPanel").style.display="block";$("#accountExtras").style.display="none";showAuthError("Sua sessão expirou. Entre novamente com seu usuário e senha.");}
+   if(e.status===401){localStorage.removeItem("darkz_auth_token");profile=null;updateHeader({user:null});$("#authUserBlock").style.display="none";$("#authLogout").style.display="none";$("#darkLoginPanel").style.display="block";$("#accountExtras").style.display="none";showAuthError("Your session expired. Sign in again with your username and password.");}
    else $("#authStatus").textContent="DARK LOGIN: "+e.message;
   }
  }
@@ -1210,7 +1210,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    "friends.title":"Friends","friends.subtitle":"Find players, manage requests, and open private conversations.","friends.refresh":"REFRESH","friends.add":"ADD PLAYER","friends.connect":"Connect your community.","friends.username":"Enter the DARK LOGIN username of the person you want to add.","friends.send":"SEND REQUEST","friends.pendingHint":"Requests must be accepted before starting a private conversation.","friends.network":"YOUR NETWORK","friends.mine":"My friends","friends.requests":"REQUESTS","friends.requestsTitle":"Friend requests",
    "account.overview":"OVERVIEW","account.profile":"MY PROFILE","account.security":"SECURITY","account.preferences":"PREFERENCES",
    "account.profileHeading":"Customize profile","account.profileSubtitle":"Your public DARKZ player card.","account.profileHint":"Your login username never changes. Your public name can be customized.","account.changePhoto":"CHANGE PHOTO","account.displayName":"Display name","account.displayNamePlaceholder":"Choose a unique public name","account.displayNameHint":"2–24 characters. Must be available; leave blank to use your username.","account.bio":"Description / About me","account.bioPlaceholder":"Tell us a little about yourself...","account.publicBio":"Public description","account.profileNote":"Profile status","account.profileNotePlaceholder":"A short message shown on your profile","account.profileNotePublic":"Visible to other players","account.privateNote":"Notas pessoais","account.privateNotePlaceholder":"Suas notas privadas, lembretes e ideias...","account.privateNotePrivate":"Only you can see these notes","account.saveProfile":"SAVE PROFILE","account.securityHeading":"Account security","account.securitySubtitle":"Change your password and protect your DARK LOGIN.","account.passwordTitle":"Password and sessions","account.passwordDescription":"Changing your password signs out your other devices. This device will stay connected.","account.currentPassword":"Current password","account.currentPasswordPlaceholder":"Enter your current password","account.newPassword":"New password","account.newPasswordPlaceholder":"At least 8 characters","account.confirmPassword":"Confirm new password","account.confirmPasswordPlaceholder":"Digite novamente","account.changePassword":"CHANGE PASSWORD","account.prefHeading":"Account preferences","account.prefSubtitle":"Language synced with your DARK LOGIN.","account.language":"Language","account.languageHint":"Your language choice is saved to your account and applied to the main areas of the site.","account.savePreferences":"SAVE PREFERENCES",
-   "settings.languageEyebrow":"PREFERENCES / IDIOMA","settings.languageTitle":"Language do DARKZ","settings.languageDescription":"Choose the interface language. Your preference will sync with your DARK LOGIN account.","settings.languageLabel":"Language da interface","settings.languageDetail":"The language is also available in your account settings.","settings.syncLabel":"Sincronização","settings.syncDetail":"When signed in, this choice is saved to your account."
+   "settings.languageEyebrow":"PREFERENCES / LANGUAGE","settings.languageTitle":"Language do DARKZ","settings.languageDescription":"Choose the interface language. Your preference will sync with your DARK LOGIN account.","settings.languageLabel":"Language da interface","settings.languageDetail":"The language is also available in your account settings.","settings.syncLabel":"Sincronização","settings.syncDetail":"When signed in, this choice is saved to your account."
   },
   "en-US":{
    "nav.home":"Home","nav.ports":"Ports","nav.roms":"ROMs","nav.streaming":"Streaming","nav.store":"Store","nav.search":"Search","nav.library":"My Games","nav.downloads":"Downloads","nav.chat":"Chat","nav.friends":"Friends","nav.achievements":"Achievements","nav.settings":"Settings","nav.about":"About","nav.device":"R36S Device",
@@ -1338,9 +1338,9 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if(!signedIn){
    if(community)community.textContent="Sign in to DARK LOGIN to load your friends.";
    if(requests)requests.innerHTML='<div class="empty">Sign in to DARK LOGIN to view your requests.</div>';
-   if(accountFriendList)accountFriendList.innerHTML='<div class="account-friends-empty">Entre no DARK LOGIN para ver sua rede.</div>';
-   if(pageGrid)pageGrid.innerHTML='<div class="friends-empty">Entre no DARK LOGIN para visualizar seus amigos.</div>';
-   if(pageRequests)pageRequests.innerHTML='<div class="friends-empty">Entre no DARK LOGIN para ver solicitações.</div>';
+   if(accountFriendList)accountFriendList.innerHTML='<div class="account-friends-empty">Sign in to DARK LOGIN to view your network.</div>';
+   if(pageGrid)pageGrid.innerHTML='<div class="friends-empty">Sign in to DARK LOGIN to view your friends.</div>';
+   if(pageRequests)pageRequests.innerHTML='<div class="friends-empty">Sign in to DARK LOGIN to view requests.</div>';
    if($("#chatDirectList"))$("#chatDirectList").innerHTML='<div class="chat-list-empty">Sign in to DARK LOGIN to load your conversations.</div>';
    if($("#chatDirectCount"))$("#chatDirectCount").textContent="0";
    if($("#accountFriendsCount"))$("#accountFriendsCount").textContent="0";
@@ -1362,26 +1362,26 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
     accountFriendList.innerHTML=friends.length?friends.map(f=>{
      const online=Number(f.last_seen_at||0)>=now-90,avatar=f.avatar||"assets/darkz-mark.png",label=escapeHtml(friendName(f));
      return '<article class="account-friend-card"><button type="button" class="account-friend-main" data-account-peer="'+escapeHtml(f.username)+'"><img src="'+escapeHtml(avatar)+'" alt=""><span><b>'+label+'</b><small>'+(online?"ONLINE":"OFFLINE")+'</small></span></button><button type="button" class="account-friend-chat" data-account-chat="'+escapeHtml(f.username)+'">CHAT ↗</button></article>';
-    }).join(""):'<div class="account-friends-empty">Seus amigos aceitos aparecerão aqui. Adicione alguém pelo nome de usuário.</div>';
+    }).join(""):'<div class="account-friends-empty">Seus amigos aceitos aparecerão aqui. Add someone by username.</div>';
    }
    if(pageGrid){
     pageGrid.innerHTML=friends.length?friends.map(f=>{
      const online=Number(f.last_seen_at||0)>=now-90,avatar=f.avatar||"assets/darkz-mark.png";
      return '<article class="friends-player-card"><button type="button" class="friends-player-main" data-friends-profile="'+escapeHtml(f.username)+'"><img src="'+escapeHtml(avatar)+'" alt=""><span><b>'+escapeHtml(friendName(f))+'</b><small>'+(online?"ONLINE AGORA":"OFFLINE")+' · @'+escapeHtml(f.username)+'</small></span></button><div class="friends-player-actions"><button type="button" data-friends-chat="'+escapeHtml(f.username)+'">CHAT</button><button type="button" data-friends-profile="'+escapeHtml(f.username)+'">PERFIL</button></div></article>';
-    }).join(""):'<div class="friends-empty">Você ainda não tem amigos adicionados. Use o campo acima para enviar seu primeiro pedido.</div>';
+    }).join(""):'<div class="friends-empty">You have not added any friends yet. Use the field above to send your first request.</div>';
    }
    if($("#chatDirectList")){
     $("#chatDirectList").innerHTML=friends.length?friends.map(f=>{
      const online=Number(f.last_seen_at||0)>=now-90,avatar=f.avatar||"assets/darkz-mark.png",selected=currentChatMode==="direct"&&chatFriendName.toLowerCase()===f.username.toLowerCase();
      return '<button type="button" class="chat-contact-row '+(selected?"active":"")+'" data-chat-open="'+escapeHtml(f.username)+'"><span class="chat-contact-avatar"><img src="'+escapeHtml(avatar)+'" alt=""><i class="chat-presence-dot '+(online?"online":"")+'"></i></span><span class="chat-contact-copy"><b>'+escapeHtml(friendName(f))+'</b><small>'+(online?"Online agora":"Offline")+'</small></span><span class="chat-contact-time">DM</span></button>';
-    }).join(""):'<div class="chat-list-empty">Nenhum amigo ainda. Envie um pedido para começar a conversar.</div>';
+    }).join(""):'<div class="chat-list-empty">No friends yet. Send a request to start a conversation.</div>';
    }
-   if(community)community.innerHTML=friends.length?friends.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · AMIGO DARKZ</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-block="'+escapeHtml(f.username)+'">BLOQUEAR</button><button class="btn" type="button" data-friend-remove="'+escapeHtml(f.username)+'">REMOVE</button></div></div>').join(""):'<div class="empty">Adicione uma pessoa e aguarde a aceitação do pedido.</div>';
-   const incomingHtml=incoming.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · QUER ADD VOCÊ</small></div><div class="social-request-actions"><button class="btn primary" type="button" data-friend-action="accept" data-friend-username="'+escapeHtml(f.username)+'">ACEITAR</button><button class="btn" type="button" data-friend-action="decline" data-friend-username="'+escapeHtml(f.username)+'">RECUSAR</button></div></div>').join("");
+   if(community)community.innerHTML=friends.length?friends.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · DARKZ FRIEND</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-block="'+escapeHtml(f.username)+'">BLOQUEAR</button><button class="btn" type="button" data-friend-remove="'+escapeHtml(f.username)+'">REMOVE</button></div></div>').join(""):'<div class="empty">Add someone and wait for them to accept your request.</div>';
+   const incomingHtml=incoming.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · WANTS TO ADD YOU</small></div><div class="social-request-actions"><button class="btn primary" type="button" data-friend-action="accept" data-friend-username="'+escapeHtml(f.username)+'">ACEITAR</button><button class="btn" type="button" data-friend-action="decline" data-friend-username="'+escapeHtml(f.username)+'">RECUSAR</button></div></div>').join("");
    const outgoingHtml=outgoing.map(f=>'<div class="social-request-row"><div><b>'+escapeHtml(friendName(f))+'</b><small>@'+escapeHtml(f.username)+' · PEDIDO ENVIADO</small></div><div class="social-request-actions"><button class="btn" type="button" data-friend-action="cancel" data-friend-username="'+escapeHtml(f.username)+'">CANCELAR</button></div></div>').join("");
    const pendingHtml=incomingHtml+outgoingHtml;
-   if(requests)requests.innerHTML=pendingHtml||'<div class="empty">Nenhum pedido pendente.</div>';
-   if(pageRequests)pageRequests.innerHTML=pendingHtml||'<div class="friends-empty">Nenhuma solicitação pendente no momento.</div>';
+   if(requests)requests.innerHTML=pendingHtml||'<div class="empty">No pending requests.</div>';
+   if(pageRequests)pageRequests.innerHTML=pendingHtml||'<div class="friends-empty">No pending requests right now.</div>';
    renderFriendOptions(friends);
    if(currentChatMode==="direct"&&chatFriendName){
     const current=friends.find(f=>f.username.toLowerCase()===chatFriendName.toLowerCase());
@@ -1398,11 +1398,11 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  }
  async function loadBlockedUsers(){
   const el=$("#blockedUsers");if(!el)return;
-  if(!localStorage.getItem("darkz_auth_token")){el.textContent="Entre no DARK LOGIN para gerenciar bloqueios.";return}
+  if(!localStorage.getItem("darkz_auth_token")){el.textContent="Sign in to DARK LOGIN to manage blocked accounts.";return}
   try{
    const x=await cloudApi("/api/users/blocked"),blocked=x.blocked||[];
    if($("#blockedCount"))$("#blockedCount").textContent=String(blocked.length);
-   el.innerHTML=blocked.length?blocked.map(u=>'<div class="blocked-account-row"><div><b>'+escapeHtml(u.username)+'</b><small>BLOQUEADO POR VOCÊ</small></div><button class="btn primary" type="button" data-unblock-user="'+escapeHtml(u.username)+'">DESBLOQUEAR</button></div>').join(""):'<div class="blocked-empty"><b>Nenhuma conta bloqueada</b><small>Quando você bloquear alguém, poderá desbloquear por aqui.</small></div>';
+   el.innerHTML=blocked.length?blocked.map(u=>'<div class="blocked-account-row"><div><b>'+escapeHtml(u.username)+'</b><small>BLOCKED BY YOU</small></div><button class="btn primary" type="button" data-unblock-user="'+escapeHtml(u.username)+'">DESBLOQUEAR</button></div>').join(""):'<div class="blocked-empty"><b>No blocked accounts</b><small>When you block someone, you can unblock them here.</small></div>';
   }catch(e){el.textContent=e.message}
  }
  function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -1415,7 +1415,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  function setPeerPanel(name,avatar,status,online,points,kind,username){
   activePeer={name,username:username||name,avatar:avatar||"assets/darkz-mark.png",status,online,points,kind};
   $("#chatPeerName").textContent=name;$("#chatPeerAvatar").src=activePeer.avatar;$("#chatPeerPresence").textContent=status;
-  $("#chatInfoName").textContent=name;$("#chatInfoAvatar").src=activePeer.avatar;$("#chatInfoStatus").textContent=kind==="group"?"Grupo DARKZ":status;
+  $("#chatInfoName").textContent=name;$("#chatInfoAvatar").src=activePeer.avatar;$("#chatInfoStatus").textContent=kind==="group"?"DARKZ Group":status;
   $("#chatInfoPoints").textContent=kind==="group"?"—":(points==null?"—":Number(points).toLocaleString("pt-BR"));
   $("#chatInfoOnline").textContent=kind==="group"?"GRUPO":(online?"ONLINE":"OFFLINE");
   $("#blockChatFriend").disabled=kind!=="direct"||!name;$("#removeChatFriend").disabled=kind!=="direct"||!name;
@@ -1423,14 +1423,14 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  function updateDirectPeer(friend){
   if(!friend)return;const online=Number(friend.last_seen_at||0)>=Math.floor(Date.now()/1000)-90;
   setPeerPanel(friend.display_name||friend.username,friend.avatar,online?"Online agora":"Offline",online,friend.dark_points,"direct",friend.username);
-  $("#chatInfoMembersTitle").textContent="Informações";$("#chatInfoMembers").innerHTML='<p>Conversa privada entre amigos aceitos. As mensagens são protegidas pelo DARK LOGIN.</p>';
+  $("#chatInfoMembersTitle").textContent="Information";$("#chatInfoMembers").innerHTML='<p>Private conversation between accepted friends. Messages are protected by DARK LOGIN.</p>';
  }
  async function openPublicProfile(player){
   if(!player||!player.username)return;
   const username=String(player.username);
   let publicUser=player;
   try{const result=await cloudApi("/api/profile/public?username="+encodeURIComponent(username));publicUser={...player,...result.user}}
-  catch(e){if(!player.display_name&&!player.bio&&!player.profile_note)console.warn("Perfil público parcial:",e.message)}
+  catch(e){if(!player.display_name&&!player.bio&&!player.profile_note)console.warn("Partial public profile:",e.message)}
   const displayName=publicUser.display_name||publicUser.username||username;
   const online=Number(publicUser.last_seen_at||0)>=Math.floor(Date.now()/1000)-90;
   const isSelf=username.toLowerCase()===(profile?.user?.username||"").toLowerCase();
@@ -1461,7 +1461,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  $("#publicProfileAddFriend")?.addEventListener("click",async()=>{
   const username=$("#publicProfileHandle").textContent.replace(/^@/,""),button=$("#publicProfileAddFriend");
   button.disabled=true;button.textContent="ENVIANDO...";
-  try{const result=await cloudApi("/api/friends/request",{method:"POST",body:JSON.stringify({username})});closePublicProfile();await loadFriends();toast(result.status==="accepted"?"Vocês já são amigos.":"Pedido de amizade enviado.")}
+  try{const result=await cloudApi("/api/friends/request",{method:"POST",body:JSON.stringify({username})});closePublicProfile();await loadFriends();toast(result.status==="accepted"?"You are already friends.":"Pedido de amizade enviado.")}
   catch(e){toast(e.message)}
   finally{button.disabled=false;button.textContent="ADD FRIEND"}
  });
@@ -1489,7 +1489,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if(activeGroupId){await loadGroupMessages(reset);return}
   const box=$("#chatMessages"),friend=$("#chatFriend")?.value,status=$("#chatStatus");
   if(!box)return;
-  if(!localStorage.getItem("darkz_auth_token")){box.innerHTML='<div class="chat-welcome"><h2>Entre no DARK LOGIN</h2><p>Faça login para abrir suas mensagens.</p></div>';setComposerEnabled(false);return}
+  if(!localStorage.getItem("darkz_auth_token")){box.innerHTML='<div class="chat-welcome"><h2>Entre no DARK LOGIN</h2><p>Sign in to open your messages.</p></div>';setComposerEnabled(false);return}
   if(!friend){box.innerHTML='<div class="chat-welcome"><div class="chat-welcome-icon">D</div><h2>Your space. Your community.</h2><p>Choose a conversation or create a group to get started.</p></div>';setComposerEnabled(false);if(status)status.textContent="Select a conversation.";setPeerPanel("Select a conversation","assets/darkz-mark.png","Your private messages will appear here",false,null,"direct");return}
   if(reset){chatCursor=0;box.replaceChildren()}
   chatLoading=true;
@@ -1498,19 +1498,19 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    const friendInfo=data.friend||friendsCache.find(f=>f.username===friend)||{username:friend};
    updateDirectPeer(friendInfo);setComposerEnabled(true);
    const messages=data.messages||[];
-   if(reset&&!messages.length)box.innerHTML='<div class="chat-welcome"><h2>Comece a conversa</h2><p>Envie uma mensagem para '+escapeHtml(friend)+'.</p></div>';
+   if(reset&&!messages.length)box.innerHTML='<div class="chat-welcome"><h2>Start the conversation</h2><p>Send a message to '+escapeHtml(friend)+'.</p></div>';
    for(const message of messages){const own=String(message.sender||"").toLowerCase()===String(profile?.user?.username||"").toLowerCase();appendChatMessage(box,message,own,true);if(!reset&&!own)playChatNotice();chatCursor=Math.max(chatCursor,Number(message.id)||0)}
    if(messages.length)box.scrollTop=box.scrollHeight;
    if(status)status.textContent="Connected · mensagens privadas";
-  }catch(e){if(status)status.textContent=e.message;if(reset)box.innerHTML='<div class="chat-welcome"><h2>Não foi possível abrir esta conversa</h2><p>'+escapeHtml(e.message)+'</p></div>';setComposerEnabled(false)}
+  }catch(e){if(status)status.textContent=e.message;if(reset)box.innerHTML='<div class="chat-welcome"><h2>Could not open this conversation</h2><p>'+escapeHtml(e.message)+'</p></div>';setComposerEnabled(false)}
   finally{chatLoading=false}
  }
  async function loadGroups(){
   const el=$("#chatGroupList");if(!el)return;
-  if(!localStorage.getItem("darkz_auth_token")){el.innerHTML='<div class="chat-list-empty">Entre para ver seus grupos.</div>';groupsCache=[];return}
+  if(!localStorage.getItem("darkz_auth_token")){el.innerHTML='<div class="chat-list-empty">Sign in to view your groups.</div>';groupsCache=[];return}
   try{
    const x=await cloudApi("/api/groups");groupsCache=x.groups||[];
-   el.innerHTML=groupsCache.length?groupsCache.map(g=>'<button type="button" class="chat-contact-row '+(Number(activeGroupId)===Number(g.id)?"active":"")+'" data-group-open="'+Number(g.id)+'"><span class="chat-contact-avatar"><img src="assets/darkz-mark.png" alt=""></span><span class="chat-contact-copy"><b>'+escapeHtml(g.name)+'</b><small>'+Number(g.member_count||0)+' participantes · '+escapeHtml(g.last_message||"Novo grupo")+'</small></span><span class="chat-group-badge">GRUPO</span></button>').join(""):'<div class="chat-list-empty">Nenhum grupo ainda. Crie um para reunir seus amigos.</div>';
+   el.innerHTML=groupsCache.length?groupsCache.map(g=>'<button type="button" class="chat-contact-row '+(Number(activeGroupId)===Number(g.id)?"active":"")+'" data-group-open="'+Number(g.id)+'"><span class="chat-contact-avatar"><img src="assets/darkz-mark.png" alt=""></span><span class="chat-contact-copy"><b>'+escapeHtml(g.name)+'</b><small>'+Number(g.member_count||0)+' participantes · '+escapeHtml(g.last_message||"New group")+'</small></span><span class="chat-group-badge">GRUPO</span></button>').join(""):'<div class="chat-list-empty">No groups yet. Create one to bring your friends together.</div>';
   }catch(e){el.textContent=e.message}
  }
  async function loadGroupMembers(groupId){
@@ -1531,12 +1531,12 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   try{
    const data=await cloudApi("/api/groups/"+Number(activeGroupId)+"/messages?after="+groupCursor),messages=data.messages||[];
    const group=groupsCache.find(g=>Number(g.id)===Number(activeGroupId));
-   setPeerPanel(group?.name||"Grupo DARKZ","assets/darkz-mark.png",(group?.member_count||0)+" participantes",true,null,"group");
+   setPeerPanel(group?.name||"DARKZ Group","assets/darkz-mark.png",(group?.member_count||0)+" participantes",true,null,"group");
    setComposerEnabled(true);const ownName=String(profile?.user?.username||"").toLowerCase();
-   if(reset&&!messages.length)box.innerHTML='<div class="chat-welcome"><h2>Grupo criado!</h2><p>Envie a primeira mensagem para todos.</p></div>';
+   if(reset&&!messages.length)box.innerHTML='<div class="chat-welcome"><h2>Group created!</h2><p>Send the first message to everyone.</p></div>';
    for(const m of messages){const own=String(m.sender||"").toLowerCase()===ownName;appendChatMessage(box,m,own,false);if(!reset&&!own)playChatNotice();groupCursor=Math.max(groupCursor,Number(m.id)||0)}
    if(messages.length)box.scrollTop=box.scrollHeight;
-   if(status)status.textContent="Grupo privado · "+(group?.member_count||0)+" participantes";
+   if(status)status.textContent="Private group · "+(group?.member_count||0)+" participantes";
    await loadGroupMembers(activeGroupId);
   }catch(e){if(status)status.textContent=e.message;setComposerEnabled(false)}
   finally{chatLoading=false}
@@ -1558,20 +1558,20 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  function achievementCount(ev){return [[1,ev.profile_created||1],[1,ev.favorite_added||0],[5,ev.favorite_added||0],[3,ev.game_added||0],[1,ev.rom_downloaded||0],[10,ev.rom_downloaded||0],[1,ev.device_connected||0],[5,ev.rom_installed||0]].filter(([n,v])=>v>=n).length}
  async function refreshDeviceStatus(){
   const indicator=$("#accountDeviceIndicator");
-  if(indicator){indicator.textContent="VÍNCULO LOCAL PELO APP R36S";indicator.classList.remove("online")}
+  if(indicator){indicator.textContent="LOCAL LINK VIA THE R36S APP";indicator.classList.remove("online")}
  }
  async function loadAchievements(){
   try{
-   if(!localStorage.getItem("darkz_auth_token")){$("#achievementGrid").innerHTML='<div class="empty">Entre no DARK LOGIN para registrar suas conquistas.</div>';return}
+   if(!localStorage.getItem("darkz_auth_token")){$("#achievementGrid").innerHTML='<div class="empty">Sign in to DARK LOGIN to track your achievements.</div>';return}
    const pr=await cloudApi("/api/profile"),u=pr.user,ev=Object.fromEntries((pr.events||[]).map(x=>[x.event_type,Number(x.total)]));
-   const defs=[["welcome","Primeiro acesso","Criou sua conta DARKZ.","profile_created",1,"M2 12l3 3 7-8"],["favorite_one","Olho clínico","Salvou seu primeiro jogo nos favoritos.","favorite_added",1,"M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10z"],["curator_five","Curador de jogos","Adicionou cinco jogos aos favoritos.","favorite_added",5,"M4 5h16M4 12h16M4 19h16"],["library_three","Colecionador","Adicionou três jogos à sua coleção.","game_added",3,"M4 4h16v16H4zM8 8h8M8 12h8"],["first_rom","Preservador","Baixou sua primeira ROM.","rom_downloaded",1,"M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2"],["rom_ten","Explorador retrô","Baixou dez ROMs.","rom_downloaded",10,"M3 7h18M5 7V4h14v3M5 7v13h14V7"],["portable","Pronto para jogar","Conectou um R36S.","device_connected",1,"M3 8l9-5 9 5-9 5-9-5zm0 0v8l9 5 9-5V8"],["installer_five","Biblioteca portátil","Instalou cinco jogos no R36S.","rom_installed",5,"M5 4h14v16H5zM8 8h8M8 12h8"]];
+   const defs=[["welcome","Primeiro acesso","Created your DARKZ account.","profile_created",1,"M2 12l3 3 7-8"],["favorite_one","Sharp Eye","Saved your first game to favorites.","favorite_added",1,"M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10z"],["curator_five","Game Curator","Added five games to favorites.","favorite_added",5,"M4 5h16M4 12h16M4 19h16"],["library_three","Colecionador","Added three games to your collection.","game_added",3,"M4 4h16v16H4zM8 8h8M8 12h8"],["first_rom","Preservador","Downloaded your first ROM.","rom_downloaded",1,"M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2"],["rom_ten","Retro Explorer","Baixou dez ROMs.","rom_downloaded",10,"M3 7h18M5 7V4h14v3M5 7v13h14V7"],["portable","Ready to Play","Conectou um R36S.","device_connected",1,"M3 8l9-5 9 5-9 5-9-5zm0 0v8l9 5 9-5V8"],["installer_five","Portable Library","Installed five games on R36S.","rom_installed",5,"M5 4h14v16H5zM8 8h8M8 12h8"]];
    const cards=defs.map(([id,title,desc,event,target,path])=>{let n=event==="profile_created"?1:(ev[event]||0),progress=Math.min(n,target),unlocked=n>=target;return{id,title,desc,event,target,path,n,progress,unlocked}});
    const done=cards.filter(x=>x.unlocked).length,percent=Math.round(done/8*100),within=u.xp%250;
    $("#achievementLevel").textContent="LVL "+String(u.level).padStart(2,"0");$("#achievementXP").textContent=u.xp+" XP · "+done+" MARCOS DESBLOQUEADOS";
    $("#achievementXPBar").style.width=(within/250*100)+"%";$("#achievementXPNext").textContent="Próximo nível: "+(u.level*250)+" XP";
    $("#statUnlocked").textContent=done+" / 8";$("#statDownloads").textContent=ev.rom_downloaded||0;$("#statDevices").textContent=ev.device_connected?"CONNECTED":"0";$("#achievementProgress").textContent=percent+"% DONE";
-   $("#achievementGrid").innerHTML=cards.map(x=>'<article class="achievement-card '+(x.unlocked?"unlocked":"")+'"><span class="trophy-state">'+(x.unlocked?"DESBLOQUEADA":"BLOQUEADA")+'</span><div class="trophy-icon"><svg viewBox="0 0 24 24"><path d="'+x.path+'"/></svg></div><h3>'+x.title+'</h3><p>'+x.desc+'</p><div class="achievement-progress"><i style="width:'+(x.progress/x.target*100)+'%"></i></div><small>'+x.progress+' / '+x.target+' · '+(x.unlocked?"CONCLUÍDA":"EM PROGRESSO")+'</small></article>').join("");
-  }catch(e){$("#achievementGrid").innerHTML='<div class="empty">Não foi possível carregar as conquistas.</div>'}
+   $("#achievementGrid").innerHTML=cards.map(x=>'<article class="achievement-card '+(x.unlocked?"unlocked":"")+'"><span class="trophy-state">'+(x.unlocked?"DESBLOQUEADA":"BLOQUEADA")+'</span><div class="trophy-icon"><svg viewBox="0 0 24 24"><path d="'+x.path+'"/></svg></div><h3>'+x.title+'</h3><p>'+x.desc+'</p><div class="achievement-progress"><i style="width:'+(x.progress/x.target*100)+'%"></i></div><small>'+x.progress+' / '+x.target+' · '+(x.unlocked?"COMPLETED":"IN PROGRESS")+'</small></article>').join("");
+  }catch(e){$("#achievementGrid").innerHTML='<div class="empty">Could not load achievements.</div>'}
  }
  $("#achievementRefresh")?.addEventListener("click",loadAchievements);
  function showAuthError(message){const el=$("#darkAuthError");if(!el)return;el.textContent=message;el.hidden=!message}
@@ -1579,14 +1579,14 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   authMode=mode==="login"?"login":"register";
   const create=authMode==="register";
   $("#darkModeCreate").classList.toggle("active",create);$("#darkModeLogin").classList.toggle("active",!create);
-  $("#darkAuthHeading").textContent=create?"Create your free account":"Entre na sua conta";
-  $("#darkAuthIntro").textContent=create?"Choose a username and password. Your profile will be saved in the cloud.":"Use os mesmos dados que você cadastrou anteriormente.";
+  $("#darkAuthHeading").textContent=create?"Create your free account":"Sign in to your account";
+  $("#darkAuthIntro").textContent=create?"Choose a username and password. Your profile will be saved in the cloud.":"Use the same credentials you registered previously.";
   $("#darkConfirmRow").style.display=create?"block":"none";
   $("#darkConfirmPassword").required=create;
   $("#darkPassword").autocomplete=create?"new-password":"current-password";
-  $("#darkPassword").placeholder=create?"Pelo menos 8 caracteres":"Digite sua senha";
+  $("#darkPassword").placeholder=create?"Pelo menos 8 caracteres":"Enter your password";
   $("#darkAuthSubmit").innerHTML=create?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA ACCOUNT <span>→</span>";
-  $("#darkAuthHint").textContent=create?"Username: 3–20 characters (letters, numbers, and _). Password: at least 8 characters.":"Ainda não tem conta? Selecione “Create account” para fazer seu cadastro gratuito.";
+  $("#darkAuthHint").textContent=create?"Username: 3–20 characters (letters, numbers, and _). Password: at least 8 characters.":"Do not have an account yet? Select “Create account” to register for free.";
   showAuthError("");
  }
  async function doDarkLogin(){
@@ -1602,10 +1602,10 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    await refresh();toast(authMode==="register"?"Account DARK LOGIN criada!":"Login realizado. Bem-vindo de volta!");
   }catch(e){
    let message=e.message;
-   if(e.status===401&&authMode==="login")message="Usuário ou senha incorretos. Confira os dados. Se ainda não criou sua conta, escolha “Create account”.";
-   if(e.status===409&&authMode==="register")message="Esse nome já está em uso. Escolha outro ou selecione “I already have an account” para entrar.";
+   if(e.status===401&&authMode==="login")message="Incorrect username or password. Check your credentials. If you have not created an account yet, choose “Create account”.";
+   if(e.status===409&&authMode==="register")message="That username is already taken. Choose another or select “I already have an account” to sign in.";
    if(e.status===400&&authMode==="register")message=e.message;
-   if(!e.status&&/failed to fetch|networkerror/i.test(message))message="Não foi possível conectar ao servidor. Confira sua internet e tente novamente.";
+   if(!e.status&&/failed to fetch|networkerror/i.test(message))message="Could not connect to the server. Check your internet connection and try again.";
    showAuthError(message);
   }finally{
    submit.disabled=false;submit.innerHTML=authMode==="register"?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA ACCOUNT <span>→</span>";
@@ -1614,20 +1614,20 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  $("#darkModeCreate")?.addEventListener("click",()=>setAuthMode("register"));
  $("#darkModeLogin")?.addEventListener("click",()=>setAuthMode("login"));
  $("#darkLoginPanel")?.addEventListener("submit",e=>{e.preventDefault();doDarkLogin()});
- $("#darkShowPassword")?.addEventListener("click",()=>{const input=$("#darkPassword"),visible=input.type==="password";input.type=visible?"text":"password";$("#darkShowPassword").textContent=visible?"OCULTAR":"MOSTRAR";$("#darkShowPassword").setAttribute("aria-label",visible?"Ocultar senha":"Show password")});
+ $("#darkShowPassword")?.addEventListener("click",()=>{const input=$("#darkPassword"),visible=input.type==="password";input.type=visible?"text":"password";$("#darkShowPassword").textContent=visible?"OCULTAR":"MOSTRAR";$("#darkShowPassword").setAttribute("aria-label",visible?"Hide password":"Show password")});
  $("#darkUsername")?.addEventListener("input",()=>showAuthError(""));
  $("#darkPassword")?.addEventListener("input",()=>showAuthError(""));
  $("#darkConfirmPassword")?.addEventListener("input",()=>showAuthError(""));
  setAuthMode("register");
  async function sendFriendRequest(input,statusTarget){
   const username=input.value.trim();if(!username)return;
-  try{const result=await cloudApi("/api/friends/request",{method:"POST",body:JSON.stringify({username})});input.value="";await loadFriends();const message=result.status==="accepted"?"Vocês já são amigos.":result.status==="incoming"?"Essa pessoa já enviou um pedido. Confira os pedidos recebidos.":"Pedido enviado. Aguarde a aceitação.";if(statusTarget)statusTarget.textContent=message;toast(message)}
+  try{const result=await cloudApi("/api/friends/request",{method:"POST",body:JSON.stringify({username})});input.value="";await loadFriends();const message=result.status==="accepted"?"You are already friends.":result.status==="incoming"?"This person has already sent a request. Check your incoming requests.":"Request sent. Wait for it to be accepted.";if(statusTarget)statusTarget.textContent=message;toast(message)}
   catch(e){if(statusTarget)statusTarget.textContent=e.message}
  }
  $("#addFriendButton")?.addEventListener("click",()=>sendFriendRequest($("#friendUsername"),$("#authStatus")));
  $("#friendsAddButton")?.addEventListener("click",()=>sendFriendRequest($("#friendsAddInput"),$("#friendsStatus")));
  $("#friendsAddInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#friendsAddButton")?.click()}});
- $("#friendsRefresh")?.addEventListener("click",async()=>{const b=$("#friendsRefresh");b.disabled=true;try{await loadFriends();toast("Lista de amigos atualizada.")}finally{b.disabled=false}});
+ $("#friendsRefresh")?.addEventListener("click",async()=>{const b=$("#friendsRefresh");b.disabled=true;try{await loadFriends();toast("Friends list updated.")}finally{b.disabled=false}});
  $("#friendsGrid")?.addEventListener("click",e=>{
   const profileButton=e.target.closest("[data-friends-profile]"),chatButton=e.target.closest("[data-friends-chat]");
   const username=profileButton?.dataset.friendsProfile||chatButton?.dataset.friendsChat;
@@ -1681,7 +1681,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   reportMessageId=Number(b.dataset.reportMessage)||0;$("#reportComposer").hidden=!reportMessageId;if(reportMessageId)$("#reportReason").focus();
  });
  $("#reportCancel")?.addEventListener("click",()=>{reportMessageId=0;$("#reportComposer").hidden=true});
- $("#reportSubmit")?.addEventListener("click",async()=>{if(!reportMessageId)return;try{await cloudApi("/api/chat/report",{method:"POST",body:JSON.stringify({message_id:reportMessageId,reason:$("#reportReason").value})});$("#reportComposer").hidden=true;reportMessageId=0;toast("Denúncia enviada para revisão.")}catch(err){$("#chatStatus").textContent=err.message}});
+ $("#reportSubmit")?.addEventListener("click",async()=>{if(!reportMessageId)return;try{await cloudApi("/api/chat/report",{method:"POST",body:JSON.stringify({message_id:reportMessageId,reason:$("#reportReason").value})});$("#reportComposer").hidden=true;reportMessageId=0;toast("Report submitted for review.")}catch(err){$("#chatStatus").textContent=err.message}});
  $("#chatDirectList")?.addEventListener("click",e=>{const b=e.target.closest("[data-chat-open]");if(b)openDirect(b.dataset.chatOpen)});
  $("#chatGroupList")?.addEventListener("click",e=>{const b=e.target.closest("[data-group-open]");if(b)openGroup(b.dataset.groupOpen)});
  $("#chatFriend")?.addEventListener("change",()=>{if($("#chatFriend").value)openDirect($("#chatFriend").value)});
@@ -1748,11 +1748,11 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    const ctx=canvas.getContext("2d"),scale=Math.max(size/bitmap.width,size/bitmap.height),w=bitmap.width*scale,h=bitmap.height*scale;
    ctx.drawImage(bitmap,(size-w)/2,(size-h)/2,w,h);bitmap.close();
    let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.78));
-   if(!blob)throw new Error("Este navegador não conseguiu converter a foto para WEBP.");
+   if(!blob)throw new Error("This browser could not convert the photo to WEBP.");
    if(blob.size>64*1024)blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.48));
    if(!blob||blob.size>64*1024)throw new Error("A foto ficou grande demais. Escolha outra imagem.");
-   const avatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Não foi possível ler a foto."));reader.readAsDataURL(blob)});
-   await cloudApi("/api/profile/avatar",{method:"POST",body:JSON.stringify({avatar})});await refresh();toast("Foto de perfil atualizada.");
+   const avatar=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read the photo."));reader.readAsDataURL(blob)});
+   await cloudApi("/api/profile/avatar",{method:"POST",body:JSON.stringify({avatar})});await refresh();toast("Profile photo updated.");
   }catch(e){toast(e.message)}finally{$("#globalAvatarFile").value=""}
  });
  $("#gifToggle")?.addEventListener("click",()=>{const picker=$("#gifPicker");picker.hidden=!picker.hidden;if(!picker.hidden)loadGifResults("trending")});
@@ -1761,10 +1761,10 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   const results=$("#gifResults");results.innerHTML='<small class="chat-list-empty">Buscando GIFs...</small>';
   try{
    const url=term==="trending"?"https://gifsnap.com/api/v1/gifs/trending?page=1&limit=12":"https://gifsnap.com/api/v1/gifs/search?q="+encodeURIComponent(term)+"&page=1&limit=12";
-   const response=await fetch(url);if(!response.ok)throw new Error("Catálogo GIF temporariamente indisponível.");
+   const response=await fetch(url);if(!response.ok)throw new Error("GIF catalog temporarily unavailable.");
    const payload=await response.json(),items=Array.isArray(payload.data)?payload.data:(Array.isArray(payload.gifs)?payload.gifs:[]);
    const valid=items.filter(x=>isGifSnapUrl(x.url)&&(isGifSnapPreviewUrl(x.preview_url)||!x.preview_url));
-   results.innerHTML=valid.length?valid.map((g,i)=>'<button type="button" data-gif-index="'+i+'"><img loading="lazy" src="'+escapeHtml(g.preview_url||g.url)+'" alt="'+escapeHtml(g.title||"GIF")+'"><span>'+escapeHtml(g.title||"GIF")+'</span></button>').join(""):'<div class="chat-list-empty">Nenhum GIF encontrado.</div>';
+   results.innerHTML=valid.length?valid.map((g,i)=>'<button type="button" data-gif-index="'+i+'"><img loading="lazy" src="'+escapeHtml(g.preview_url||g.url)+'" alt="'+escapeHtml(g.title||"GIF")+'"><span>'+escapeHtml(g.title||"GIF")+'</span></button>').join(""):'<div class="chat-list-empty">No GIFs found.</div>';
    results.querySelectorAll("[data-gif-index]").forEach(b=>b.addEventListener("click",async()=>{
     const g=valid[Number(b.dataset.gifIndex)];if(!g)return;
     try{
@@ -1794,8 +1794,8 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    const cfg=settings.settings||{};
    $("#moderationPaused").checked=!!cfg.paused;$("#moderationSlowMode").value=String(cfg.slow_mode_seconds||2);
    $("#moderationLinksBlocked").checked=!!cfg.links_blocked;$("#moderationMaxLength").value=String(cfg.max_message_length||300);
-   $("#moderationQueue").innerHTML=(queue.reports||[]).length?queue.reports.map(r=>'<article class="moderation-item"><div><b>#'+r.report_id+' · '+escapeHtml(r.sender)+' <span class="muted">denunciado por '+escapeHtml(r.reporter)+'</span></b><small>'+escapeHtml(r.reason)+' · '+new Date(Number(r.created_at)*1000).toLocaleString()+'</small></div><p>'+escapeHtml(r.message_body||"[conteúdo indisponível]")+'</p><div class="chat-actions"><button class="btn" data-mod-action="delete" data-report-id="'+r.report_id+'" data-message-id="'+r.message_id+'" data-target-user="'+escapeHtml(r.sender)+'">REMOVE MENSAGEM</button><button class="btn" data-mod-action="mute" data-target-user="'+escapeHtml(r.sender)+'">MUTE 10 MIN</button><button class="btn" data-mod-action="resolve" data-report-id="'+r.report_id+'">RESOLVER</button><button class="btn" data-mod-action="ignore" data-report-id="'+r.report_id+'">IGNORAR</button></div></article>').join(""):'<div class="empty">Nenhuma denúncia aberta.</div>';
-   $("#moderationLogs").innerHTML=(logs.logs||[]).length?logs.logs.slice(0,50).map(l=>'<article class="moderation-item"><b>'+escapeHtml(l.action)+'</b><small>'+escapeHtml(l.moderator)+' → '+escapeHtml(l.target||"global")+' · '+new Date(Number(l.created_at)*1000).toLocaleString()+'</small><p>'+escapeHtml(l.details||"")+'</p></article>').join(""):'<div class="empty">Nenhuma ação registrada.</div>';
+   $("#moderationQueue").innerHTML=(queue.reports||[]).length?queue.reports.map(r=>'<article class="moderation-item"><div><b>#'+r.report_id+' · '+escapeHtml(r.sender)+' <span class="muted">denunciado por '+escapeHtml(r.reporter)+'</span></b><small>'+escapeHtml(r.reason)+' · '+new Date(Number(r.created_at)*1000).toLocaleString()+'</small></div><p>'+escapeHtml(r.message_body||"[conteúdo indisponível]")+'</p><div class="chat-actions"><button class="btn" data-mod-action="delete" data-report-id="'+r.report_id+'" data-message-id="'+r.message_id+'" data-target-user="'+escapeHtml(r.sender)+'">REMOVE MENSAGEM</button><button class="btn" data-mod-action="mute" data-target-user="'+escapeHtml(r.sender)+'">MUTE 10 MIN</button><button class="btn" data-mod-action="resolve" data-report-id="'+r.report_id+'">RESOLVER</button><button class="btn" data-mod-action="ignore" data-report-id="'+r.report_id+'">IGNORAR</button></div></article>').join(""):'<div class="empty">No open reports.</div>';
+   $("#moderationLogs").innerHTML=(logs.logs||[]).length?logs.logs.slice(0,50).map(l=>'<article class="moderation-item"><b>'+escapeHtml(l.action)+'</b><small>'+escapeHtml(l.moderator)+' → '+escapeHtml(l.target||"global")+' · '+new Date(Number(l.created_at)*1000).toLocaleString()+'</small><p>'+escapeHtml(l.details||"")+'</p></article>').join(""):'<div class="empty">No actions recorded.</div>';
   }catch(e){$("#moderationQueue").textContent=e.message}
  }
  $("#moderationRefresh")?.addEventListener("click",loadModerationPanel);
