@@ -685,7 +685,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
 <div class="layout">
 <aside class="sidebar">
  <div class="nav-label">DARKZ / NAVIGATION</div>
- <nav class="nav" aria-label="Navegação lateral">
+ <nav class="nav" aria-label="Sidebar navigation">
   <button data-page="home" data-icon="home" class="active" title="Home"><span class="ico"></span><span class="nav-text" data-i18n="nav.home">Home</span></button>
   <button data-page="retro" data-icon="ports" title="Ports"><span class="ico"></span><span class="nav-text" data-i18n="nav.ports">Ports</span></button>
   <button data-page="roms" data-icon="roms" title="ROMs"><span class="ico"></span><span class="nav-text" data-i18n="nav.roms">ROMs</span></button>
@@ -741,8 +741,8 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  <div class="rom-source-grid" id="romSourceCards"><div class="rom-source-card">Loading GBA catalog…</div><div class="rom-source-card">Loading PS1 catalog…</div></div>
  <div class="rom-toolbar"><div><span class="rh-kicker">GAMES / DOWNLOAD</span><h2>Game Library</h2></div><div class="rom-controls"><input id="romSearch" type="search" placeholder="Search games…"><div id="romFilters" class="rom-filter-group"><button class="active" data-rom-filter="all">ALL</button><button data-rom-filter="GBA">GBA</button><button data-rom-filter="PS1">PS1</button></div></div></div>
  <div class="rom-result-line"><span id="romResults">LOADING CATALOG…</span><span>DOWNLOAD TO PC / INSTALL ON R36S</span></div>
- <div class="rom-game-grid" id="romGameGrid"><div class="rom-empty-state">Consultando metadados do Internet Archive…</div></div>
- <div class="rom-load-more-wrap"><button class="btn" id="romLoadMore" hidden>CARREGAR MAIS</button></div>
+ <div class="rom-game-grid" id="romGameGrid"><div class="rom-empty-state">Checking Internet Archive metadata…</div></div>
+ <div class="rom-load-more-wrap"><button class="btn" id="romLoadMore" hidden>LOAD MORE</button></div>
  <div class="rom-systems-footer"><span>UPCOMING SYSTEMS</span><b>GBC</b><b>NES</b><b>SNES</b><b>N64</b><b>PSP</b><b>SEGA</b><b>ARCADE</b><small>More sources will be added after license and compatibility checks.</small></div>
 </section>
 
@@ -849,7 +849,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
 <section class="page" id="about"><div class="page-head"><div><div class="eyebrow">ABOUT THE PLATFORM</div><h1>DARKZ HRZ STORE</h1><p>A port hub for R36S and the web.</p></div></div><div class="panel" style="text-align:center;padding:45px"><img class="team-emblem" src="assets/darkz-logo.png" alt="DARKZ"><h1 style="letter-spacing:4px">DARKZ <span style="color:#aeb4c0">XX</span> HRZ</h1><p class="muted">PLAY YOUR OWN WAY.</p><p class="muted">Build 017 · DARK LOGIN with user accounts, DARK POINTS, friends, and synced achievements. Full R36S integration is still evolving.</p></div></section>
 <section class="page" id="achievements">
  <div class="page-head"><div><div class="eyebrow">DARKZ REWARDS / PLAYER PROGRESSION</div><h1>Achievements</h1><p>Milestones unlocked by your real activity in the library.</p></div><button class="btn" id="achievementRefresh">REFRESH PROGRESS</button></div>
- <div class="achievement-overview"><div class="achievement-level"><span class="achievement-kicker">DARKZ PLAYER LEVEL</span><strong id="achievementLevel">LVL 01</strong><small id="achievementXP">100 XP · PRIMEIRO PASSO</small><div class="achievement-xp"><i id="achievementXPBar"></i></div><span id="achievementXPNext">Next level: 250 XP</span></div><div class="achievement-stat"><span>▣</span><b id="statUnlocked">0 / 8</b><small>ACHIEVEMENTS</small></div><div class="achievement-stat"><span>⌁</span><b id="statDownloads">0</b><small>ROM DOWNLOADS</small></div><div class="achievement-stat"><span>♧</span><b id="statDevices">0</b><small>R36S CONECTADO</small></div></div>
+ <div class="achievement-overview"><div class="achievement-level"><span class="achievement-kicker">DARKZ PLAYER LEVEL</span><strong id="achievementLevel">LVL 01</strong><small id="achievementXP">100 XP · PRIMEIRO PASSO</small><div class="achievement-xp"><i id="achievementXPBar"></i></div><span id="achievementXPNext">Next level: 250 XP</span></div><div class="achievement-stat"><span>▣</span><b id="statUnlocked">0 / 8</b><small>ACHIEVEMENTS</small></div><div class="achievement-stat"><span>⌁</span><b id="statDownloads">0</b><small>ROM DOWNLOADS</small></div><div class="achievement-stat"><span>♧</span><b id="statDevices">0</b><small>CONNECTED R36S</small></div></div>
  <div class="achievement-section-head"><div><span class="eyebrow">YOUR TROPHY CASE</span><h2>Achievement Gallery</h2></div><span class="device-pill" id="achievementProgress">0% COMPLETE</span></div>
  <div class="achievement-grid" id="achievementGrid"><div class="empty">Loading your progress…</div></div>
  <div class="achievement-footnote">Achievements are recorded on your DARKZ profile and synced with your browser session. Activities you have not completed are not counted.</div>
@@ -900,7 +900,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
  </section>
 </section>
 </main></div></div>
-<div class="controller-bar"><div class="controller-hints"><span><b class="xbtn a">A</b> Select</span><span><b class="xbtn b">B</b> Voltar</span><span><b class="xbtn x">X</b> Menu</span><span><b class="xbtn y">Y</b> Favoritos</span></div><div class="controller-brand">DARKZ HRZ STORE <i>•</i> DARK LOGIN</div><div class="connection"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .2-8A6 6 0 0 0 6.7 8.5 4.8 4.8 0 0 0 6 18Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> <b>Online</b></span><span>● <b>Conectado</b></span></div></div>
+<div class="controller-bar"><div class="controller-hints"><span><b class="xbtn a">A</b> Select</span><span><b class="xbtn b">B</b> Voltar</span><span><b class="xbtn x">X</b> Menu</span><span><b class="xbtn y">Y</b> Favoritos</span></div><div class="controller-brand">DARKZ HRZ STORE <i>•</i> DARK LOGIN</div><div class="connection"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .2-8A6 6 0 0 0 6.7 8.5 4.8 4.8 0 0 0 6 18Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> <b>Online</b></span><span>● <b>Connected</b></span></div></div>
 
 <div class="auth-overlay" id="authOverlay" aria-hidden="true">
  <div class="account-shell" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
@@ -918,7 +918,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
   <div class="account-content">
    <div class="account-topline"><div><span class="account-kicker">DARK LOGIN / BUILD 017</span><h3>Account Center</h3></div><span class="account-secure"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/></svg> ACCOUNT PROTECTED</span></div>
    <div class="account-section-title"><span>01</span><div><b>DARK LOGIN</b><small>One permanent account for PC, R36S, friends, and achievements.</small></div></div>
-   <div id="authUserBlock" class="account-connected" style="display:none"><img id="authUserPicture" alt=""><div><strong id="authUserName"></strong><small id="authUserEmail"></small></div><span class="connected-state">CONECTADO</span></div>
+   <div id="authUserBlock" class="account-connected" style="display:none"><img id="authUserPicture" alt=""><div><strong id="authUserName"></strong><small id="authUserEmail"></small></div><span class="connected-state">CONNECTED</span></div>
    <form class="account-local-login dark-auth-card" id="darkLoginPanel" novalidate>
     <div class="auth-mode-switch" role="group" aria-label="Tipo de acesso">
      <button type="button" class="active" id="darkModeCreate">Create account</button>
@@ -1129,7 +1129,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  function updateHeader(sess){
   const user=sess?.user||null,g=$("#accountGlyph"),name=user?.display_name||user?.username||user?.name||"D";
   $("#accountName").textContent=user?name.toUpperCase():"LOGIN";
-  $("#accountStatus").textContent=user?"DARK LOGIN / CONECTADO":"DARK LOGIN / SIGN IN";
+  $("#accountStatus").textContent=user?"DARK LOGIN / CONNECTED":"DARK LOGIN / SIGN IN";
   if(user?.avatar){
    if(g.tagName!=="IMG")g.outerHTML='<img class="account-glyph account-avatar-image" id="accountGlyph" alt="">';
    $("#accountGlyph").src=user.avatar;
@@ -1501,7 +1501,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    if(reset&&!messages.length)box.innerHTML='<div class="chat-welcome"><h2>Comece a conversa</h2><p>Envie uma mensagem para '+escapeHtml(friend)+'.</p></div>';
    for(const message of messages){const own=String(message.sender||"").toLowerCase()===String(profile?.user?.username||"").toLowerCase();appendChatMessage(box,message,own,true);if(!reset&&!own)playChatNotice();chatCursor=Math.max(chatCursor,Number(message.id)||0)}
    if(messages.length)box.scrollTop=box.scrollHeight;
-   if(status)status.textContent="Conectado · mensagens privadas";
+   if(status)status.textContent="Connected · mensagens privadas";
   }catch(e){if(status)status.textContent=e.message;if(reset)box.innerHTML='<div class="chat-welcome"><h2>Não foi possível abrir esta conversa</h2><p>'+escapeHtml(e.message)+'</p></div>';setComposerEnabled(false)}
   finally{chatLoading=false}
  }
@@ -1569,7 +1569,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    const done=cards.filter(x=>x.unlocked).length,percent=Math.round(done/8*100),within=u.xp%250;
    $("#achievementLevel").textContent="LVL "+String(u.level).padStart(2,"0");$("#achievementXP").textContent=u.xp+" XP · "+done+" MARCOS DESBLOQUEADOS";
    $("#achievementXPBar").style.width=(within/250*100)+"%";$("#achievementXPNext").textContent="Próximo nível: "+(u.level*250)+" XP";
-   $("#statUnlocked").textContent=done+" / 8";$("#statDownloads").textContent=ev.rom_downloaded||0;$("#statDevices").textContent=ev.device_connected?"CONECTADO":"0";$("#achievementProgress").textContent=percent+"% DONE";
+   $("#statUnlocked").textContent=done+" / 8";$("#statDownloads").textContent=ev.rom_downloaded||0;$("#statDevices").textContent=ev.device_connected?"CONNECTED":"0";$("#achievementProgress").textContent=percent+"% DONE";
    $("#achievementGrid").innerHTML=cards.map(x=>'<article class="achievement-card '+(x.unlocked?"unlocked":"")+'"><span class="trophy-state">'+(x.unlocked?"DESBLOQUEADA":"BLOQUEADA")+'</span><div class="trophy-icon"><svg viewBox="0 0 24 24"><path d="'+x.path+'"/></svg></div><h3>'+x.title+'</h3><p>'+x.desc+'</p><div class="achievement-progress"><i style="width:'+(x.progress/x.target*100)+'%"></i></div><small>'+x.progress+' / '+x.target+' · '+(x.unlocked?"CONCLUÍDA":"EM PROGRESSO")+'</small></article>').join("");
   }catch(e){$("#achievementGrid").innerHTML='<div class="empty">Não foi possível carregar as conquistas.</div>'}
  }
@@ -1854,8 +1854,8 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  if(location.pathname.startsWith("/device/pair/"))approvePage();
  refresh();
 })();</script>
-<script src="assets/retro-horizon.js?v=001"></script>
-<script src="assets/rom-library.js?v=015"></script>
-<script src="assets/device-center.js?v=017"></script>
+<script src="assets/retro-horizon.js?v=002"></script>
+<script src="assets/rom-library.js?v=016"></script>
+<script src="assets/device-center.js?v=018"></script>
 
 </body></html>
