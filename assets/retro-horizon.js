@@ -121,7 +121,7 @@
  }
  function render(){
   const list=E.filter(x=>(state.filter==="all"||x.status===state.filter)&&(!state.query||[x.name,x.genre,x.platform,x.description,x.status].join(" ").toLowerCase().includes(state.query)));
-  all.innerHTML=list.length?list.map(card).join(""):'<div class="rh-empty">Nenhum port encontrado neste filtro.</div>';
+  all.innerHTML=list.length?list.map(card).join(""):'<div class="rh-empty">No ports found for this filter.</div>';
   document.getElementById("rh-results").textContent=list.length+" DE "+E.length+" ENTRADAS";
   document.querySelectorAll("[data-rh-filter]").forEach(b=>b.classList.toggle("active",b.dataset.rhFilter===state.filter));
  }
