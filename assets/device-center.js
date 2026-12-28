@@ -15,13 +15,13 @@
  }
  function render(){
   const recognized=['roms','bios','ports','easyroms','saves','images'].filter(x=>state.dirs.some(d=>d.toLowerCase()===x));
-  $('#dcStatus').innerHTML='<i></i> '+(state.rootName?'CARTÃO / PASTA ANALISADO':'AGUARDANDO SELEÇÃO');
-  $('#dcRootName').textContent=state.rootName||'Nenhum cartão selecionado';
-  $('#dcFileCount').textContent=state.files.length.toLocaleString('pt-BR');$('#dcUsed').textContent=fmt(state.totalBytes);
-  $('#dcRomCount').textContent=state.roms.toLocaleString('pt-BR');$('#dcPortCount').textContent=state.ports.toLocaleString('pt-BR');$('#dcSystemCount').textContent=state.systems.length.toString();
-  $('#dcStructure').innerHTML=recognized.length?recognized.map(x=>'<div class="dc-row"><div><b>'+esc(x.toUpperCase())+'</b><small>Diretório encontrado na raiz</small></div><span class="dc-chip">DETECTADO</span></div>').join(''):'<div class="dc-empty">Nenhuma estrutura conhecida detectada ainda.</div>';
-  $('#dcSystems').innerHTML=state.systems.length?state.systems.map(x=>'<span class="dc-chip">'+esc(x.toUpperCase())+'</span>').join(' '):'<span class="muted">Nenhum sistema identificado pela estrutura das pastas.</span>';
-  $('#dcScanSummary').textContent=state.method?('Leitura concluída por '+state.method+'. Nenhum arquivo foi enviado, alterado ou apagado.'):'O navegador só lê a pasta que você escolher explicitamente.';
+  $('#dcStatus').innerHTML='<i></i> '+(state.rootName?'CARD / FOLDER SCANNED':'WAITING FOR SELECTION');
+  $('#dcRootName').textContent=state.rootName||'No card selected';
+  $('#dcFileCount').textContent=state.files.length.toLocaleString("en-US");$('#dcUsed').textContent=fmt(state.totalBytes);
+  $('#dcRomCount').textContent=state.roms.toLocaleString("en-US");$('#dcPortCount').textContent=state.ports.toLocaleString("en-US");$('#dcSystemCount').textContent=state.systems.length.toString();
+  $('#dcStructure').innerHTML=recognized.length?recognized.map(x=>'<div class="dc-row"><div><b>'+esc(x.toUpperCase())+'</b><small>Directory found in root</small></div><span class="dc-chip">DETECTED</span></div>').join(''):'<div class="dc-empty">No known folder structure detected yet.</div>';
+  $('#dcSystems').innerHTML=state.systems.length?state.systems.map(x=>'<span class="dc-chip">'+esc(x.toUpperCase())+'</span>').join(' '):'<span class="muted">No system detected from folder structure.</span>';
+  $('#dcScanSummary').textContent=state.method?('Scan completed by '+state.method+'. No files were uploaded, changed, or deleted.'):'O navegador só lê a pasta que você escolher explicitamente.';
   $('#dcReadProgress').style.width=state.files.length?'100%':'0%';$('#dcResult').hidden=!state.rootName;
  }
  async function scanHandle(handle){
