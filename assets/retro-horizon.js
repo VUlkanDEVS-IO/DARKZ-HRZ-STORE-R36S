@@ -68,18 +68,18 @@
   ["Among Us","Party / Social","Multi-platform"],["Red Ball 4","Platformer","Android"],
   ["Red Ball 5","Platformer","As listed by team"],["Level Devil","Platformer","Android / Web"],
   ["GTA IV","Open-world action","PC"],["GTA Vice City Android","Open-world action","Android"]
- ].forEach(x=>add("rh-working-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"working",x[0]==="GTA Vice City Android"?"O catálogo lista como working; o anúncio de roadmap de 21/12/2026 informa que o port já havia sido lançado.":"Listado como working na seção de projetos da equipe Retro Horizon.",art[x[0]],x[0]==="Red Ball 5"?"O próprio catálogo também repete Red Ball 5 na lista Future. O estado aparece com ressalva.":""));
+ ].forEach(x=>add("rh-working-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"working",x[0]==="GTA Vice City Android"?"The catalog lists it as working; the December 21, 2026 roadmap announcement said the port had already been released.":"Listed as working in the Retro Horizon team projects section.",art[x[0]],x[0]==="Red Ball 5"?"The catalog also repeats Red Ball 5 in the Future list. This status is shown with a note.":""));
  // Announced in the pasted Discord roadmap.
  [
-  ["GTA III Android","Open-world action","Android","Anunciado para o marco de 1.000 membros."],
-  ["Goat Simulator","Simulation / Action","Linux handhelds","Anunciado para o marco de 2.000 membros."],
-  ["GTA Vice City Stories PSP","Open-world action","PSP / R36S roadmap","Anunciado para o marco de 2.500 membros."]
+  ["GTA III Android","Open-world action","Android","Announced for the 1,000-member milestone."],
+  ["Goat Simulator","Simulation / Action","Linux handhelds","Announced for the 2,000-member milestone."],
+  ["GTA Vice City Stories PSP","Open-world action","PSP / R36S roadmap","Announced for the 2,500-member milestone."]
  ].forEach(x=>add("rh-announced-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"upcoming",x[3]+" É roadmap: ainda não é um download confirmado.",art[x[0]]));
  [
   ["Brawl Stars","Action / Multiplayer","Mobile"],["Overpeek","Action","TBC"],
   ["Command & Conquer: Generals","Strategy","PC"],["Rhythm Heaven Fever","Rhythm","Wii"],
   ["Los Angeles Crimes","Sandbox / Action","Android"],["Angelo and Deemon","Adventure","PC / Mobile"]
- ].forEach(x=>add("rh-upcoming-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"upcoming","Listado pelo catálogo público em Upcoming; ainda sem link de download.",art[x[0]]));
+ ].forEach(x=>add("rh-upcoming-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"upcoming","Listed as Upcoming in the public catalog; no download link is available yet.",art[x[0]]));
  [
   ["Baldi's Basics 2","Horror","TBC"],["Indian Bikes Driving 3D","Driving","Android"],
   ["Minecraft: Story Mode","Adventure","Multi-platform"],["Talking Tom Family","Casual","Mobile"],
@@ -87,7 +87,7 @@
   ["Fruit Ninja","Arcade","Mobile"],["Temple Run","Endless runner","Mobile"],
   ["1FPS Strike","Shooter","TBC"],["CarX Street","Racing","Mobile / PC"],
   ["GTA 5 Legacy","Open-world action","PC"],["Gorilla Attack Park","Action","TBC"]
- ].forEach(x=>add("rh-future-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"future","Ideia/listagem Future do catálogo. Não é anúncio de lançamento nem port disponível.",art[x[0]]));
+ ].forEach(x=>add("rh-future-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],x[2],"future","Catalog idea / Future listing. This is not a release announcement or an available port.",art[x[0]]));
  // Community directory. These are not promoted as HRZ-developed or verified working ports.
  [
   ["Diablo 2","Action / RPG"],["Shadow Fight 3","Action / RPG"],["Shadow Fight","Action / RPG"],
@@ -97,7 +97,7 @@
   ["Discord Client","Utility"],["Leo's Fortune","Platformer"],["Iron Man","Action"],["Hulk","Action"],
   ["Payback","Action"],["Slender","Horror"],["Cut the Rope","Puzzle"],
   ["Minecraft Dungeons","Action / RPG"],["Spider Fighter 3","Action / RPG"],["Real Racing 1","Racing"]
- ].forEach(x=>add("rh-community-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],"Various / not specified","community","Listagem comunitária. O catálogo não atribui crédito de desenvolvimento nem confirma disponibilidade.",art[x[0]],x[0]==="GTA IV: San Andreas Mod"?"Não é confirmação de um port oficial de GTA San Andreas para R36S.":""));
+ ].forEach(x=>add("rh-community-"+x[0].toLowerCase().replace(/[^a-z0-9]+/g,"-"),x[0],x[1],"Various / not specified","community","Community listing. The catalog does not credit a developer or confirm availability.",art[x[0]],x[0]==="GTA IV: San Andreas Mod"?"This is not confirmation of an official GTA San Andreas port for R36S.":""));
  const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const labels={working:"TEAM LISTED · WORKING",upcoming:"UPCOMING",future:"FUTURE IDEA",community:"COMMUNITY LISTED"};
  const counts={working:E.filter(x=>x.status==="working").length,upcoming:E.filter(x=>x.status==="upcoming").length,future:E.filter(x=>x.status==="future").length,community:E.filter(x=>x.status==="community").length};
