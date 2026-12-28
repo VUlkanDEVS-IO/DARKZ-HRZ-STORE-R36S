@@ -41,7 +41,7 @@
   for(const f of list){const path=f.webkitRelativePath||f.name,parts=path.split('/');if(parts.length>2)state.dirs.push(parts.slice(1,-1).join('/'));state.files.push({name:f.name,path,size:f.size});state.totalBytes+=f.size}
   state.dirs=[...new Set(state.dirs.map(x=>x.split('/')[0]))];classify();render();
  }
- $('#dcChooseFolder').addEventListener('click',async()=>{if(window.showDirectoryPicker){try{const h=await window.showDirectoryPicker({mode:'read'});await scanHandle(h)}catch(e){if(e.name!=='AbortError')$('#dcScanSummary').textContent='Não foi possível ler a pasta: '+e.message}}else $('#dcFolderInput').click()});
+ $('#dcChooseFolder').addEventListener('click',async()=>{if(window.showDirectoryPicker){try{const h=await window.showDirectoryPicker({mode:'read'});await scanHandle(h)}catch(e){if(e.name!=='AbortError')$('#dcScanSummary').textContent='Could not read folder: '+e.message}}else $('#dcFolderInput').click()});
  $('#dcFolderInput').addEventListener('change',e=>{scanInput(e.target.files);e.target.value=''});
  $('#dcClear').addEventListener('click',()=>{reset();render()});render();
 })();
