@@ -785,7 +785,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
    <label class="chat-search"><span>⌕</span><input id="chatSearchInput" type="search" placeholder="Search conversations..." autocomplete="off"></label>
    <div class="chat-list-heading"><span>CONVERSAS</span><small id="chatDirectCount">0</small></div>
    <div id="chatDirectList" class="chat-contact-list"><div class="chat-list-empty">Sign in to DARK LOGIN to load your conversations.</div></div>
-   <div class="chat-list-heading chat-groups-heading"><span>GRUPOS</span><button type="button" id="createGroupOpen">＋ NOVO</button></div>
+   <div class="chat-list-heading chat-groups-heading"><span>GROUPS</span><button type="button" id="createGroupOpen">＋ NOVO</button></div>
    <div id="chatGroupList" class="chat-contact-list chat-group-list"><div class="chat-list-empty">Your groups will appear here.</div></div>
    <button type="button" id="chatBlockedOpen" class="chat-blocked-open">⊘ BLOCKED ACCOUNTS <span id="blockedCount">0</span></button>
    <details class="chat-social-tools">
@@ -928,7 +928,7 @@ main{width:100%;max-width:none!important;margin:0!important;min-width:0;padding:
     <label for="darkUsername">Username</label>
     <div class="account-name-row"><input id="darkUsername" name="username" maxlength="20" minlength="3" placeholder="Ex.: Player_01" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
     <label for="darkPassword">Password</label>
-    <div class="account-name-row auth-password-row"><input id="darkPassword" name="password" type="password" minlength="8" maxlength="128" placeholder="Pelo menos 8 caracteres" autocomplete="new-password" required><button type="button" class="auth-show-password" id="darkShowPassword" aria-label="Show password">MOSTRAR</button></div>
+    <div class="account-name-row auth-password-row"><input id="darkPassword" name="password" type="password" minlength="8" maxlength="128" placeholder="At least 8 characters" autocomplete="new-password" required><button type="button" class="auth-show-password" id="darkShowPassword" aria-label="Show password">MOSTRAR</button></div>
     <div id="darkConfirmRow">
      <label for="darkConfirmPassword">Confirm your password</label>
      <div class="account-name-row"><input id="darkConfirmPassword" type="password" minlength="8" maxlength="128" placeholder="Enter your password again" autocomplete="new-password"></div>
@@ -1083,7 +1083,7 @@ function tab(name){
 }
 $$("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function apply(){document.body.classList.toggle("compact",!!prefs.compact);document.body.classList.toggle("no-motion",prefs.motion===false);const emoji=$("#emojiToggle");if(emoji)emoji.hidden=prefs.chatEmojis===false;if(prefs.chatEmojis===false&&$("#emojiPicker"))$("#emojiPicker").hidden=true}
-$("#reset").onclick=()=>{prefs={launch:false,compact:false,motion:true,sounds:true,chatEnterSend:true,chatSounds:true,chatTimestamps:true,chatEmojis:true};save();apply();tab("general");toast("Padrões restaurados")};
+$("#reset").onclick=()=>{prefs={launch:false,compact:false,motion:true,sounds:true,chatEnterSend:true,chatSounds:true,chatTimestamps:true,chatEmojis:true};save();apply();tab("general");toast("Defaults restored")};
 document.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key)&&!["INPUT","SELECT"].includes(document.activeElement.tagName)){let a=[...document.querySelectorAll(".page.active button,.page.active .game-card,.page.active .feature-card")].filter(x=>x.offsetParent);if(!a.length)return;let i=a.indexOf(document.activeElement);i=(i+(e.key==="ArrowRight"||e.key==="ArrowDown"?1:-1)+a.length)%a.length;a[i]?.focus();e.preventDefault()}});
 let prevPad=[];function padLoop(){let p=navigator.getGamepads?.()[0];if(p){let map=[12,13,14,15];map.forEach((n,i)=>{let down=!!p.buttons[n]?.pressed;if(down&&!prevPad[i]){let a=[...document.querySelectorAll(".page.active button,.page.active .game-card,.page.active .feature-card")].filter(x=>x.offsetParent);let idx=a.indexOf(document.activeElement);idx=(idx+((i===0||i===2)?-1:1)+a.length)%a.length;a[idx]?.focus()}prevPad[i]=down});if(p.buttons[0]?.pressed&&!prevPad[4]){document.activeElement?.click();prevPad[4]=true}else if(!p.buttons[0]?.pressed)prevPad[4]=false;if(p.buttons[1]?.pressed&&!prevPad[5]){close();prevPad[5]=true}else if(!p.buttons[1]?.pressed)prevPad[5]=false}requestAnimationFrame(padLoop)}
 const iconPaths={home:"M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7",store:"M3 7h18v14H3zM3 7l2-4h14l2 4M8 11h8",search:"m20 20-4.5-4.5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",library:"M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",download:"M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2",community:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6m3-3h-6",settings:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0",about:"M12 16v-4m0-4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"};function mountIcons(){
@@ -1297,22 +1297,22 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  window.DARKZ_SET_LANGUAGE=async language=>{
   const lang=applyLanguage(language);
   if(!localStorage.getItem("darkz_auth_token"))return lang;
-  try{await saveAccountLanguage(lang);toast("Language sincronizado com DARK LOGIN")}
-  catch(e){toast("Não foi possível sincronizar o idioma: "+e.message)}
+  try{await saveAccountLanguage(lang);toast("Language synced with DARK LOGIN")}
+  catch(e){toast("Could not sync language:  "+e.message)}
   return lang;
  };
  $("#accountChangePassword")?.addEventListener("click",async()=>{
   const current=$("#accountCurrentPassword").value,next=$("#accountNewPassword").value,confirm=$("#accountConfirmNewPassword").value;
   const status=$("#accountSecurityStatus"),button=$("#accountChangePassword");
-  if(!current||!next){status.textContent="Preencha a senha atual e a nova senha.";return}
-  if(next.length<8){status.textContent="A nova senha precisa ter pelo menos 8 caracteres.";return}
-  if(next!==confirm){status.textContent="As novas senhas não conferem.";return}
-  button.disabled=true;status.textContent="Atualizando senha...";
+  if(!current||!next){status.textContent="Enter your current and new passwords.";return}
+  if(next.length<8){status.textContent="The new password must be at least 8 characters.";return}
+  if(next!==confirm){status.textContent="The new passwords do not match.";return}
+  button.disabled=true;status.textContent="Updating password...";
   try{
    await cloudApi("/api/auth/password",{method:"POST",body:JSON.stringify({current_password:current,new_password:next})});
    $("#accountCurrentPassword").value="";$("#accountNewPassword").value="";$("#accountConfirmNewPassword").value="";
-   status.textContent="Password alterada. As outras sessões foram encerradas.";
-   toast("Password do DARK LOGIN alterada.");
+   status.textContent="Password changed. Other sessions have been signed out.";
+   toast("DARK LOGIN password changed.");
   }catch(e){status.textContent=e.message}
   finally{button.disabled=false}
  });
@@ -1417,7 +1417,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   $("#chatPeerName").textContent=name;$("#chatPeerAvatar").src=activePeer.avatar;$("#chatPeerPresence").textContent=status;
   $("#chatInfoName").textContent=name;$("#chatInfoAvatar").src=activePeer.avatar;$("#chatInfoStatus").textContent=kind==="group"?"DARKZ Group":status;
   $("#chatInfoPoints").textContent=kind==="group"?"—":(points==null?"—":Number(points).toLocaleString("pt-BR"));
-  $("#chatInfoOnline").textContent=kind==="group"?"GRUPO":(online?"ONLINE":"OFFLINE");
+  $("#chatInfoOnline").textContent=kind==="group"?"GROUP":(online?"ONLINE":"OFFLINE");
   $("#blockChatFriend").disabled=kind!=="direct"||!name;$("#removeChatFriend").disabled=kind!=="direct"||!name;
  }
  function updateDirectPeer(friend){
@@ -1501,7 +1501,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    if(reset&&!messages.length)box.innerHTML='<div class="chat-welcome"><h2>Start the conversation</h2><p>Send a message to '+escapeHtml(friend)+'.</p></div>';
    for(const message of messages){const own=String(message.sender||"").toLowerCase()===String(profile?.user?.username||"").toLowerCase();appendChatMessage(box,message,own,true);if(!reset&&!own)playChatNotice();chatCursor=Math.max(chatCursor,Number(message.id)||0)}
    if(messages.length)box.scrollTop=box.scrollHeight;
-   if(status)status.textContent="Connected · mensagens privadas";
+   if(status)status.textContent="Connected · private messages";
   }catch(e){if(status)status.textContent=e.message;if(reset)box.innerHTML='<div class="chat-welcome"><h2>Could not open this conversation</h2><p>'+escapeHtml(e.message)+'</p></div>';setComposerEnabled(false)}
   finally{chatLoading=false}
  }
@@ -1510,7 +1510,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   if(!localStorage.getItem("darkz_auth_token")){el.innerHTML='<div class="chat-list-empty">Sign in to view your groups.</div>';groupsCache=[];return}
   try{
    const x=await cloudApi("/api/groups");groupsCache=x.groups||[];
-   el.innerHTML=groupsCache.length?groupsCache.map(g=>'<button type="button" class="chat-contact-row '+(Number(activeGroupId)===Number(g.id)?"active":"")+'" data-group-open="'+Number(g.id)+'"><span class="chat-contact-avatar"><img src="assets/darkz-mark.png" alt=""></span><span class="chat-contact-copy"><b>'+escapeHtml(g.name)+'</b><small>'+Number(g.member_count||0)+' participantes · '+escapeHtml(g.last_message||"New group")+'</small></span><span class="chat-group-badge">GRUPO</span></button>').join(""):'<div class="chat-list-empty">No groups yet. Create one to bring your friends together.</div>';
+   el.innerHTML=groupsCache.length?groupsCache.map(g=>'<button type="button" class="chat-contact-row '+(Number(activeGroupId)===Number(g.id)?"active":"")+'" data-group-open="'+Number(g.id)+'"><span class="chat-contact-avatar"><img src="assets/darkz-mark.png" alt=""></span><span class="chat-contact-copy"><b>'+escapeHtml(g.name)+'</b><small>'+Number(g.member_count||0)+' participantes · '+escapeHtml(g.last_message||"New group")+'</small></span><span class="chat-group-badge">GROUP</span></button>').join(""):'<div class="chat-list-empty">No groups yet. Create one to bring your friends together.</div>';
   }catch(e){el.textContent=e.message}
  }
  async function loadGroupMembers(groupId){
@@ -1567,10 +1567,10 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    const defs=[["welcome","Primeiro acesso","Created your DARKZ account.","profile_created",1,"M2 12l3 3 7-8"],["favorite_one","Sharp Eye","Saved your first game to favorites.","favorite_added",1,"M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10z"],["curator_five","Game Curator","Added five games to favorites.","favorite_added",5,"M4 5h16M4 12h16M4 19h16"],["library_three","Colecionador","Added three games to your collection.","game_added",3,"M4 4h16v16H4zM8 8h8M8 12h8"],["first_rom","Preservador","Downloaded your first ROM.","rom_downloaded",1,"M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2"],["rom_ten","Retro Explorer","Baixou dez ROMs.","rom_downloaded",10,"M3 7h18M5 7V4h14v3M5 7v13h14V7"],["portable","Ready to Play","Conectou um R36S.","device_connected",1,"M3 8l9-5 9 5-9 5-9-5zm0 0v8l9 5 9-5V8"],["installer_five","Portable Library","Installed five games on R36S.","rom_installed",5,"M5 4h14v16H5zM8 8h8M8 12h8"]];
    const cards=defs.map(([id,title,desc,event,target,path])=>{let n=event==="profile_created"?1:(ev[event]||0),progress=Math.min(n,target),unlocked=n>=target;return{id,title,desc,event,target,path,n,progress,unlocked}});
    const done=cards.filter(x=>x.unlocked).length,percent=Math.round(done/8*100),within=u.xp%250;
-   $("#achievementLevel").textContent="LVL "+String(u.level).padStart(2,"0");$("#achievementXP").textContent=u.xp+" XP · "+done+" MARCOS DESBLOQUEADOS";
-   $("#achievementXPBar").style.width=(within/250*100)+"%";$("#achievementXPNext").textContent="Próximo nível: "+(u.level*250)+" XP";
+   $("#achievementLevel").textContent="LVL "+String(u.level).padStart(2,"0");$("#achievementXP").textContent=u.xp+" XP · "+done+" UNLOCKED MILESTONES";
+   $("#achievementXPBar").style.width=(within/250*100)+"%";$("#achievementXPNext").textContent="Next level: "+(u.level*250)+" XP";
    $("#statUnlocked").textContent=done+" / 8";$("#statDownloads").textContent=ev.rom_downloaded||0;$("#statDevices").textContent=ev.device_connected?"CONNECTED":"0";$("#achievementProgress").textContent=percent+"% DONE";
-   $("#achievementGrid").innerHTML=cards.map(x=>'<article class="achievement-card '+(x.unlocked?"unlocked":"")+'"><span class="trophy-state">'+(x.unlocked?"DESBLOQUEADA":"BLOQUEADA")+'</span><div class="trophy-icon"><svg viewBox="0 0 24 24"><path d="'+x.path+'"/></svg></div><h3>'+x.title+'</h3><p>'+x.desc+'</p><div class="achievement-progress"><i style="width:'+(x.progress/x.target*100)+'%"></i></div><small>'+x.progress+' / '+x.target+' · '+(x.unlocked?"COMPLETED":"IN PROGRESS")+'</small></article>').join("");
+   $("#achievementGrid").innerHTML=cards.map(x=>'<article class="achievement-card '+(x.unlocked?"unlocked":"")+'"><span class="trophy-state">'+(x.unlocked?"UNLOCKED":"LOCKED")+'</span><div class="trophy-icon"><svg viewBox="0 0 24 24"><path d="'+x.path+'"/></svg></div><h3>'+x.title+'</h3><p>'+x.desc+'</p><div class="achievement-progress"><i style="width:'+(x.progress/x.target*100)+'%"></i></div><small>'+x.progress+' / '+x.target+' · '+(x.unlocked?"COMPLETED":"IN PROGRESS")+'</small></article>').join("");
   }catch(e){$("#achievementGrid").innerHTML='<div class="empty">Could not load achievements.</div>'}
  }
  $("#achievementRefresh")?.addEventListener("click",loadAchievements);
@@ -1584,18 +1584,18 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
   $("#darkConfirmRow").style.display=create?"block":"none";
   $("#darkConfirmPassword").required=create;
   $("#darkPassword").autocomplete=create?"new-password":"current-password";
-  $("#darkPassword").placeholder=create?"Pelo menos 8 caracteres":"Enter your password";
-  $("#darkAuthSubmit").innerHTML=create?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA ACCOUNT <span>→</span>";
+  $("#darkPassword").placeholder=create?"At least 8 characters":"Enter your password";
+  $("#darkAuthSubmit").innerHTML=create?"CREATE MY ACCOUNT <span>↗</span>":"SIGN IN TO MY ACCOUNT <span>→</span>";
   $("#darkAuthHint").textContent=create?"Username: 3–20 characters (letters, numbers, and _). Password: at least 8 characters.":"Do not have an account yet? Select “Create account” to register for free.";
   showAuthError("");
  }
  async function doDarkLogin(){
   const username=$("#darkUsername").value.trim(),password=$("#darkPassword").value,confirm=$("#darkConfirmPassword").value;
   showAuthError("");
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){showAuthError("Digite um nome de usuário com 3 a 20 caracteres. Use apenas letras, números e _.");$("#darkUsername").focus();return}
-  if(password.length<8||password.length>128){showAuthError("A senha precisa ter pelo menos 8 caracteres.");$("#darkPassword").focus();return}
-  if(authMode==="register"&&password!==confirm){showAuthError("As duas senhas estão diferentes. Confira e tente novamente.");$("#darkConfirmPassword").focus();return}
-  const submit=$("#darkAuthSubmit");submit.disabled=true;submit.textContent=authMode==="register"?"CRIANDO SUA ACCOUNT...":"ENTRANDO...";
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){showAuthError("Enter a username with 3–20 characters. Use letters, numbers, and underscores only.");$("#darkUsername").focus();return}
+  if(password.length<8||password.length>128){showAuthError("The password must be at least 8 characters.");$("#darkPassword").focus();return}
+  if(authMode==="register"&&password!==confirm){showAuthError("The passwords do not match. Check and try again.");$("#darkConfirmPassword").focus();return}
+  const submit=$("#darkAuthSubmit");submit.disabled=true;submit.textContent=authMode==="register"?"CREATING YOUR ACCOUNT...":"ENTRANDO...";
   try{
    const x=await cloudApi("/api/auth/"+authMode,{method:"POST",body:JSON.stringify({username,password})});
    localStorage.setItem("darkz_auth_token",x.token);$("#darkPassword").value="";$("#darkConfirmPassword").value="";
@@ -1608,7 +1608,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    if(!e.status&&/failed to fetch|networkerror/i.test(message))message="Could not connect to the server. Check your internet connection and try again.";
    showAuthError(message);
   }finally{
-   submit.disabled=false;submit.innerHTML=authMode==="register"?"CREATE MY ACCOUNT <span>↗</span>":"ENTRAR NA MINHA ACCOUNT <span>→</span>";
+   submit.disabled=false;submit.innerHTML=authMode==="register"?"CREATE MY ACCOUNT <span>↗</span>":"SIGN IN TO MY ACCOUNT <span>→</span>";
   }
  }
  $("#darkModeCreate")?.addEventListener("click",()=>setAuthMode("register"));
@@ -1718,7 +1718,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  $("#createGroupOpen")?.addEventListener("click",()=>{
   if(!localStorage.getItem("darkz_auth_token")){toast("Entre no DARK LOGIN para criar um grupo.");return}
   $("#chatGroupName").value="";
-  $("#chatGroupFriendChoices").innerHTML=friendsCache.length?friendsCache.map(f=>'<label class="chat-group-choice"><input type="checkbox" value="'+escapeHtml(f.username)+'"><span>'+escapeHtml(f.username)+'</span></label>').join(""):'<small>Você precisa ter ao menos um amigo aceito.</small>';
+  $("#chatGroupFriendChoices").innerHTML=friendsCache.length?friendsCache.map(f=>'<label class="chat-group-choice"><input type="checkbox" value="'+escapeHtml(f.username)+'"><span>'+escapeHtml(f.username)+'</span></label>').join(""):'<small>You need at least one accepted friend.</small>';
   $("#chatGroupDialog").hidden=false;
  });
  function closeGroupDialog(){$("#chatGroupDialog").hidden=true}
@@ -1726,7 +1726,7 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
  $("#chatGroupDialog")?.addEventListener("click",e=>{if(e.target.id==="chatGroupDialog")closeGroupDialog()});
  $("#chatCreateGroup")?.addEventListener("click",async()=>{
   const name=$("#chatGroupName").value.trim(),members=[...$("#chatGroupFriendChoices").querySelectorAll("input:checked")].map(x=>x.value);
-  if(!name||members.length<1){toast("Digite um nome e escolha pelo menos um amigo.");return}
+  if(!name||members.length<1){toast("Enter a name and choose at least one friend.");return}
   const button=$("#chatCreateGroup");button.disabled=true;button.textContent="CRIANDO...";
   try{const result=await cloudApi("/api/groups",{method:"POST",body:JSON.stringify({name,members})});closeGroupDialog();await loadGroups();openGroup(result.group.id);toast("Grupo criado com sucesso.")}
   catch(e){toast(e.message)}finally{button.disabled=false;button.textContent="CREATE GROUP"}
@@ -1794,19 +1794,19 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
    const cfg=settings.settings||{};
    $("#moderationPaused").checked=!!cfg.paused;$("#moderationSlowMode").value=String(cfg.slow_mode_seconds||2);
    $("#moderationLinksBlocked").checked=!!cfg.links_blocked;$("#moderationMaxLength").value=String(cfg.max_message_length||300);
-   $("#moderationQueue").innerHTML=(queue.reports||[]).length?queue.reports.map(r=>'<article class="moderation-item"><div><b>#'+r.report_id+' · '+escapeHtml(r.sender)+' <span class="muted">denunciado por '+escapeHtml(r.reporter)+'</span></b><small>'+escapeHtml(r.reason)+' · '+new Date(Number(r.created_at)*1000).toLocaleString()+'</small></div><p>'+escapeHtml(r.message_body||"[conteúdo indisponível]")+'</p><div class="chat-actions"><button class="btn" data-mod-action="delete" data-report-id="'+r.report_id+'" data-message-id="'+r.message_id+'" data-target-user="'+escapeHtml(r.sender)+'">REMOVE MENSAGEM</button><button class="btn" data-mod-action="mute" data-target-user="'+escapeHtml(r.sender)+'">MUTE 10 MIN</button><button class="btn" data-mod-action="resolve" data-report-id="'+r.report_id+'">RESOLVER</button><button class="btn" data-mod-action="ignore" data-report-id="'+r.report_id+'">IGNORAR</button></div></article>').join(""):'<div class="empty">No open reports.</div>';
+   $("#moderationQueue").innerHTML=(queue.reports||[]).length?queue.reports.map(r=>'<article class="moderation-item"><div><b>#'+r.report_id+' · '+escapeHtml(r.sender)+' <span class="muted">denunciado por '+escapeHtml(r.reporter)+'</span></b><small>'+escapeHtml(r.reason)+' · '+new Date(Number(r.created_at)*1000).toLocaleString()+'</small></div><p>'+escapeHtml(r.message_body||"[content unavailable]")+'</p><div class="chat-actions"><button class="btn" data-mod-action="delete" data-report-id="'+r.report_id+'" data-message-id="'+r.message_id+'" data-target-user="'+escapeHtml(r.sender)+'">DELETE MESSAGE</button><button class="btn" data-mod-action="mute" data-target-user="'+escapeHtml(r.sender)+'">MUTE FOR 10 MIN</button><button class="btn" data-mod-action="resolve" data-report-id="'+r.report_id+'">RESOLVE</button><button class="btn" data-mod-action="ignore" data-report-id="'+r.report_id+'">IGNORE</button></div></article>').join(""):'<div class="empty">No open reports.</div>';
    $("#moderationLogs").innerHTML=(logs.logs||[]).length?logs.logs.slice(0,50).map(l=>'<article class="moderation-item"><b>'+escapeHtml(l.action)+'</b><small>'+escapeHtml(l.moderator)+' → '+escapeHtml(l.target||"global")+' · '+new Date(Number(l.created_at)*1000).toLocaleString()+'</small><p>'+escapeHtml(l.details||"")+'</p></article>').join(""):'<div class="empty">No actions recorded.</div>';
   }catch(e){$("#moderationQueue").textContent=e.message}
  }
  $("#moderationRefresh")?.addEventListener("click",loadModerationPanel);
  $("#moderationSave")?.addEventListener("click",async()=>{try{const result=await cloudApi("/api/moderation/settings",{method:"POST",body:JSON.stringify({paused:$("#moderationPaused").checked,slow_mode_seconds:Number($("#moderationSlowMode").value),links_blocked:$("#moderationLinksBlocked").checked,max_message_length:Number($("#moderationMaxLength").value)})});toast("Settings de segurança atualizadas.");await loadModerationPanel()}catch(e){toast(e.message)}});
- $("#moderationQueue")?.addEventListener("click",async e=>{const b=e.target.closest("[data-mod-action]");if(!b)return;const action=b.dataset.modAction;try{if(action==="delete")await cloudApi("/api/moderation/message/delete",{method:"POST",body:JSON.stringify({message_id:Number(b.dataset.messageId)})});else if(action==="mute")await cloudApi("/api/moderation/user/mute",{method:"POST",body:JSON.stringify({username:b.dataset.targetUser,duration_seconds:600})});else await cloudApi("/api/moderation/report/resolve",{method:"POST",body:JSON.stringify({report_id:Number(b.dataset.reportId),status:action==="ignore"?"ignored":"resolved"})});toast("Action de moderação registrada.");await loadModerationPanel()}catch(err){toast(err.message)}});
- async function moderationUserAction(path,extra={}){const username=$("#moderationUsername").value.trim();if(!username)throw new Error("Digite o usuário alvo.");return await cloudApi(path,{method:"POST",body:JSON.stringify({username,...extra})})}
- $("#moderationMute")?.addEventListener("click",async()=>{try{await moderationUserAction("/api/moderation/user/mute",{duration_seconds:Number($("#moderationDuration").value)});toast("Usuário silenciado.");await loadModerationPanel()}catch(e){toast(e.message)}});
+ $("#moderationQueue")?.addEventListener("click",async e=>{const b=e.target.closest("[data-mod-action]");if(!b)return;const action=b.dataset.modAction;try{if(action==="delete")await cloudApi("/api/moderation/message/delete",{method:"POST",body:JSON.stringify({message_id:Number(b.dataset.messageId)})});else if(action==="mute")await cloudApi("/api/moderation/user/mute",{method:"POST",body:JSON.stringify({username:b.dataset.targetUser,duration_seconds:600})});else await cloudApi("/api/moderation/report/resolve",{method:"POST",body:JSON.stringify({report_id:Number(b.dataset.reportId),status:action==="ignore"?"ignored":"resolved"})});toast("Moderation action recorded.");await loadModerationPanel()}catch(err){toast(err.message)}});
+ async function moderationUserAction(path,extra={}){const username=$("#moderationUsername").value.trim();if(!username)throw new Error("Enter the target username.");return await cloudApi(path,{method:"POST",body:JSON.stringify({username,...extra})})}
+ $("#moderationMute")?.addEventListener("click",async()=>{try{await moderationUserAction("/api/moderation/user/mute",{duration_seconds:Number($("#moderationDuration").value)});toast("User muted.");await loadModerationPanel()}catch(e){toast(e.message)}});
  $("#moderationUnmute")?.addEventListener("click",async()=>{try{await moderationUserAction("/api/moderation/user/unmute");toast("Silenciamento removido.");await loadModerationPanel()}catch(e){toast(e.message)}});
- $("#moderationBan")?.addEventListener("click",async()=>{if(!confirm("Banir esta conta e revogar as sessões?"))return;try{await moderationUserAction("/api/moderation/user/ban");toast("Account banida.");await loadModerationPanel()}catch(e){toast(e.message)}});
+ $("#moderationBan")?.addEventListener("click",async()=>{if(!confirm("Ban this account and revoke its sessions?"))return;try{await moderationUserAction("/api/moderation/user/ban");toast("Account banida.");await loadModerationPanel()}catch(e){toast(e.message)}});
  $("#moderationUnban")?.addEventListener("click",async()=>{try{await moderationUserAction("/api/moderation/user/unban");toast("Banimento removido.");await loadModerationPanel()}catch(e){toast(e.message)}});
- $("#authLogout")?.addEventListener("click",async()=>{try{await cloudApi("/api/auth/logout",{method:"POST"})}catch{}try{await api("/auth/logout")}catch{}localStorage.removeItem("darkz_auth_token");profile=null;await refresh();toast("Sessão encerrada.")});
+ $("#authLogout")?.addEventListener("click",async()=>{try{await cloudApi("/api/auth/logout",{method:"POST"})}catch{}try{await api("/auth/logout")}catch{}localStorage.removeItem("darkz_auth_token");profile=null;await refresh();toast("Session ended.")});
  $("#createDeviceQR")?.addEventListener("click",async()=>{
   try{
    if(!profile){$("#authStatus").textContent="Entre no DARK LOGIN antes de conectar o R36S.";$("#darkUsername").focus();return}
@@ -1825,18 +1825,18 @@ mountIcons();apply();tab("general");render();window.addEventListener("resize",up
     try{
      const st=await api("/api/device/rom-pair/lookup?code="+encodeURIComponent(x.user_code));
      if(st.status==="authorized"||st.status==="claimed"){
-      clearInterval(pairTimer);pairTimer=null;$("#authStatus").textContent="R36S autorizado. O sincronizador concluirá a conexão.";
+      clearInterval(pairTimer);pairTimer=null;$("#authStatus").textContent="R36S authorized. The sync client will complete the connection.";
       await refreshDeviceStatus();await event("device_connected","r36s-primary");
      }
-    }catch(e){clearInterval(pairTimer);pairTimer=null;$("#authStatus").textContent="Pareamento expirado ou indisponível."}
+    }catch(e){clearInterval(pairTimer);pairTimer=null;$("#authStatus").textContent="Pairing expired or unavailable."}
    },3000);
   }catch(e){$("#authStatus").textContent=e.message}
  });
- $("#copyPairLink")?.addEventListener("click",async()=>{if(!pairLink)return;try{await navigator.clipboard.writeText(pairLink);toast("Link de pareamento copiado")}catch{$("#authStatus").textContent=pairLink}});
+ $("#copyPairLink")?.addEventListener("click",async()=>{if(!pairLink)return;try{await navigator.clipboard.writeText(pairLink);toast("Pairing link copied")}catch{$("#authStatus").textContent=pairLink}});
  async function approvePage(){
   device.classList.add("open");device.setAttribute("aria-hidden","false");
   const code=(new URLSearchParams(location.search).get("code")||"").toUpperCase(),status=$("#deviceStatus"),actions=$("#deviceApprovalActions");
-  if(!code){status.textContent="Código ausente. Abra o link exibido pelo R36S.";return}
+  if(!code){status.textContent="Code missing. Open the link displayed on your R36S.";return}
   try{
    const info=await api("/api/device/rom-pair/lookup?code="+encodeURIComponent(code));
    if(info.status!=="pending"){status.textContent="Este código já foi usado ou expirou.";return}
