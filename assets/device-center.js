@@ -21,7 +21,7 @@
   $('#dcRomCount').textContent=state.roms.toLocaleString("en-US");$('#dcPortCount').textContent=state.ports.toLocaleString("en-US");$('#dcSystemCount').textContent=state.systems.length.toString();
   $('#dcStructure').innerHTML=recognized.length?recognized.map(x=>'<div class="dc-row"><div><b>'+esc(x.toUpperCase())+'</b><small>Directory found in root</small></div><span class="dc-chip">DETECTED</span></div>').join(''):'<div class="dc-empty">No known folder structure detected yet.</div>';
   $('#dcSystems').innerHTML=state.systems.length?state.systems.map(x=>'<span class="dc-chip">'+esc(x.toUpperCase())+'</span>').join(' '):'<span class="muted">No system detected from folder structure.</span>';
-  $('#dcScanSummary').textContent=state.method?('Scan completed by '+state.method+'. No files were uploaded, changed, or deleted.'):'O navegador só lê a pasta que você escolher explicitamente.';
+  $('#dcScanSummary').textContent=state.method?('Scan completed by '+state.method+'. No files were uploaded, changed, or deleted.'):'Your browser only reads the folder you explicitly select.';
   $('#dcReadProgress').style.width=state.files.length?'100%':'0%';$('#dcResult').hidden=!state.rootName;
  }
  async function scanHandle(handle){
