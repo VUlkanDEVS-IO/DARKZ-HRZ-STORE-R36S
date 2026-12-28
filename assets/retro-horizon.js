@@ -2,7 +2,6 @@
 (()=>{
  "use strict";
  const catalogueUrl="https://jashyoyo94-del.github.io/retro-horizon-ports-/";
- const discordChannel="https://discord.com/channels/1509835343493333082/1561998307000193146";
  const discordInvite="https://discord.gg/sFnVPsZaAM";
  const E=[];
  function add(id,name,genre,platform,status,description,image,warning){
@@ -116,13 +115,13 @@
   const zip=ready
    ?'<a class="rh-download-link" href="'+esc(pkg.url)+'" target="_blank" rel="noopener">DOWNLOAD ZIP ↗</a>'
    :'<span class="rh-zip-status '+(x.status==="working"?"pending":"unreleased")+'">'+(x.status==="working"?"ZIP SLOT / BUCKET PENDING":"NO RELEASE ZIP")+'</span>';
-  const source=x.status==="working"?catalogueUrl:discordChannel;
-  return '<article class="rh-card" data-port-id="'+esc(x.id)+'"><div class="rh-cover">'+image+'<div class="rh-cover-copy"><b>'+esc(x.name)+'</b><small>'+esc(x.genre)+'</small></div></div><div class="rh-card-body"><div class="rh-card-top"><h3>'+esc(x.name)+'</h3><span class="rh-state '+x.status+'">'+labels[x.status]+'</span></div><div class="rh-meta">'+esc(x.platform)+'</div><p class="rh-description">'+esc(x.description)+'</p>'+warning+'<div class="rh-card-foot"><span class="rh-origin">'+esc(x.origin)+'</span><div class="rh-card-actions">'+zip+'<a href="'+source+'" target="_blank" rel="noopener">SOURCE ↗</a></div></div></div></article>';
+  const source=x.status==="working"?catalogueUrl:discordInvite;
+  return '<article class="rh-card" data-port-id="'+esc(x.id)+'"><div class="rh-cover">'+image+'<div class="rh-cover-copy"><b>'+esc(x.name)+'</b><small>'+esc(x.genre)+'</small></div></div><div class="rh-card-body"><div class="rh-card-top"><h3>'+esc(x.name)+'</h3><span class="rh-state '+x.status+'">'+labels[x.status]+'</span></div><div class="rh-meta">'+esc(x.platform)+'</div><p class="rh-description">'+esc(x.description)+'</p>'+warning+'<div class="rh-card-foot"><span class="rh-origin">'+esc(x.origin)+'</span><div class="rh-card-actions">'+zip+'<a href="'+source+'" target="_blank" rel="noopener">JOIN DISCORD ↗</a></div></div></div></article>';
  }
  function render(){
   const list=E.filter(x=>(state.filter==="all"||x.status===state.filter)&&(!state.query||[x.name,x.genre,x.platform,x.description,x.status].join(" ").toLowerCase().includes(state.query)));
   all.innerHTML=list.length?list.map(card).join(""):'<div class="rh-empty">No ports found for this filter.</div>';
-  document.getElementById("rh-results").textContent=list.length+" DE "+E.length+" ENTRADAS";
+  document.getElementById("rh-results").textContent=list.length+" OF "+E.length+" ENTRIES";
   document.querySelectorAll("[data-rh-filter]").forEach(b=>b.classList.toggle("active",b.dataset.rhFilter===state.filter));
  }
  document.getElementById("rh-search").addEventListener("input",e=>{state.query=e.target.value.trim().toLowerCase();render();});
