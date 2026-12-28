@@ -14,7 +14,7 @@ function render(){
  const btn=deviceOnline?'<button class="rom-download-btn is-install" type="button" data-rom-install="'+esc(x.system)+'" data-rom-id="'+esc(x.id)+'"><span class="rom-action-icon">▣</span><span>INSTALL ON R36S</span></button>':'<a class="rom-download-btn" href="'+esc(x.download_url)+'"><span class="rom-action-icon">▣</span><span>DOWNLOAD ROM</span></a>';
  return '<article class="rom-game-card"><div class="rom-game-cover">'+img+'<div class="rom-cover-fallback" '+fallback+'><span>'+esc(x.system)+' / BOX ART</span><b>'+esc(x.title)+'</b></div></div><div class="rom-game-meta"><b>'+esc(x.title)+'</b><small>'+esc(x.system)+' · '+bytes(x.size)+' · '+esc(x.format||"ROM")+'</small>'+btn+'</div></article>';
  }).join("");
- $("#romResults").textContent=page.length+" DE "+list.length+" JOGOS";if(more)more.hidden=page.length>=list.length;
+ $("#romResults").textContent=page.length+" DE "+list.length+" GAMES";if(more)more.hidden=page.length>=list.length;
 }
 async function refreshDevice(){deviceOnline=false;render()}
 async function load(){
@@ -22,7 +22,7 @@ async function load(){
  const [r,cr]=await Promise.all([fetch(DARKZ_ROM_API+"/api/roms/catalog",{cache:"no-store"}),fetch("assets/rom-covers.json?v=014",{cache:"no-store"})]);
  if(!r.ok)throw new Error("HTTP "+r.status);
  const data=await r.json(),sources=data.sources||[],covers=cr.ok?((await cr.json()).covers||{}):{};
- if(sourceCards)sourceCards.innerHTML=sources.map(s=>'<article class="rom-source-card"><div class="rom-source-mark">'+esc(s.system)+'</div><div class="rom-source-copy"><b>'+esc(s.label)+'</b><small>'+Number(s.file_count||0)+' games · '+bytes(s.total_size)+' · coleção pessoal</small><em>DARKZ LIBRARY</em></div></article>').join("");
+ if(sourceCards)sourceCards.innerHTML=sources.map(s=>'<article class="rom-source-card"><div class="rom-source-mark">'+esc(s.system)+'</div><div class="rom-source-copy"><b>'+esc(s.label)+'</b><small>'+Number(s.file_count||0)+' games · '+bytes(s.total_size)+' · personal collection</small><em>DARKZ LIBRARY</em></div></article>').join("");
  entries=sources.flatMap(s=>(s.files||[]).map(f=>({...f,system:s.system,cover_url:(covers[s.system+"|"+f.name]||{}).url||"",download_url:(f.download_url?(f.download_url.startsWith("http")?f.download_url:DARKZ_ROM_API+f.download_url):(DARKZ_ROM_API+"/api/roms/r36s-download/"+String(s.system).toLowerCase()+"/"+f.id))})));
  $("#romTotalCount").textContent=String(entries.length);$("#romArchiveState").textContent="COLLECTION AVAILABLE";render();
  }catch(e){$("#romArchiveState").textContent="SOURCE UNAVAILABLE";grid.innerHTML='<div class="rom-empty-state">Failed to load: '+esc(e.message)+'</div>'}
