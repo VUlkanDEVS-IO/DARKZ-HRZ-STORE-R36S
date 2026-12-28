@@ -32,7 +32,7 @@ document.addEventListener("click",async ev=>{
  if(download&&window.DARKZ_PROFILE_EVENT){const card=download.closest(".rom-game-card"),title=card?.querySelector(".rom-game-meta>b")?.textContent||download.href;window.DARKZ_PROFILE_EVENT("rom_downloaded",title)}
  const b=ev.target.closest("[data-rom-install]");if(!b)return;ev.preventDefault();if(b.disabled)return;
  b.disabled=true;b.innerHTML="<span>SENDING...</span>";
- try{const r=await fetch("/api/roms/install/"+encodeURIComponent(b.dataset.romInstall)+"/"+encodeURIComponent(b.dataset.romId),{method:"POST"}),x=await r.json();if(!r.ok)throw new Error(x.detail||"Falha ao enviar para o R36S.");b.innerHTML="<span class='rom-action-icon'>✓</span><span>NA FILA DO R36S</span>";b.title="The R36S will install the game and its artwork."}
+ try{const r=await fetch("/api/roms/install/"+encodeURIComponent(b.dataset.romInstall)+"/"+encodeURIComponent(b.dataset.romId),{method:"POST"}),x=await r.json();if(!r.ok)throw new Error(x.detail||"Failed to send to R36S.");b.innerHTML="<span class='rom-action-icon'>✓</span><span>QUEUED FOR R36S</span>";b.title="The R36S will install the game and its artwork."}
  catch(e){b.disabled=false;b.innerHTML="<span class='rom-action-icon'>▣</span><span>INSTALL ON R36S</span>";b.title=e.message;alert(e.message)}
 });
 search?.addEventListener("input",()=>{query=search.value.trim().toLowerCase();shown=24;render()});
